@@ -36,6 +36,8 @@ test_uart_mock_ld2410s_recovery (the mock never answers the init commands):
   7. A standard frame of the largest size that fits (86 byte payload) is accepted
 
 test_uart_mock_ld2410s_link_lost:
+  0. The module reports firmware 1.1.0, which logs that firmware older than 1.1.1 only gets
+     presence, distance and the common parameters; the init still finishes
   1. Short frames arriving for longer than the 5 s link timeout keep the link up
   2. 5 s of silence logs "No data for 5 s (0 frames dropped), starting over", sets the warning flag
      and sends a new config-mode start
@@ -98,6 +100,8 @@ WRITE_TX = [CONFIG_START_TX, _parameters_write_tx(10, 5), CONFIG_END_TX]
 SPEED_WRITE_TX = [CONFIG_START_TX, _parameters_write_tx(10, 10), CONFIG_END_TX]
 # No delay 20 s; the fixture rejects it
 REJECTED_WRITE_TX = [CONFIG_START_TX, _parameters_write_tx(20, 10), CONFIG_END_TX]
+# Logged when the module reports firmware older than 1.1.1
+OLD_FIRMWARE_WARNING = "Firmware older than 1.1.1"
 # Logged once the version and parameter answers are parsed
 PARSED_ANSWERS = [
     "Firmware 1.2.3",
@@ -222,6 +226,7 @@ async def test_uart_mock_ld2410s(
             if answer in line
         ]
         assert parsed_answers == PARSED_ANSWERS
+        assert not any(OLD_FIRMWARE_WARNING in line for line in waiter.lines)
 
         entities, _ = await client.list_entities_services()
         collector.build_key_mapping(entities)
@@ -395,6 +400,7 @@ async def test_uart_mock_ld2410s_link_lost(
     tx_frames: list[str] = []
     rx_injected_at: list[float] = []
     setup_done = loop.create_future()
+    old_firmware_warned = loop.create_future()
     link_lost = loop.create_future()
     warning_set_after_loss = loop.create_future()
     restarted = loop.create_future()
@@ -410,6 +416,8 @@ async def test_uart_mock_ld2410s_link_lost(
             rx_injected_at.append(loop.time())
         if "[ld2410s" in line and "Setup done" in line and not setup_done.done():
             setup_done.set_result(True)
+        if OLD_FIRMWARE_WARNING in line and not old_firmware_warned.done():
+            old_firmware_warned.set_result(True)
         if (
             "No data for 5 s (0 frames dropped), starting over" in line
             and not link_lost.done()
@@ -439,6 +447,8 @@ async def test_uart_mock_ld2410s_link_lost(
         await wait_or_fail(
             setup_done, 5.0, "Init sequence did not finish", tx_frames=tx_frames
         )
+        # The fixture reports firmware 1.1.0; the init still finishes, with a warning
+        assert old_firmware_warned.done(), "No warning for firmware 1.1.0"
 
         await _start_scenario(client, collector)
         await wait_or_fail(

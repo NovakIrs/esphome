@@ -89,9 +89,9 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
 #ifdef USE_LD2410S_PARAMETERS
   bool handle_parameters_(const uint8_t *values, uint16_t len);
 #endif
-#ifdef USE_LD2410S_VERSION
   bool handle_version_(const uint8_t *values, uint16_t len);
-#endif
+  /// True once the module reported firmware 1.1.1 or newer, the version protocol V1.00 describes.
+  bool firmware_supported_() const;
   void count_dropped_frame_() {
     if (this->dropped_frames_ < UINT8_MAX) {
       this->dropped_frames_++;
@@ -115,6 +115,7 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
   uint32_t next_send_at_{0};
   uint32_t last_frame_at_{0};
   uint32_t last_rx_{0};
+  uint16_t firmware_[3]{};  // major, minor, patch; 0.0.0 until the version read is answered
 #ifdef USE_LD2410S_PARAMETERS
   uint8_t parameters_[PARAMETER_COUNT]{};  // all fit a byte: gates, seconds, tenths of a hertz, speed
 #endif

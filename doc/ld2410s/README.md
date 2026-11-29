@@ -6,7 +6,9 @@ Ova grana (`ld2410s-doc`) služi samo za dokumentaciju i ne ide u PR prema `esph
 | --- | --- |
 | [plan.md](plan.md) | plan grana v3–v6 i dev-2 |
 | [analysis.md](analysis.md) | analiza dokumentacije proizvođača i otvorena pitanja |
-| [vendor/](vendor/) | dokumentacija proizvođača Hi-Link konvertovana u Markdown (engleski) |
+| [vendor/md/](vendor/md/) | dokumentacija proizvođača Hi-Link konvertovana u Markdown (engleski) |
+| [vendor/raw/](vendor/raw/) | originalni fajlovi sa Google Drive-a proizvođača (PDF, zip, HLK alat 1.3.0.1 English) |
+| [hardware.md](hardware.md) | test uređaj `esp32-829d5c` i konfiguracije na Home Assistant-u |
 | [tracking/esphome-claude.md](tracking/esphome-claude.md) | pravila za rad na ld2410s (čitati prvo) |
 | [tracking/esphome-history.md](tracking/esphome-history.md) | istorija v1 i v2 |
 | [tracking/esphome-tasks.md](tracking/esphome-tasks.md) | backlog v1 i v2 (stanje do 13. 8. 2026) |

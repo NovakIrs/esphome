@@ -2,7 +2,7 @@
 
 Plan za nastavak rada na komponenti `esphome/components/ld2410s` posle merge-a PR #10452 (osnova) i #8486 (Part 2).
 Zasnovan na upstream `esphome/esphome` `dev`, commit `db3a47784` (29. 11. 2026), originalnom v2 (`f12579615`),
-dokumentaciji proizvođača ([analysis.md](analysis.md), [vendor/](vendor/)) i aktuelnim pravilima za doprinos
+dokumentaciji proizvođača ([analysis.md](analysis.md), [vendor/md/](vendor/md/)) i aktuelnim pravilima za doprinos
 ([§8](#8-pravila-za-doprinos-esphome)).
 
 Sadržaj:

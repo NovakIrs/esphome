@@ -1,7 +1,7 @@
 # ld2410s — analiza dokumentacije proizvođača
 
 Analiza za plan grana v3–v6 i dev-2 ([plan.md](plan.md)). Izvori su dokumenti proizvođača Hi-Link konvertovani u
-[vendor/](vendor/) (originali u javnom Google Drive folderu
+[vendor/md/](vendor/md/) (originali u javnom Google Drive folderu
 <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg>, link sa PR #8486). Upoređeno sa
 upstream `esphome/esphome` `dev`, commit `db3a47784` (29. 11. 2026), i originalnim v2, commit `f12579615`.
 
@@ -20,11 +20,11 @@ Sadržaj:
 
 | Dokument | Firmver | Fajl |
 | --- | --- | --- |
-| Serial Communication Protocol V1.00 (2024-08-23) | 1.1.1 | [vendor/hlk-ld2410s-serial-communication-protocol-v1.00.md](vendor/hlk-ld2410s-serial-communication-protocol-v1.00.md) |
-| User manual V1.2 (2023-10-31; na disku nazvan V1.3) | 1.1.0 | [vendor/hlk-ld2410s-user-manual-v1.2.md](vendor/hlk-ld2410s-user-manual-v1.2.md) |
-| Operation Guide 1.0 | 1.1.0 i 1.1.1 | [vendor/hlk-ld2410s-operation-guide-v1.0.md](vendor/hlk-ld2410s-operation-guide-v1.0.md) |
-| Uputstvo za ažuriranje firmvera (V1.1.1) | 1.1.1 | [vendor/hlk-ld2410s-firmware-update.md](vendor/hlk-ld2410s-firmware-update.md) |
-| Konfiguracija i logovi HLK alata 1.3.0.1 | više verzija | [vendor/hlk-ld2410s-tool-artifacts.md](vendor/hlk-ld2410s-tool-artifacts.md) |
+| Serial Communication Protocol V1.00 (2024-08-23) | 1.1.1 | [vendor/hlk-ld2410s-serial-communication-protocol-v1.00.md](vendor/md/hlk-ld2410s-serial-communication-protocol-v1.00.md) |
+| User manual V1.2 (2023-10-31; na disku nazvan V1.3) | 1.1.0 | [vendor/hlk-ld2410s-user-manual-v1.2.md](vendor/md/hlk-ld2410s-user-manual-v1.2.md) |
+| Operation Guide 1.0 | 1.1.0 i 1.1.1 | [vendor/hlk-ld2410s-operation-guide-v1.0.md](vendor/md/hlk-ld2410s-operation-guide-v1.0.md) |
+| Uputstvo za ažuriranje firmvera (V1.1.1) | 1.1.1 | [vendor/hlk-ld2410s-firmware-update.md](vendor/md/hlk-ld2410s-firmware-update.md) |
+| Konfiguracija i logovi HLK alata 1.3.0.1 | više verzija | [vendor/hlk-ld2410s-tool-artifacts.md](vendor/md/hlk-ld2410s-tool-artifacts.md) |
 
 Svi dokumenti su već na engleskom; prevedeni su samo kineski nazivi foldera i natpisi na slikama (označeni
 `[translated]`).
@@ -43,11 +43,11 @@ Operation Guide 3.1: firmver 1.1.0 i 1.0.1 rade samo sa starim alatom (V1.2.0.15
 Guide 3.2.6 i 3.3.1: „trigger threshold" i „trigger SNR threshold" su ista stvar sa različitim opsegom za gejtove
 0–7 i 8–15; u novom firmveru spojeni su u jedan trigger prag (isto za hold). Logovi HLK alata to potvrđuju: na
 firmveru v1.1.1 alat čita i upisuje samo `TriggerThreshold` i `HoldThreshold`, nikad SNR
-([tool-artifacts §2](vendor/hlk-ld2410s-tool-artifacts.md#2-threshold-commands-change-with-the-firmware)).
+([tool-artifacts §2](vendor/md/hlk-ld2410s-tool-artifacts.md#2-threshold-commands-change-with-the-firmware)).
 
 **Posledica:** originalni v2 je čitao i upisivao tri tabele (`0x73`, `0x77`, `0x75`), što je mešavina dva protokola.
 Plan podržava samo firmver 1.1.1 (dve tabele). Stariji firmver se može ažurirati alatom proizvođača
-([firmware-update](vendor/hlk-ld2410s-firmware-update.md)).
+([firmware-update](vendor/md/hlk-ld2410s-firmware-update.md)).
 
 ## 3. Kalibracija u minimalnom izlaznom modu
 
@@ -59,7 +59,7 @@ proizvođača (Guide 4.1.2); na našem hardveru još nije provereno.
 - Guide 4.1.2, zvanična procedura preko serijskog porta: uključi config mod, pošalji `0x0009`, isključi config mod.
   Izlazni mod se ne menja. Naredna komanda posle uključenja config moda mora stići u roku od 3 s.
 - Screenshot terminala uz Guide 4.1.2 (prepisan u
-  [vendor/hlk-ld2410s-operation-guide-v1.0.md](vendor/hlk-ld2410s-operation-guide-v1.0.md#412-automatically-generate-thresholds-using-serial-port-commands)):
+  [vendor/hlk-ld2410s-operation-guide-v1.0.md](vendor/md/hlk-ld2410s-operation-guide-v1.0.md#412-automatically-generate-thresholds-using-serial-port-commands)):
   - modul je pre komande u minimalnom modu (stižu `6E 00 00 00 62`);
   - na `0x0009` modul odgovara uobičajenim ACK-om `FD FC FB FA 04 00 09 01 00 00 04 03 02 01`;
   - posle izlaska iz config moda stižu samo frame-ovi napretka `F4 F3 F2 F1 03 00 03 xx 00 F8 F7 F6 F5`, oko
@@ -102,7 +102,7 @@ node". Uzrok nije utvrđen; dev-2 zato posle kalibracije izričito ponovo čita 
 - Pragovi su isti kao trigger i hold tabele u v2 (`ld2410s.h:89-101` na `f12579615`), a parametri se razlikuju: v2
   nije koristio dokumentovane vrednosti. v3 koristi vrednosti iz Guide §2.3.1. SNR tabela iz v2 se na 1.1.1 ne
   koristi.
-- `appConfig.xml` iz alata ([tool-artifacts §4](vendor/hlk-ld2410s-tool-artifacts.md#4-appconfigxml)) ima iste
+- `appConfig.xml` iz alata ([tool-artifacts §4](vendor/md/hlk-ld2410s-tool-artifacts.md#4-appconfigxml)) ima iste
   frekvencije (4,0 / 0,5 Hz), 8,4 m i 40 s, što potvrđuje vrednosti parametara.
 
 ## 5. Standardni izlazni mod i energija po gejtovima

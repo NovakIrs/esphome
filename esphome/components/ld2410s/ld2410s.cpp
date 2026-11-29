@@ -1,4 +1,6 @@
 #include "ld2410s.h"
+#include <algorithm>
+#include <cmath>
 #include <cstring>
 #include "esphome/core/application.h"
 #include "esphome/core/hal.h"
@@ -23,14 +25,27 @@ static constexpr uint16_t CONFIG_MODE_END_CMD = 0x00FE;
 static constexpr uint16_t VERSION_READ_CMD = 0x0000;
 static constexpr uint16_t PARAMETERS_WRITE_CMD = 0x0070;
 static constexpr uint16_t PARAMETERS_READ_CMD = 0x0071;
+#ifdef USE_LD2410S_THRESHOLDS
+static constexpr uint16_t THRESHOLD_TRIGGER_WRITE_CMD = 0x0072;
+static constexpr uint16_t THRESHOLD_TRIGGER_READ_CMD = 0x0073;
+static constexpr uint16_t THRESHOLD_HOLD_WRITE_CMD = 0x0076;
+static constexpr uint16_t THRESHOLD_HOLD_READ_CMD = 0x0077;
+#endif
 static constexpr uint16_t OUTPUT_MODE_SWITCH_CMD = 0x007A;
-// Minimal output mode (short frames carrying presence and distance only) is selected by six zero bytes
-static constexpr uint8_t OUTPUT_MODE_MINIMAL_SIZE = 6;
+// The output mode value is six bytes: all zero selects minimal frames, a 1 in the third byte standard frames
+static constexpr uint8_t OUTPUT_MODE_SIZE = 6;
 // The parameter write carries a 16-bit key and a 32-bit value per parameter, the read only the keys
 static constexpr uint8_t PARAMETER_KEY_SIZE = 2;
 static constexpr uint8_t PARAMETER_VALUE_SIZE = 4;
 static constexpr uint8_t PARAMETERS_WRITE_SIZE = PARAMETER_COUNT * (PARAMETER_KEY_SIZE + PARAMETER_VALUE_SIZE);
+#ifdef USE_LD2410S_THRESHOLDS
+// A threshold write uses the gate number as the key, so it is 16 key and value pairs
+static constexpr uint8_t THRESHOLDS_WRITE_SIZE = GATE_COUNT * (PARAMETER_KEY_SIZE + PARAMETER_VALUE_SIZE);
+static constexpr uint8_t CMD_FRAME_MAX_SIZE =
+    LONG_PAYLOAD_POS + 2 + std::max(PARAMETERS_WRITE_SIZE, THRESHOLDS_WRITE_SIZE) + sizeof(CMD_FRAME_FOOTER);
+#else
 static constexpr uint8_t CMD_FRAME_MAX_SIZE = LONG_PAYLOAD_POS + 2 + PARAMETERS_WRITE_SIZE + sizeof(CMD_FRAME_FOOTER);
+#endif
 // Keys of the parameters, in Parameter order
 #ifdef USE_LD2410S_PARAMETERS
 static constexpr uint16_t PARAMETER_KEYS[] PROGMEM = {0x0005, 0x000A, 0x0006, 0x0002, 0x000C, 0x000B};
@@ -47,21 +62,25 @@ static constexpr uint8_t VERSION_SIZE = VERSION_TYPE_SIZE + 3 * 2;
 // Oldest firmware protocol V1.00 describes; older firmware has other gate threshold commands
 static constexpr uint16_t MIN_FIRMWARE[] PROGMEM = {1, 1, 1};
 
-// Everything the module needs at start: configuration mode on, read the version, read the parameters when
-// an entity shows them, pick the output mode, configuration mode off
+// Everything the module needs at start: configuration mode on, read the version, read the parameters and
+// thresholds when something uses them, pick the output mode, configuration mode off
 static constexpr uint16_t INIT_SEQUENCE[] PROGMEM = {
-    CONFIG_MODE_START_CMD,  VERSION_READ_CMD,
+    CONFIG_MODE_START_CMD,      VERSION_READ_CMD,
 #ifdef USE_LD2410S_PARAMETERS
     PARAMETERS_READ_CMD,
 #endif
-    OUTPUT_MODE_SWITCH_CMD, CONFIG_MODE_END_CMD,
+#ifdef USE_LD2410S_THRESHOLDS
+    THRESHOLD_TRIGGER_READ_CMD, THRESHOLD_HOLD_READ_CMD,
+#endif
+    OUTPUT_MODE_SWITCH_CMD,     CONFIG_MODE_END_CMD,
 };
+static constexpr uint8_t INIT_SEQUENCE_LENGTH = sizeof(INIT_SEQUENCE) / sizeof(INIT_SEQUENCE[0]);
 #ifdef USE_LD2410S_PARAMETERS
 static constexpr uint16_t WRITE_SEQUENCE[] PROGMEM = {CONFIG_MODE_START_CMD, PARAMETERS_WRITE_CMD, CONFIG_MODE_END_CMD};
 #endif
-static constexpr uint8_t INIT_SEQUENCE_LENGTH = sizeof(INIT_SEQUENCE) / sizeof(INIT_SEQUENCE[0]);
-#ifdef USE_LD2410S_PARAMETERS
-static constexpr uint8_t WRITE_SEQUENCE_LENGTH = sizeof(WRITE_SEQUENCE) / sizeof(WRITE_SEQUENCE[0]);
+#ifdef USE_LD2410S_THRESHOLDS
+static constexpr uint16_t THRESHOLDS_WRITE_SEQUENCE[] PROGMEM = {CONFIG_MODE_START_CMD, THRESHOLD_TRIGGER_WRITE_CMD,
+                                                                 THRESHOLD_HOLD_WRITE_CMD, CONFIG_MODE_END_CMD};
 #endif
 static constexpr uint8_t STEP_MAX_TIMEOUTS = 2;
 static constexpr uint32_t ACK_TIMEOUT_MS = 300;
@@ -70,6 +89,8 @@ static constexpr uint32_t REINIT_PAUSE_MS = 15000;  // pause before starting ove
 static constexpr uint32_t LINK_TIMEOUT_MS = 5000;   // the module streams frames continuously; silence means it is gone
 
 static constexpr uint8_t DATA_TYPE_STANDARD = 0x01;
+
+template<size_t N> static constexpr uint8_t sequence_length(const uint16_t (& /*sequence*/)[N]) { return N; }
 
 void LD2410SComponent::dump_config() {
   ESP_LOGCONFIG(TAG, "LD2410S:");
@@ -90,6 +111,13 @@ void LD2410SComponent::dump_config() {
 #if defined(USE_SELECT) && defined(USE_LD2410S_PARAMETERS)
   LOG_SELECT("  ", "Response Speed", this->response_speed_select_);
 #endif
+#if defined(USE_NUMBER) && defined(USE_LD2410S_THRESHOLD_NUMBERS)
+  for (auto &table : this->threshold_numbers_) {
+    for (auto *number : table) {
+      LOG_NUMBER("  ", "Threshold", number);
+    }
+  }
+#endif
 }
 
 void LD2410SComponent::loop() {
@@ -98,21 +126,22 @@ void LD2410SComponent::loop() {
   if (!this->read_frames<16>(this->reader_, handler, now, this->last_rx_)) {
     ESP_LOGV(TAG, "UART read failed");
   }
+  const bool idle = true;
   if (this->sequence_ == nullptr) {
     if (!this->init_done_) {
       this->start_sequence_(INIT_SEQUENCE, INIT_SEQUENCE_LENGTH, now);
-#ifdef USE_LD2410S_PARAMETERS
-    } else if (this->parameters_dirty_) {
-      this->parameters_dirty_ = false;
+    } else if (idle && this->pending_ != 0) {
+      const uint8_t work = __builtin_ctz(this->pending_);
+      this->pending_ &= ~(1U << work);
       // Keep the pause after the last acknowledgement; a start time further ahead than that is long past,
       // and after 2^31 ms the run_sequence_() check would read it as the future
       const bool in_gap = this->next_send_at_ - now <= COMMAND_GAP_MS;
-      this->start_sequence_(WRITE_SEQUENCE, WRITE_SEQUENCE_LENGTH, in_gap ? this->next_send_at_ : now);
-#endif
+      this->start_work_(static_cast<Work>(work), in_gap ? this->next_send_at_ : now);
     }
   }
   this->run_sequence_(now);
-  if (this->init_done_ && now - this->last_frame_at_ > LINK_TIMEOUT_MS) {
+  // During the scan only progress frames arrive; its own timeout covers them stopping
+  if (this->init_done_ && idle && now - this->last_frame_at_ > LINK_TIMEOUT_MS) {
     // The count tells real silence apart from frames that never parse (wrong baud rate or firmware)
     ESP_LOGW(TAG, "No data for %" PRIu32 " s (%u frames dropped), starting over", LINK_TIMEOUT_MS / 1000,
              this->dropped_frames_);
@@ -133,7 +162,7 @@ bool LD2410SComponent::set_parameter(Parameter parameter, uint8_t value) {
     return false;
   }
   this->parameters_[static_cast<uint8_t>(parameter)] = value;
-  this->parameters_dirty_ = true;  // written by loop() once no sequence is running
+  this->request_(Work::WORK_PARAMETERS);  // written by loop() once no sequence is running
   return true;
 }
 
@@ -159,19 +188,76 @@ void LD2410SComponent::control_response_speed(select::Select *select, size_t ind
 #endif
 #endif
 
+#if defined(USE_NUMBER) && defined(USE_LD2410S_THRESHOLD_NUMBERS)
+void LD2410SComponent::control_threshold(number::Number *number, float value) {
+  for (uint8_t table = 0; table < THRESHOLD_COUNT; table++) {
+    for (uint8_t gate = 0; gate < GATE_COUNT; gate++) {
+      if (this->threshold_numbers_[table][gate] != number)
+        continue;
+      // All 16 gates of a table are written together, so the others must be the module's own values
+      if (!this->init_done_ || (this->thresholds_known_ & (1U << table)) == 0) {
+        ESP_LOGW(TAG, "Thresholds not read yet, change ignored");
+        return;
+      }
+      this->thresholds_[table][gate] = lroundf(value);  // the schema keeps it within a byte
+      this->request_(Work::WORK_THRESHOLDS);
+      number->publish_state(this->thresholds_[table][gate]);
+      return;
+    }
+  }
+}
+#endif
+
 void LD2410SComponent::restart_init_(uint32_t at) {
   this->init_done_ = false;
   this->status_set_warning();  // cleared again when the new init sequence is acknowledged
-#ifdef USE_LD2410S_PARAMETERS
   // The module's own values count again once it is set up anew
-  if (this->parameters_dirty_) {
-    ESP_LOGW(TAG, "Dropping the pending parameter change, the module's values are read back");
+  if (this->pending_ != 0) {
+    ESP_LOGW(TAG, "Dropping the pending changes, the module's values are read back");
   }
-  this->parameters_dirty_ = false;
+  this->pending_ = 0;
+#ifdef USE_LD2410S_PARAMETERS
   this->parameters_known_ = false;  // a refused value may sit in parameters_ until the read replaces it
+#endif
+#ifdef USE_LD2410S_THRESHOLDS
+  this->thresholds_known_ = 0;
 #endif
   this->start_sequence_(INIT_SEQUENCE, INIT_SEQUENCE_LENGTH, at);
 }
+
+void LD2410SComponent::start_work_(Work work, uint32_t at) {
+  switch (work) {
+#ifdef USE_LD2410S_PARAMETERS
+    case Work::WORK_PARAMETERS:
+      this->start_sequence_(WRITE_SEQUENCE, sequence_length(WRITE_SEQUENCE), at);
+      break;
+#endif
+#ifdef USE_LD2410S_THRESHOLDS
+    case Work::WORK_THRESHOLDS:
+      this->start_sequence_(THRESHOLDS_WRITE_SEQUENCE, sequence_length(THRESHOLDS_WRITE_SEQUENCE), at);
+      break;
+#endif
+    default:
+      break;
+  }
+}
+
+#ifdef USE_LD2410S_THRESHOLDS
+bool LD2410SComponent::command_allowed_(uint16_t command) const {
+  switch (command) {
+#ifdef USE_LD2410S_THRESHOLDS
+    case THRESHOLD_TRIGGER_READ_CMD:
+    case THRESHOLD_TRIGGER_WRITE_CMD:
+    case THRESHOLD_HOLD_READ_CMD:
+    case THRESHOLD_HOLD_WRITE_CMD:
+#endif
+      // Older firmware has other threshold commands; reading their shorter answer would stall the init
+      return this->firmware_supported_();
+    default:
+      return true;
+  }
+}
+#endif
 
 void LD2410SComponent::start_sequence_(const uint16_t *sequence, uint8_t length, uint32_t now) {
   this->sequence_ = sequence;
@@ -189,6 +275,13 @@ void LD2410SComponent::run_sequence_(uint32_t now) {
     return;
   }
   const uint16_t command = this->current_command_();
+#ifdef USE_LD2410S_THRESHOLDS
+  if (!this->awaiting_ack_ && !this->command_allowed_(command)) {
+    ESP_LOGV(TAG, "Skipping command %04X, not in this firmware", command);
+    this->next_step_(now);
+    return;
+  }
+#endif
   if (this->awaiting_ack_) {
     if (++this->step_timeouts_ > STEP_MAX_TIMEOUTS) {
       ESP_LOGW(TAG, "No acknowledgement for command %04X, starting over in %" PRIu32 " s", command,
@@ -213,8 +306,8 @@ void LD2410SComponent::send_command_(uint16_t command) {
   pos += 2;
   switch (command) {
     case OUTPUT_MODE_SWITCH_CMD:
-      memset(&frame[pos], 0, OUTPUT_MODE_MINIMAL_SIZE);
-      pos += OUTPUT_MODE_MINIMAL_SIZE;
+      memset(&frame[pos], 0, OUTPUT_MODE_SIZE);
+      pos += OUTPUT_MODE_SIZE;
       break;
     case CONFIG_MODE_START_CMD:
       put_le16(frame + pos, CONFIG_MODE_START_VALUE);
@@ -232,6 +325,26 @@ void LD2410SComponent::send_command_(uint16_t command) {
         }
       }
       break;
+#endif
+#ifdef USE_LD2410S_THRESHOLDS
+    case THRESHOLD_TRIGGER_READ_CMD:
+    case THRESHOLD_HOLD_READ_CMD:
+    case THRESHOLD_TRIGGER_WRITE_CMD:
+    case THRESHOLD_HOLD_WRITE_CMD: {
+      const bool write = command == THRESHOLD_TRIGGER_WRITE_CMD || command == THRESHOLD_HOLD_WRITE_CMD;
+      const uint8_t table = (command == THRESHOLD_TRIGGER_READ_CMD || command == THRESHOLD_TRIGGER_WRITE_CMD)
+                                ? static_cast<uint8_t>(Threshold::THRESHOLD_TRIGGER)
+                                : static_cast<uint8_t>(Threshold::THRESHOLD_HOLD);
+      for (uint8_t gate = 0; gate < GATE_COUNT; gate++) {
+        put_le16(frame + pos, gate);
+        pos += 2;
+        if (write) {
+          put_le32(frame + pos, this->thresholds_[table][gate]);  // dB as a plain number, not 10^(dB/10)
+          pos += 4;
+        }
+      }
+      break;
+    }
 #endif
     default:
       break;
@@ -268,8 +381,9 @@ bool LD2410SComponent::handle_frame_(const uint8_t *frame, uint8_t len) {
 }
 
 bool LD2410SComponent::handle_data_frame_(const uint8_t *payload, uint16_t len, bool standard) {
-  // Short frames carry [state][distance low][distance high]; standard frames put a type byte first, and the
-  // module only sends them before the init sequence switches it to minimal output
+  // Short frames carry [state][distance low][distance high]; standard frames put a type byte first. The
+  // module sends standard frames in standard output mode, before the init sequence picks the mode, and as
+  // calibration progress (type 3) while a scan runs, whatever the output mode
   const uint8_t *data = payload;
   if (standard) {
     if (len < 4 || payload[0] != DATA_TYPE_STANDARD) {
@@ -308,16 +422,20 @@ bool LD2410SComponent::handle_command_ack_(const uint8_t *payload, uint16_t len)
     ESP_LOGV(TAG, "Unexpected acknowledgement %04X", command_word);
     return true;
   }
-#ifdef USE_LD2410S_PARAMETERS
-  if (ack != 0 && command == PARAMETERS_WRITE_CMD) {
+#ifdef USE_LD2410S_THRESHOLDS
+  const bool write =
+      command == PARAMETERS_WRITE_CMD || command == THRESHOLD_TRIGGER_WRITE_CMD || command == THRESHOLD_HOLD_WRITE_CMD;
+#else
+  const bool write = command == PARAMETERS_WRITE_CMD;
+#endif
+  if (ack != 0 && write) {
     // Resending the same values would be rejected again; leave configuration mode and read the
     // module's own values back, which republishes them
-    ESP_LOGW(TAG, "Module rejected the parameters, ack %04X", ack);
+    ESP_LOGW(TAG, "Module rejected the values of command %04X, ack %04X", command, ack);
     this->send_command_(CONFIG_MODE_END_CMD);
     this->restart_init_(App.get_loop_component_start_time() + COMMAND_GAP_MS);
     return true;
   }
-#endif
   if (ack != 0) {
     // Leave the command pending so the timeout resends it
     ESP_LOGW(TAG, "Module rejected command %04X, ack %04X", command, ack);
@@ -330,12 +448,25 @@ bool LD2410SComponent::handle_command_ack_(const uint8_t *payload, uint16_t len)
 #endif
   if (command == VERSION_READ_CMD && !this->handle_version_(&payload[4], len - 4))
     return false;
+#ifdef USE_LD2410S_THRESHOLDS
+  if (command == THRESHOLD_TRIGGER_READ_CMD &&
+      !this->handle_thresholds_(static_cast<uint8_t>(Threshold::THRESHOLD_TRIGGER), &payload[4], len - 4))
+    return false;
+  if (command == THRESHOLD_HOLD_READ_CMD &&
+      !this->handle_thresholds_(static_cast<uint8_t>(Threshold::THRESHOLD_HOLD), &payload[4], len - 4))
+    return false;
+#endif
+  const uint32_t now = App.get_loop_component_start_time();
+  this->next_step_(now);
+  return true;
+}
+
+void LD2410SComponent::next_step_(uint32_t now) {
   this->awaiting_ack_ = false;
   this->step_timeouts_ = 0;
-  const uint32_t now = App.get_loop_component_start_time();
   this->next_send_at_ = now + COMMAND_GAP_MS;
   if (++this->step_ < this->sequence_len_) {
-    return true;
+    return;
   }
   const bool was_init = this->sequence_ == INIT_SEQUENCE;
   this->sequence_ = nullptr;
@@ -345,7 +476,6 @@ bool LD2410SComponent::handle_command_ack_(const uint8_t *payload, uint16_t len)
     this->last_frame_at_ = now;
     this->status_clear_warning();
   }
-  return true;
 }
 
 #ifdef USE_LD2410S_PARAMETERS
@@ -414,6 +544,47 @@ bool LD2410SComponent::firmware_supported_() const {
   }
   return true;
 }
+
+#ifdef USE_LD2410S_THRESHOLDS
+// The answer lists the 16 gate values, 32 bits each; returns false when it is cut short
+bool LD2410SComponent::handle_thresholds_(uint8_t table, const uint8_t *values, uint16_t len) {
+  if (len < GATE_COUNT * PARAMETER_VALUE_SIZE) {
+    ESP_LOGW(TAG, "Threshold answer too short (%u bytes)", len);
+    return false;
+  }
+  // The values are dB (seen up to 100); like the parameters, one that does not fit a byte disables writes
+  for (uint8_t gate = 0; gate < GATE_COUNT; gate++) {
+    const uint8_t *v = &values[gate * PARAMETER_VALUE_SIZE];
+    if ((v[1] | v[2] | v[3]) != 0) {
+      ESP_LOGW(TAG, "Threshold of gate %u out of range: %" PRIu32 ", changes stay disabled", gate,
+               encode_uint32(v[3], v[2], v[1], v[0]));
+      this->thresholds_known_ &= ~(1U << table);
+      return true;
+    }
+  }
+  char text[GATE_COUNT * 4 + 1];
+  size_t pos = 0;
+  for (uint8_t gate = 0; gate < GATE_COUNT; gate++) {
+    this->thresholds_[table][gate] = values[gate * PARAMETER_VALUE_SIZE];
+    pos += snprintf(text + pos, sizeof(text) - pos, " %u", this->thresholds_[table][gate]);
+  }
+  ESP_LOGD(TAG, "%s thresholds:%s",
+           table == static_cast<uint8_t>(Threshold::THRESHOLD_TRIGGER) ? LOG_STR_LITERAL("Trigger")
+                                                                       : LOG_STR_LITERAL("Hold"),
+           text);
+  this->thresholds_known_ |= 1U << table;
+  this->publish_thresholds_(table);
+  return true;
+}
+
+void LD2410SComponent::publish_thresholds_(uint8_t table) {
+#if defined(USE_NUMBER) && defined(USE_LD2410S_THRESHOLD_NUMBERS)
+  for (uint8_t gate = 0; gate < GATE_COUNT; gate++) {
+    PUBLISH_STATE(this->threshold_numbers_[table][gate], this->thresholds_[table][gate]);
+  }
+#endif
+}
+#endif
 
 void LD2410SComponent::publish_target_(bool target, uint16_t distance) {
 #ifdef USE_BINARY_SENSOR

@@ -9,14 +9,16 @@ from esphome.const import (
     DEVICE_CLASS_FREQUENCY,
     ENTITY_CATEGORY_CONFIG,
     ICON_PULSE,
+    ICON_SIGNAL,
     ICON_TIMELAPSE,
+    UNIT_DECIBEL,
     UNIT_HERTZ,
     UNIT_METER,
     UNIT_SECOND,
 )
 from esphome.types import ConfigType
 
-from . import CONF_LD2410S_ID, LD2410SComponent, Parameter
+from . import CONF_LD2410S_ID, LD2410SComponent, Parameter, Threshold
 
 DEPENDENCIES = ["ld2410s"]
 
@@ -25,6 +27,24 @@ CONF_MAX_DISTANCE = "max_distance"
 CONF_MIN_DISTANCE = "min_distance"
 CONF_NO_DELAY = "no_delay"
 CONF_STATUS_REPORTING_FREQUENCY = "status_reporting_frequency"
+CONF_HOLD_THRESHOLD = "hold_threshold"
+CONF_TRIGGER_THRESHOLD = "trigger_threshold"
+
+GATE_COUNT = 16
+# Threshold per gate: trigger to go from unoccupied to occupied, hold to stay occupied
+_THRESHOLDS = (
+    (CONF_TRIGGER_THRESHOLD, Threshold.THRESHOLD_TRIGGER),
+    (CONF_HOLD_THRESHOLD, Threshold.THRESHOLD_HOLD),
+)
+# The vendor tool offers 10 to 95 dB; the module's own calibration was seen writing 100, which it accepts
+_THRESHOLD_RANGE = {"min_value": 10, "max_value": 100, "step": 1}
+_PARAMETER_KEYS = (
+    CONF_MAX_DISTANCE,
+    CONF_MIN_DISTANCE,
+    CONF_NO_DELAY,
+    CONF_STATUS_REPORTING_FREQUENCY,
+    CONF_DISTANCE_REPORTING_FREQUENCY,
+)
 
 # The module counts distances in 0.7 m gates and frequencies in tenths of a hertz;
 # PARAMETER_SCALES in ld2410s.cpp converts with the same factors
@@ -54,6 +74,15 @@ def _number_schema(device_class: str, unit: str, icon: str) -> cv.Schema:
     )
 
 
+def _threshold_schema() -> cv.Schema:
+    return number.number_schema(
+        number.ApplyNumber,
+        entity_category=ENTITY_CATEGORY_CONFIG,
+        unit_of_measurement=UNIT_DECIBEL,
+        icon=ICON_SIGNAL,
+    )
+
+
 CONFIG_SCHEMA = {
     cv.GenerateID(CONF_LD2410S_ID): cv.use_id(LD2410SComponent),
     cv.Optional(CONF_MAX_DISTANCE): _number_schema(
@@ -71,13 +100,38 @@ CONFIG_SCHEMA = {
     cv.Optional(CONF_DISTANCE_REPORTING_FREQUENCY): _number_schema(
         DEVICE_CLASS_FREQUENCY, UNIT_HERTZ, ICON_PULSE
     ),
+    **{
+        cv.Optional(f"gate_{gate}"): cv.Schema(
+            {cv.Optional(key): _threshold_schema() for key, _ in _THRESHOLDS}
+        )
+        for gate in range(GATE_COUNT)
+    },
 }
 
 
 async def to_code(config: ConfigType) -> None:
-    cg.add_define("USE_LD2410S_PARAMETERS")
     hub = await cg.get_variable(config[CONF_LD2410S_ID])
     numbers = number.sub_numbers(config, parent=hub)
+    gates = [
+        (gate, conf)
+        for gate in range(GATE_COUNT)
+        if (conf := config.get(f"gate_{gate}"))
+    ]
+    if gates:
+        cg.add_define("USE_LD2410S_THRESHOLDS")
+        cg.add_define("USE_LD2410S_THRESHOLD_NUMBERS")
+    for gate, gate_conf in gates:
+        for key, table in _THRESHOLDS:
+            if (conf := gate_conf.get(key)) is not None:
+                await numbers.create(
+                    conf,
+                    partial(hub.set_threshold_number, table, gate),
+                    apply="control_threshold(entity, value)",
+                    **_THRESHOLD_RANGE,
+                )
+    if not any(key in config for key in _PARAMETER_KEYS):
+        return
+    cg.add_define("USE_LD2410S_PARAMETERS")
     await numbers(
         CONF_MAX_DISTANCE,
         partial(hub.set_number, Parameter.PARAMETER_MAX_DISTANCE),

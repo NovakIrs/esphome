@@ -15,7 +15,7 @@
 #ifdef USE_LD2410S_VERSION
 #include "esphome/components/text_sensor/text_sensor.h"
 #endif
-#if defined(USE_NUMBER) && defined(USE_LD2410S_PARAMETERS)
+#if defined(USE_NUMBER) && (defined(USE_LD2410S_PARAMETERS) || defined(USE_LD2410S_THRESHOLD_NUMBERS))
 #include "esphome/components/number/number.h"
 #endif
 #if defined(USE_SELECT) && defined(USE_LD2410S_PARAMETERS)
@@ -44,6 +44,30 @@ static constexpr uint8_t PARAMETER_COUNT = static_cast<uint8_t>(Parameter::PARAM
 // Response speed values, in the order of the select's options (Normal, Fast)
 static constexpr uint8_t RESPONSE_SPEEDS[] PROGMEM = {5, 10};
 static constexpr uint8_t RESPONSE_SPEED_COUNT = sizeof(RESPONSE_SPEEDS);
+#ifdef USE_LD2410S_THRESHOLDS
+// Distance gates of 0.7 m the module reports energy and takes thresholds for
+static constexpr uint8_t GATE_COUNT = 16;
+#endif
+
+#ifdef USE_LD2410S_THRESHOLDS
+/// The gate threshold tables of firmware 1.1.1, in dB
+enum class Threshold : uint8_t {
+  THRESHOLD_TRIGGER,  // energy that turns "no target" into "target"
+  THRESHOLD_HOLD,     // energy that keeps a target present
+  THRESHOLD_COUNT,
+};
+static constexpr uint8_t THRESHOLD_COUNT = static_cast<uint8_t>(Threshold::THRESHOLD_COUNT);
+#endif
+
+/// Configuration work loop() runs, each in its own configuration-mode session; lower values go first
+enum class Work : uint8_t {
+#ifdef USE_LD2410S_PARAMETERS
+  WORK_PARAMETERS,
+#endif
+#ifdef USE_LD2410S_THRESHOLDS
+  WORK_THRESHOLDS,
+#endif
+};
 
 class LD2410SComponent final : public Component, public uart::UARTDevice {
 #ifdef USE_BINARY_SENSOR
@@ -79,6 +103,13 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
   void control_response_speed(select::Select *select, size_t index);
 #endif
 #endif
+#if defined(USE_NUMBER) && defined(USE_LD2410S_THRESHOLD_NUMBERS)
+  void set_threshold_number(Threshold table, uint8_t gate, number::Number *number) {
+    this->threshold_numbers_[static_cast<uint8_t>(table)][gate] = number;
+  }
+  /// Stores the number's gate threshold; loop() then writes the whole table to the module.
+  void control_threshold(number::Number *number, float value);
+#endif
 
  protected:
   /// Returns false for bytes that are not a real frame.
@@ -89,6 +120,10 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
 #ifdef USE_LD2410S_PARAMETERS
   bool handle_parameters_(const uint8_t *values, uint16_t len);
 #endif
+#ifdef USE_LD2410S_THRESHOLDS
+  bool handle_thresholds_(uint8_t table, const uint8_t *values, uint16_t len);
+  void publish_thresholds_(uint8_t table);
+#endif
   bool handle_version_(const uint8_t *values, uint16_t len);
   /// True once the module reported firmware 1.1.1 or newer, the version protocol V1.00 describes.
   bool firmware_supported_() const;
@@ -97,7 +132,14 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
       this->dropped_frames_++;
     }
   }
+  void request_(Work work) { this->pending_ |= 1U << static_cast<uint8_t>(work); }
+  void start_work_(Work work, uint32_t at);
   void start_sequence_(const uint16_t *sequence, uint8_t length, uint32_t now);
+#ifdef USE_LD2410S_THRESHOLDS
+  /// False for commands the module's firmware does not have; a sequence skips them.
+  bool command_allowed_(uint16_t command) const;
+#endif
+  void next_step_(uint32_t now);
   void restart_init_(uint32_t at);
   void run_sequence_(uint32_t now);
   uint16_t current_command_() const;
@@ -110,6 +152,9 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
 #if defined(USE_NUMBER) && defined(USE_LD2410S_PARAMETERS)
   number::Number *numbers_[PARAMETER_COUNT]{};  // null for parameters without a number
 #endif
+#if defined(USE_NUMBER) && defined(USE_LD2410S_THRESHOLD_NUMBERS)
+  number::Number *threshold_numbers_[THRESHOLD_COUNT][GATE_COUNT]{};  // null for gates without a number
+#endif
 
   const uint16_t *sequence_{nullptr};  // PROGMEM; null while nothing is being sent
   uint32_t next_send_at_{0};
@@ -119,16 +164,22 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
 #ifdef USE_LD2410S_PARAMETERS
   uint8_t parameters_[PARAMETER_COUNT]{};  // all fit a byte: gates, seconds, tenths of a hertz, speed
 #endif
+#ifdef USE_LD2410S_THRESHOLDS
+  uint8_t thresholds_[THRESHOLD_COUNT][GATE_COUNT]{};  // dB; the wire field is 32 bits
+#endif
   LengthFrameReader<RX_BUFFER_SIZE, ld24xx::CmdFrameFormat, ld24xx::DataFrameFormat, ShortDataFrameFormat> reader_;
   uint8_t sequence_len_{0};
   uint8_t step_{0};
   uint8_t step_timeouts_{0};
   uint8_t dropped_frames_{0};  // since the last accepted data frame, saturates at 255
+  uint8_t pending_{0};         // one bit per Work, cleared when its sequence starts
+#ifdef USE_LD2410S_THRESHOLDS
+  uint8_t thresholds_known_{0};  // one bit per table the module answered since the last init
+#endif
   bool awaiting_ack_{false};
   bool init_done_{false};
 #ifdef USE_LD2410S_PARAMETERS
   bool parameters_known_{false};  // the module answered the parameter read at least once
-  bool parameters_dirty_{false};
 #endif
 };
 

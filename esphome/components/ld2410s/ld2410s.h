@@ -45,6 +45,16 @@ static constexpr uint8_t PARAMETER_COUNT = static_cast<uint8_t>(Parameter::PARAM
 static constexpr uint8_t RESPONSE_SPEEDS[] PROGMEM = {5, 10};
 static constexpr uint8_t RESPONSE_SPEED_COUNT = sizeof(RESPONSE_SPEEDS);
 
+/// Configuration work loop() runs, each in its own configuration-mode session; lower values go first
+enum class Work : uint8_t {
+#ifdef USE_LD2410S_PARAMETERS
+  WORK_PARAMETERS,
+#endif
+#ifdef USE_LD2410S_CALIBRATION
+  WORK_CALIBRATION,
+#endif
+};
+
 class LD2410SComponent final : public Component, public uart::UARTDevice {
 #ifdef USE_BINARY_SENSOR
   SUB_BINARY_SENSOR(target)
@@ -57,6 +67,14 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
 #endif
 #if defined(USE_SELECT) && defined(USE_LD2410S_PARAMETERS)
   SUB_SELECT(response_speed)
+#endif
+#ifdef USE_LD2410S_CALIBRATION
+#ifdef USE_SENSOR
+  SUB_SENSOR_WITH_DEDUP(calibration_progress, uint8_t)
+#endif
+#ifdef USE_BINARY_SENSOR
+  SUB_BINARY_SENSOR(calibration_running)
+#endif
 #endif
 
  public:
@@ -79,6 +97,15 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
   void control_response_speed(select::Select *select, size_t index);
 #endif
 #endif
+#ifdef USE_LD2410S_CALIBRATION
+  void set_calibration(uint16_t trigger_factor, uint16_t hold_factor, uint16_t scan_time) {
+    this->calibration_[0] = trigger_factor;
+    this->calibration_[1] = hold_factor;
+    this->calibration_[2] = scan_time;
+  }
+  /// Starts the module's automatic threshold generation; the area must be empty while it runs.
+  void start_calibration();
+#endif
 
  protected:
   /// Returns false for bytes that are not a real frame.
@@ -89,6 +116,10 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
 #ifdef USE_LD2410S_PARAMETERS
   bool handle_parameters_(const uint8_t *values, uint16_t len);
 #endif
+#ifdef USE_LD2410S_CALIBRATION
+  void handle_calibration_progress_(uint16_t progress, uint32_t now);
+  void finish_calibration_();
+#endif
   bool handle_version_(const uint8_t *values, uint16_t len);
   /// True once the module reported firmware 1.1.1 or newer, the version protocol V1.00 describes.
   bool firmware_supported_() const;
@@ -97,7 +128,14 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
       this->dropped_frames_++;
     }
   }
+  void request_(Work work) { this->pending_ |= 1U << static_cast<uint8_t>(work); }
+  void start_work_(Work work, uint32_t at);
   void start_sequence_(const uint16_t *sequence, uint8_t length, uint32_t now);
+#ifdef USE_LD2410S_CALIBRATION
+  /// False for commands the module's firmware does not have; a sequence skips them.
+  bool command_allowed_(uint16_t command) const;
+#endif
+  void next_step_(uint32_t now);
   void restart_init_(uint32_t at);
   void run_sequence_(uint32_t now);
   uint16_t current_command_() const;
@@ -115,7 +153,16 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
   uint32_t next_send_at_{0};
   uint32_t last_frame_at_{0};
   uint32_t last_rx_{0};
+#ifdef USE_LD2410S_CALIBRATION
+  uint32_t last_progress_at_{0};
+#endif
   uint16_t firmware_[3]{};  // major, minor, patch; 0.0.0 until the version read is answered
+#ifdef USE_LD2410S_CALIBRATION
+  uint16_t calibration_[3]{2, 1, 120};  // trigger factor, hold factor, scan time in seconds
+#endif
+#ifdef USE_LD2410S_CALIBRATION
+  uint8_t calibration_progress_{0};  // percent, last reported by the module
+#endif
 #ifdef USE_LD2410S_PARAMETERS
   uint8_t parameters_[PARAMETER_COUNT]{};  // all fit a byte: gates, seconds, tenths of a hertz, speed
 #endif
@@ -124,11 +171,14 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
   uint8_t step_{0};
   uint8_t step_timeouts_{0};
   uint8_t dropped_frames_{0};  // since the last accepted data frame, saturates at 255
+  uint8_t pending_{0};         // one bit per Work, cleared when its sequence starts
   bool awaiting_ack_{false};
   bool init_done_{false};
 #ifdef USE_LD2410S_PARAMETERS
   bool parameters_known_{false};  // the module answered the parameter read at least once
-  bool parameters_dirty_{false};
+#endif
+#ifdef USE_LD2410S_CALIBRATION
+  bool calibrating_{false};
 #endif
 };
 

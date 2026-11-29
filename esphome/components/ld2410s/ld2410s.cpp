@@ -1,4 +1,6 @@
 #include "ld2410s.h"
+#include <algorithm>
+#include <cmath>
 #include <cstring>
 #include "esphome/core/application.h"
 #include "esphome/core/hal.h"
@@ -21,11 +23,14 @@ static constexpr uint16_t CONFIG_MODE_START_CMD = 0x00FF;
 static constexpr uint16_t CONFIG_MODE_START_VALUE = 0x0001;
 static constexpr uint16_t CONFIG_MODE_END_CMD = 0x00FE;
 static constexpr uint16_t VERSION_READ_CMD = 0x0000;
+#ifdef USE_LD2410S_CALIBRATION
+static constexpr uint16_t CALIBRATION_CMD = 0x0009;
+#endif
 static constexpr uint16_t PARAMETERS_WRITE_CMD = 0x0070;
 static constexpr uint16_t PARAMETERS_READ_CMD = 0x0071;
 static constexpr uint16_t OUTPUT_MODE_SWITCH_CMD = 0x007A;
-// Minimal output mode (short frames carrying presence and distance only) is selected by six zero bytes
-static constexpr uint8_t OUTPUT_MODE_MINIMAL_SIZE = 6;
+// The output mode value is six bytes: all zero selects minimal frames, a 1 in the third byte standard frames
+static constexpr uint8_t OUTPUT_MODE_SIZE = 6;
 // The parameter write carries a 16-bit key and a 32-bit value per parameter, the read only the keys
 static constexpr uint8_t PARAMETER_KEY_SIZE = 2;
 static constexpr uint8_t PARAMETER_VALUE_SIZE = 4;
@@ -47,8 +52,8 @@ static constexpr uint8_t VERSION_SIZE = VERSION_TYPE_SIZE + 3 * 2;
 // Oldest firmware protocol V1.00 describes; older firmware has other gate threshold commands
 static constexpr uint16_t MIN_FIRMWARE[] PROGMEM = {1, 1, 1};
 
-// Everything the module needs at start: configuration mode on, read the version, read the parameters when
-// an entity shows them, pick the output mode, configuration mode off
+// Everything the module needs at start: configuration mode on, read the version, read the parameters and
+// thresholds when something uses them, pick the output mode, configuration mode off
 static constexpr uint16_t INIT_SEQUENCE[] PROGMEM = {
     CONFIG_MODE_START_CMD,  VERSION_READ_CMD,
 #ifdef USE_LD2410S_PARAMETERS
@@ -56,12 +61,21 @@ static constexpr uint16_t INIT_SEQUENCE[] PROGMEM = {
 #endif
     OUTPUT_MODE_SWITCH_CMD, CONFIG_MODE_END_CMD,
 };
+static constexpr uint8_t INIT_SEQUENCE_LENGTH = sizeof(INIT_SEQUENCE) / sizeof(INIT_SEQUENCE[0]);
 #ifdef USE_LD2410S_PARAMETERS
 static constexpr uint16_t WRITE_SEQUENCE[] PROGMEM = {CONFIG_MODE_START_CMD, PARAMETERS_WRITE_CMD, CONFIG_MODE_END_CMD};
 #endif
-static constexpr uint8_t INIT_SEQUENCE_LENGTH = sizeof(INIT_SEQUENCE) / sizeof(INIT_SEQUENCE[0]);
-#ifdef USE_LD2410S_PARAMETERS
-static constexpr uint8_t WRITE_SEQUENCE_LENGTH = sizeof(WRITE_SEQUENCE) / sizeof(WRITE_SEQUENCE[0]);
+#ifdef USE_LD2410S_CALIBRATION
+// The module answers the calibration command at once, leaves configuration mode, and then sends only
+// progress frames until the scan is over
+static constexpr uint16_t CALIBRATION_SEQUENCE[] PROGMEM = {CONFIG_MODE_START_CMD, CALIBRATION_CMD,
+                                                            CONFIG_MODE_END_CMD};
+static constexpr uint8_t CALIBRATION_DONE = 100;  // progress is in percent
+// Progress frames come about every 260 ms; this long without one means the scan ended unseen
+static constexpr uint32_t CALIBRATION_SILENCE_MS = 10000;
+// A configuration-mode command sent right after the 100 % frame went unanswered and left the module silent
+// until a power cycle, so the next command waits this long after that frame
+static constexpr uint32_t CALIBRATION_SETTLE_MS = 5000;
 #endif
 static constexpr uint8_t STEP_MAX_TIMEOUTS = 2;
 static constexpr uint32_t ACK_TIMEOUT_MS = 300;
@@ -70,6 +84,11 @@ static constexpr uint32_t REINIT_PAUSE_MS = 15000;  // pause before starting ove
 static constexpr uint32_t LINK_TIMEOUT_MS = 5000;   // the module streams frames continuously; silence means it is gone
 
 static constexpr uint8_t DATA_TYPE_STANDARD = 0x01;
+#ifdef USE_LD2410S_CALIBRATION
+static constexpr uint8_t DATA_TYPE_CALIBRATION = 0x03;
+#endif
+
+template<size_t N> static constexpr uint8_t sequence_length(const uint16_t (& /*sequence*/)[N]) { return N; }
 
 void LD2410SComponent::dump_config() {
   ESP_LOGCONFIG(TAG, "LD2410S:");
@@ -90,6 +109,16 @@ void LD2410SComponent::dump_config() {
 #if defined(USE_SELECT) && defined(USE_LD2410S_PARAMETERS)
   LOG_SELECT("  ", "Response Speed", this->response_speed_select_);
 #endif
+#ifdef USE_LD2410S_CALIBRATION
+  ESP_LOGCONFIG(TAG, "  Calibration: trigger factor %u, hold factor %u, scan time %u s", this->calibration_[0],
+                this->calibration_[1], this->calibration_[2]);
+#ifdef USE_SENSOR
+  LOG_SENSOR_WITH_DEDUP("  ", "Calibration Progress", this->calibration_progress_sensor_);
+#endif
+#ifdef USE_BINARY_SENSOR
+  LOG_BINARY_SENSOR("  ", "Calibration Running", this->calibration_running_binary_sensor_);
+#endif
+#endif
 }
 
 void LD2410SComponent::loop() {
@@ -98,21 +127,36 @@ void LD2410SComponent::loop() {
   if (!this->read_frames<16>(this->reader_, handler, now, this->last_rx_)) {
     ESP_LOGV(TAG, "UART read failed");
   }
+#ifdef USE_LD2410S_CALIBRATION
+  if (this->calibrating_) {
+    // After the 100 % frame the module still needs a moment; without it, progress just stopped
+    const bool done = this->calibration_progress_ >= CALIBRATION_DONE;
+    if (now - this->last_progress_at_ > (done ? CALIBRATION_SETTLE_MS : CALIBRATION_SILENCE_MS)) {
+      if (!done)
+        ESP_LOGW(TAG, "Calibration progress stopped at %u%%", this->calibration_progress_);
+      this->finish_calibration_();
+    }
+  }
+  // Commands sent during the scan could disturb it, so other work waits until it is over and settled
+  const bool idle = !this->calibrating_;
+#else
+  const bool idle = true;
+#endif
   if (this->sequence_ == nullptr) {
     if (!this->init_done_) {
       this->start_sequence_(INIT_SEQUENCE, INIT_SEQUENCE_LENGTH, now);
-#ifdef USE_LD2410S_PARAMETERS
-    } else if (this->parameters_dirty_) {
-      this->parameters_dirty_ = false;
+    } else if (idle && this->pending_ != 0) {
+      const uint8_t work = __builtin_ctz(this->pending_);
+      this->pending_ &= ~(1U << work);
       // Keep the pause after the last acknowledgement; a start time further ahead than that is long past,
       // and after 2^31 ms the run_sequence_() check would read it as the future
       const bool in_gap = this->next_send_at_ - now <= COMMAND_GAP_MS;
-      this->start_sequence_(WRITE_SEQUENCE, WRITE_SEQUENCE_LENGTH, in_gap ? this->next_send_at_ : now);
-#endif
+      this->start_work_(static_cast<Work>(work), in_gap ? this->next_send_at_ : now);
     }
   }
   this->run_sequence_(now);
-  if (this->init_done_ && now - this->last_frame_at_ > LINK_TIMEOUT_MS) {
+  // During the scan only progress frames arrive; its own timeout covers them stopping
+  if (this->init_done_ && idle && now - this->last_frame_at_ > LINK_TIMEOUT_MS) {
     // The count tells real silence apart from frames that never parse (wrong baud rate or firmware)
     ESP_LOGW(TAG, "No data for %" PRIu32 " s (%u frames dropped), starting over", LINK_TIMEOUT_MS / 1000,
              this->dropped_frames_);
@@ -133,7 +177,7 @@ bool LD2410SComponent::set_parameter(Parameter parameter, uint8_t value) {
     return false;
   }
   this->parameters_[static_cast<uint8_t>(parameter)] = value;
-  this->parameters_dirty_ = true;  // written by loop() once no sequence is running
+  this->request_(Work::WORK_PARAMETERS);  // written by loop() once no sequence is running
   return true;
 }
 
@@ -159,19 +203,97 @@ void LD2410SComponent::control_response_speed(select::Select *select, size_t ind
 #endif
 #endif
 
+#ifdef USE_LD2410S_CALIBRATION
+void LD2410SComponent::start_calibration() {
+  if (!this->init_done_ || !this->firmware_supported_()) {
+    ESP_LOGW(TAG, "Calibration needs the module set up with firmware 1.1.1 or newer");
+    return;
+  }
+  if (this->calibrating_ || this->sequence_ == CALIBRATION_SEQUENCE ||
+      (this->pending_ & (1U << static_cast<uint8_t>(Work::WORK_CALIBRATION))) != 0) {
+    ESP_LOGW(TAG, "Calibration already running");
+    return;
+  }
+  ESP_LOGI(TAG, "Starting calibration, keep the area empty for %u s", this->calibration_[2]);
+  this->request_(Work::WORK_CALIBRATION);
+}
+
+void LD2410SComponent::handle_calibration_progress_(uint16_t progress, uint32_t now) {
+  ESP_LOGV(TAG, "Calibration progress %u%%", progress);
+  if (this->calibrating_ ? this->calibration_progress_ >= CALIBRATION_DONE : progress >= CALIBRATION_DONE)
+    return;  // the scan is over: the settle time runs from the first 100 % frame, and a late one starts nothing
+  this->last_progress_at_ = now;
+  this->calibration_progress_ = std::min<uint16_t>(progress, CALIBRATION_DONE);
+  if (!this->calibrating_) {
+    // Also covers a scan that was started before this boot
+    this->calibrating_ = true;
+#ifdef USE_BINARY_SENSOR
+    PUBLISH_STATE(this->calibration_running_binary_sensor_, true);
+#endif
+  }
+#ifdef USE_SENSOR
+  SAFE_PUBLISH_SENSOR(this->calibration_progress_sensor_, this->calibration_progress_);
+#endif
+  if (this->calibration_progress_ >= CALIBRATION_DONE) {
+    ESP_LOGI(TAG, "Calibration done");
+#ifdef USE_BINARY_SENSOR
+    PUBLISH_STATE(this->calibration_running_binary_sensor_, false);
+#endif
+  }
+}
+
+void LD2410SComponent::finish_calibration_() {
+  this->calibrating_ = false;
+#ifdef USE_BINARY_SENSOR
+  PUBLISH_STATE(this->calibration_running_binary_sensor_, false);
+#endif
+}
+#endif
+
 void LD2410SComponent::restart_init_(uint32_t at) {
   this->init_done_ = false;
   this->status_set_warning();  // cleared again when the new init sequence is acknowledged
-#ifdef USE_LD2410S_PARAMETERS
   // The module's own values count again once it is set up anew
-  if (this->parameters_dirty_) {
-    ESP_LOGW(TAG, "Dropping the pending parameter change, the module's values are read back");
+  if (this->pending_ != 0) {
+    ESP_LOGW(TAG, "Dropping the pending changes, the module's values are read back");
   }
-  this->parameters_dirty_ = false;
+  this->pending_ = 0;
+#ifdef USE_LD2410S_PARAMETERS
   this->parameters_known_ = false;  // a refused value may sit in parameters_ until the read replaces it
 #endif
   this->start_sequence_(INIT_SEQUENCE, INIT_SEQUENCE_LENGTH, at);
 }
+
+void LD2410SComponent::start_work_(Work work, uint32_t at) {
+  switch (work) {
+#ifdef USE_LD2410S_PARAMETERS
+    case Work::WORK_PARAMETERS:
+      this->start_sequence_(WRITE_SEQUENCE, sequence_length(WRITE_SEQUENCE), at);
+      break;
+#endif
+#ifdef USE_LD2410S_CALIBRATION
+    case Work::WORK_CALIBRATION:
+      this->start_sequence_(CALIBRATION_SEQUENCE, sequence_length(CALIBRATION_SEQUENCE), at);
+      break;
+#endif
+    default:
+      break;
+  }
+}
+
+#ifdef USE_LD2410S_CALIBRATION
+bool LD2410SComponent::command_allowed_(uint16_t command) const {
+  switch (command) {
+#ifdef USE_LD2410S_CALIBRATION
+    case CALIBRATION_CMD:
+#endif
+      // Older firmware has other threshold commands; reading their shorter answer would stall the init
+      return this->firmware_supported_();
+    default:
+      return true;
+  }
+}
+#endif
 
 void LD2410SComponent::start_sequence_(const uint16_t *sequence, uint8_t length, uint32_t now) {
   this->sequence_ = sequence;
@@ -188,7 +310,22 @@ void LD2410SComponent::run_sequence_(uint32_t now) {
   if (this->sequence_ == nullptr || static_cast<int32_t>(now - this->next_send_at_) < 0) {
     return;
   }
+#ifdef USE_LD2410S_CALIBRATION
+  // A command during the scan or right after it leaves the module silent until a power cycle; this also holds an
+  // init sequence that started before the module reported a scan (after a reboot of this device)
+  if (this->calibrating_ && this->sequence_ != CALIBRATION_SEQUENCE) {
+    this->next_send_at_ = now + COMMAND_GAP_MS;
+    return;
+  }
+#endif
   const uint16_t command = this->current_command_();
+#ifdef USE_LD2410S_CALIBRATION
+  if (!this->awaiting_ack_ && !this->command_allowed_(command)) {
+    ESP_LOGV(TAG, "Skipping command %04X, not in this firmware", command);
+    this->next_step_(now);
+    return;
+  }
+#endif
   if (this->awaiting_ack_) {
     if (++this->step_timeouts_ > STEP_MAX_TIMEOUTS) {
       ESP_LOGW(TAG, "No acknowledgement for command %04X, starting over in %" PRIu32 " s", command,
@@ -213,13 +350,21 @@ void LD2410SComponent::send_command_(uint16_t command) {
   pos += 2;
   switch (command) {
     case OUTPUT_MODE_SWITCH_CMD:
-      memset(&frame[pos], 0, OUTPUT_MODE_MINIMAL_SIZE);
-      pos += OUTPUT_MODE_MINIMAL_SIZE;
+      memset(&frame[pos], 0, OUTPUT_MODE_SIZE);
+      pos += OUTPUT_MODE_SIZE;
       break;
     case CONFIG_MODE_START_CMD:
       put_le16(frame + pos, CONFIG_MODE_START_VALUE);
       pos += 2;
       break;
+#ifdef USE_LD2410S_CALIBRATION
+    case CALIBRATION_CMD:
+      for (uint16_t value : this->calibration_) {
+        put_le16(frame + pos, value);
+        pos += 2;
+      }
+      break;
+#endif
 #ifdef USE_LD2410S_PARAMETERS
     case PARAMETERS_READ_CMD:
     case PARAMETERS_WRITE_CMD:
@@ -268,10 +413,17 @@ bool LD2410SComponent::handle_frame_(const uint8_t *frame, uint8_t len) {
 }
 
 bool LD2410SComponent::handle_data_frame_(const uint8_t *payload, uint16_t len, bool standard) {
-  // Short frames carry [state][distance low][distance high]; standard frames put a type byte first, and the
-  // module only sends them before the init sequence switches it to minimal output
+  // Short frames carry [state][distance low][distance high]; standard frames put a type byte first. The
+  // module sends standard frames in standard output mode, before the init sequence picks the mode, and as
+  // calibration progress (type 3) while a scan runs, whatever the output mode
   const uint8_t *data = payload;
   if (standard) {
+#ifdef USE_LD2410S_CALIBRATION
+    if (len >= 3 && payload[0] == DATA_TYPE_CALIBRATION) {
+      this->handle_calibration_progress_(encode_uint16(payload[2], payload[1]), App.get_loop_component_start_time());
+      return true;
+    }
+#endif
     if (len < 4 || payload[0] != DATA_TYPE_STANDARD) {
       if (len >= 1) {
         ESP_LOGV(TAG, "Ignoring data frame type %02X", payload[0]);
@@ -308,16 +460,15 @@ bool LD2410SComponent::handle_command_ack_(const uint8_t *payload, uint16_t len)
     ESP_LOGV(TAG, "Unexpected acknowledgement %04X", command_word);
     return true;
   }
-#ifdef USE_LD2410S_PARAMETERS
-  if (ack != 0 && command == PARAMETERS_WRITE_CMD) {
+  const bool write = command == PARAMETERS_WRITE_CMD;
+  if (ack != 0 && write) {
     // Resending the same values would be rejected again; leave configuration mode and read the
     // module's own values back, which republishes them
-    ESP_LOGW(TAG, "Module rejected the parameters, ack %04X", ack);
+    ESP_LOGW(TAG, "Module rejected the values of command %04X, ack %04X", command, ack);
     this->send_command_(CONFIG_MODE_END_CMD);
     this->restart_init_(App.get_loop_component_start_time() + COMMAND_GAP_MS);
     return true;
   }
-#endif
   if (ack != 0) {
     // Leave the command pending so the timeout resends it
     ESP_LOGW(TAG, "Module rejected command %04X, ack %04X", command, ack);
@@ -330,12 +481,23 @@ bool LD2410SComponent::handle_command_ack_(const uint8_t *payload, uint16_t len)
 #endif
   if (command == VERSION_READ_CMD && !this->handle_version_(&payload[4], len - 4))
     return false;
+  const uint32_t now = App.get_loop_component_start_time();
+#ifdef USE_LD2410S_CALIBRATION
+  if (command == CALIBRATION_CMD) {
+    // Progress frames follow; the first one marks the scan as running
+    this->handle_calibration_progress_(0, now);
+  }
+#endif
+  this->next_step_(now);
+  return true;
+}
+
+void LD2410SComponent::next_step_(uint32_t now) {
   this->awaiting_ack_ = false;
   this->step_timeouts_ = 0;
-  const uint32_t now = App.get_loop_component_start_time();
   this->next_send_at_ = now + COMMAND_GAP_MS;
   if (++this->step_ < this->sequence_len_) {
-    return true;
+    return;
   }
   const bool was_init = this->sequence_ == INIT_SEQUENCE;
   this->sequence_ = nullptr;
@@ -345,7 +507,6 @@ bool LD2410SComponent::handle_command_ack_(const uint8_t *payload, uint16_t len)
     this->last_frame_at_ = now;
     this->status_clear_warning();
   }
-  return true;
 }
 
 #ifdef USE_LD2410S_PARAMETERS

@@ -3,6 +3,7 @@
 #include <vector>
 #include <gtest/gtest.h>
 #include "esphome/components/ld2410s/ld2410s.h"
+#include "esphome/components/text_sensor/text_sensor.h"
 #include "esphome/components/uart/uart_component.h"
 #include "esphome/core/application.h"
 
@@ -37,8 +38,15 @@ class FakeUART : public uart::UARTComponent {
     std::vector<uint8_t> payload = {data[6], static_cast<uint8_t>(data[7] | 0x01), 0x00, 0x00};
     if (command == 0x0071)  // six 32-bit values, each within a byte
       payload.insert(payload.end(), {8, 0, 0, 0, 1, 0, 0, 0, 10, 0, 0, 0, 20, 0, 0, 0, 20, 0, 0, 0, 5, 0, 0, 0});
-    if (command == 0x0000)  // device type and three version words
-      payload.insert(payload.end(), size_t{10}, uint8_t{0});
+    if (command == 0x0000) {  // device type and three version words
+      payload.insert(payload.end(), size_t{4}, uint8_t{0});
+      for (uint8_t part : this->firmware)
+        payload.insert(payload.end(), {part, 0});
+    }
+    if (command == 0x0073 || command == 0x0077) {  // 16 gate thresholds: trigger 50 + gate, hold 40 + gate
+      for (uint8_t gate = 0; gate < 16; gate++)
+        payload.insert(payload.end(), {static_cast<uint8_t>((command == 0x0073 ? 50 : 40) + gate), 0, 0, 0});
+    }
     std::vector<uint8_t> frame = {0xFD, 0xFC, 0xFB, 0xFA, static_cast<uint8_t>(payload.size()), 0x00};
     frame.insert(frame.end(), payload.begin(), payload.end());
     frame.insert(frame.end(), {0x04, 0x03, 0x02, 0x01});
@@ -62,6 +70,7 @@ class FakeUART : public uart::UARTComponent {
 
   std::vector<uint16_t> commands;
   std::vector<std::vector<uint8_t>> frames;
+  uint8_t firmware[3]{1, 1, 1};
 
  protected:
   std::vector<uint8_t> rx_;
@@ -194,5 +203,67 @@ TEST_F(LD2410SWriteTest, FrameInsideTwoNestedBadFramesKeepsTheLink) {
   this->loop_at_(now + 6000);
   EXPECT_FALSE(this->radar_.status_has_warning());
 }
+
+// Command frames put the first key at byte 8, then a 2-byte key and a 4-byte value per entry
+static constexpr size_t value_pos(size_t entry) { return 8 + entry * 6 + 2; }
+
+#ifdef USE_LD2410S_CALIBRATION
+// The scan command carries the factors and the time; nothing is sent while progress frames arrive or
+// for 5 s after the 100 % frame
+TEST_F(LD2410SWriteTest, CalibrationWaitsForTheScan) {
+  const uint32_t now = this->run_init_(START_FAR_FROM_WRAP);
+  ASSERT_EQ(this->uart_.commands, INIT_COMMANDS);
+  this->sent_ = this->uart_.commands.size();
+  this->radar_.set_calibration(2, 1, 30);
+  this->radar_.start_calibration();
+  ASSERT_EQ(this->write_from_(now + STEP_MS, 6), (std::vector<uint16_t>{0x00FF, 0x0009, 0x00FE}));
+  const auto &frame = this->uart_.frames[this->sent_ + 1];
+  EXPECT_EQ(std::vector<uint8_t>(frame.begin() + 8, frame.begin() + 14),
+            (std::vector<uint8_t>{0x02, 0x00, 0x01, 0x00, 0x1E, 0x00}));
+  this->sent_ = this->uart_.commands.size();
+  uint32_t at = now + 8 * STEP_MS;
+  for (uint8_t progress = 0; progress <= 100; progress += 10, at += 260) {
+    this->uart_.queue({0xF4, 0xF3, 0xF2, 0xF1, 0x03, 0x00, 0x03, progress, 0x00, 0xF8, 0xF7, 0xF6, 0xF5});
+    this->loop_at_(at);
+  }
+  // Calibration started a second time while it runs is ignored, and nothing goes out during the settle time
+  this->radar_.start_calibration();
+  EXPECT_TRUE(this->write_from_(at + 1000, 3).empty());
+  EXPECT_TRUE(this->write_from_(at + 5300, 6).empty());
+}
+#endif
+
+#ifdef USE_LD2410S_CALIBRATION
+static void queue_progress(FakeUART &uart, uint8_t progress) {
+  uart.queue({0xF4, 0xF3, 0xF2, 0xF1, 0x03, 0x00, 0x03, progress, 0x00, 0xF8, 0xF7, 0xF6, 0xF5});
+}
+
+// A second press before the module acknowledged the first scan starts nothing more
+TEST_F(LD2410SWriteTest, CalibrationDoublePressRunsOnce) {
+  const uint32_t now = this->run_init_(START_FAR_FROM_WRAP);
+  this->sent_ = this->uart_.commands.size();
+  this->radar_.start_calibration();
+  this->write_from_(now + STEP_MS, 1);  // config mode on is sent
+  this->radar_.start_calibration();
+  ASSERT_EQ(this->write_from_(now + 2 * STEP_MS, 5), (std::vector<uint16_t>{0x00FF, 0x0009, 0x00FE}));
+  uint32_t at = now + 8 * STEP_MS;
+  for (uint8_t progress = 0; progress <= 100; progress += 50, at += 260) {
+    queue_progress(this->uart_, progress);
+    this->loop_at_(at);
+  }
+  this->sent_ = this->uart_.commands.size();
+  const auto after = this->write_from_(at + 5300, 12);
+  EXPECT_EQ(std::count(after.begin(), after.end(), 0x0009), 0);
+}
+
+// A 100 % frame after the scan was handled starts no new scan and blocks nothing
+TEST_F(LD2410SWriteTest, LateFullProgressStartsNothing) {
+  const uint32_t now = this->run_init_(START_FAR_FROM_WRAP);
+  this->sent_ = this->uart_.commands.size();
+  queue_progress(this->uart_, 100);
+  this->loop_at_(now + STEP_MS);
+  EXPECT_TRUE(this->write_from_(now + 2 * STEP_MS, 3).empty());
+}
+#endif
 
 }  // namespace esphome::ld2410s::testing

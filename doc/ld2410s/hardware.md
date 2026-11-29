@@ -94,3 +94,15 @@ u `tools/work/` (ne commit-uje se). Svi upload-i preko OTA.
   traži ESPHome iz `dev` (izdanje 2026.11.x nema potreban core kod). Rezervna kopija prethodne verzije je u
   `tools/work/ha-backup/`.
 - Modul je posle poslednjeg testa kalibrisan u sobi (trigger 93–98, hold 90–94).
+
+### 30. 11. 2026. — log bez WiFi šuma, prekidi veze, log primljenih frame-ova
+
+- **WiFi šum:** `mcu/esp32-idf.yaml` (deljen sa drugim uređajima) postavlja ESP-IDF `log_level: VERBOSE`. Na zahtev
+  korisnika `ds-esp32-829d5c.yaml` na HA sada za ovaj uređaj postavlja `esp32: framework: log_level: WARN`; posle
+  OTA u logu nema `wifi`/`phy_comm`/`httpd` linija.
+- **Prekidi veze:** posle OTA flešovanja HA konfiguracije komponenta je na ~7 s javljala „No data for 5 s (0 frames
+  dropped), starting over"; modul nije slao nijedan frame. Parametri na modulu su tada bili gejtovi 0–7, 40 s,
+  0,5/0,5 Hz, Fast (neko ih je promenio). Upis frekvencije stanja 4 Hz je zaustavio petlju. Merenje sa logom
+  primljenih frame-ova: i pri 4 Hz i pri 0,5 Hz modul šalje ~4 kratka frame-a u sekundi, pa frekvencija nije
+  uzrok. Uzrok ćutanja modula nije utvrđen (pre toga je rađena kalibracija); ispravka praćenja veze nije uvedena.
+- **Log primljenih frame-ova:** nov commit na v3 (`1f77bbaaef`) loguje svaki primljeni frame na nivou VV (`< …`).

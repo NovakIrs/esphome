@@ -3,6 +3,7 @@
 #include <vector>
 #include <gtest/gtest.h>
 #include "esphome/components/ld2410s/ld2410s.h"
+#include "esphome/components/text_sensor/text_sensor.h"
 #include "esphome/components/uart/uart_component.h"
 #include "esphome/core/application.h"
 
@@ -37,8 +38,15 @@ class FakeUART : public uart::UARTComponent {
     std::vector<uint8_t> payload = {data[6], static_cast<uint8_t>(data[7] | 0x01), 0x00, 0x00};
     if (command == 0x0071)  // six 32-bit values, each within a byte
       payload.insert(payload.end(), {8, 0, 0, 0, 1, 0, 0, 0, 10, 0, 0, 0, 20, 0, 0, 0, 20, 0, 0, 0, 5, 0, 0, 0});
-    if (command == 0x0000)  // device type and three version words
-      payload.insert(payload.end(), size_t{10}, uint8_t{0});
+    if (command == 0x0000) {  // device type and three version words
+      payload.insert(payload.end(), size_t{4}, uint8_t{0});
+      for (uint8_t part : this->firmware)
+        payload.insert(payload.end(), {part, 0});
+    }
+    if (command == 0x0073 || command == 0x0077) {  // 16 gate thresholds: trigger 50 + gate, hold 40 + gate
+      for (uint8_t gate = 0; gate < 16; gate++)
+        payload.insert(payload.end(), {static_cast<uint8_t>((command == 0x0073 ? 50 : 40) + gate), 0, 0, 0});
+    }
     std::vector<uint8_t> frame = {0xFD, 0xFC, 0xFB, 0xFA, static_cast<uint8_t>(payload.size()), 0x00};
     frame.insert(frame.end(), payload.begin(), payload.end());
     frame.insert(frame.end(), {0x04, 0x03, 0x02, 0x01});
@@ -62,6 +70,7 @@ class FakeUART : public uart::UARTComponent {
 
   std::vector<uint16_t> commands;
   std::vector<std::vector<uint8_t>> frames;
+  uint8_t firmware[3]{1, 1, 1};
 
  protected:
   std::vector<uint8_t> rx_;
@@ -194,5 +203,61 @@ TEST_F(LD2410SWriteTest, FrameInsideTwoNestedBadFramesKeepsTheLink) {
   this->loop_at_(now + 6000);
   EXPECT_FALSE(this->radar_.status_has_warning());
 }
+
+// Command frames put the first key at byte 8, then a 2-byte key and a 4-byte value per entry
+static constexpr size_t value_pos(size_t entry) { return 8 + entry * 6 + 2; }
+
+#ifdef USE_LD2410S_STANDARD_OUTPUT
+TEST_F(LD2410SWriteTest, StandardOutputSwitchesMode) {
+  const uint32_t now = this->run_init_(START_FAR_FROM_WRAP);
+  ASSERT_EQ(this->uart_.commands, INIT_COMMANDS);
+  EXPECT_EQ(this->uart_.frames[INIT_COMMANDS.size() - 2][10], 0);  // init picks minimal output
+  this->sent_ = this->uart_.commands.size();
+  this->radar_.set_standard_output(true);
+  ASSERT_EQ(this->write_from_(now + STEP_MS, 6), (std::vector<uint16_t>{0x00FF, 0x007A, 0x00FE}));
+  EXPECT_EQ(this->uart_.frames[this->sent_ + 1][10], 1);
+}
+#endif
+
+#if defined(USE_LD2410S_STANDARD_OUTPUT) && defined(USE_SENSOR)
+// Each gate's sensor shows the highest energy of the last window in whole dB, on the module's threshold scale
+// (20 * log10(raw / 100)); frames in minimal output are not shown
+TEST_F(LD2410SWriteTest, StandardFramesPublishEnergyPerWindow) {
+  sensor::Sensor gate0, gate15;
+  this->radar_.set_energy_sensor(0, &gate0);
+  this->radar_.set_energy_sensor(15, &gate15);
+  const uint32_t now = this->run_init_(START_FAR_FROM_WRAP);
+  auto standard_frame = [](uint32_t gate0, uint32_t others) {
+    std::vector<uint8_t> frame = {0xF4, 0xF3, 0xF2, 0xF1, 0x46, 0x00, 0x01, 0x02, 0x64, 0x00, 0x00, 0x00};
+    for (uint8_t gate = 0; gate < 16; gate++) {
+      const uint32_t value = gate == 0 ? gate0 : others;
+      frame.insert(frame.end(), {static_cast<uint8_t>(value), static_cast<uint8_t>(value >> 8),
+                                 static_cast<uint8_t>(value >> 16), static_cast<uint8_t>(value >> 24)});
+    }
+    frame.insert(frame.end(), {0xF8, 0xF7, 0xF6, 0xF5});
+    return frame;
+  };
+  auto frame_at = [&](uint32_t at, uint32_t gate0, uint32_t others) {
+    this->uart_.queue(standard_frame(gate0, others));
+    this->loop_at_(at);
+  };
+  frame_at(now + STEP_MS, 100000, 100);
+  EXPECT_FALSE(gate0.has_state());  // still minimal output
+  this->radar_.set_standard_output(true);
+  const uint32_t start = now + 2 * STEP_MS;
+  frame_at(start, 100000, 100);
+  frame_at(start + 500, 1000, 1000);
+  EXPECT_FALSE(gate0.has_state());   // the window is still open
+  frame_at(start + 1000, 3162, 10);  // closes the window: highest of each gate
+  EXPECT_FLOAT_EQ(gate0.state, 60.0f);
+  EXPECT_FLOAT_EQ(gate15.state, 20.0f);
+  frame_at(start + 2000, 100, 100);  // the next window only had 3162 (30 dB) and 10 (below 0 dB)
+  EXPECT_FLOAT_EQ(gate0.state, 30.0f);
+  EXPECT_FLOAT_EQ(gate15.state, 0.0f);
+  this->radar_.set_standard_output(false);  // minimal output has no energy
+  EXPECT_TRUE(std::isnan(gate0.state));
+  EXPECT_TRUE(std::isnan(gate15.state));
+}
+#endif
 
 }  // namespace esphome::ld2410s::testing

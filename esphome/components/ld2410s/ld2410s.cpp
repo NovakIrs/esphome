@@ -1,4 +1,6 @@
 #include "ld2410s.h"
+#include <algorithm>
+#include <cmath>
 #include <cstring>
 #include "esphome/core/application.h"
 #include "esphome/core/hal.h"
@@ -24,8 +26,11 @@ static constexpr uint16_t VERSION_READ_CMD = 0x0000;
 static constexpr uint16_t PARAMETERS_WRITE_CMD = 0x0070;
 static constexpr uint16_t PARAMETERS_READ_CMD = 0x0071;
 static constexpr uint16_t OUTPUT_MODE_SWITCH_CMD = 0x007A;
-// Minimal output mode (short frames carrying presence and distance only) is selected by six zero bytes
-static constexpr uint8_t OUTPUT_MODE_MINIMAL_SIZE = 6;
+// The output mode value is six bytes: all zero selects minimal frames, a 1 in the third byte standard frames
+static constexpr uint8_t OUTPUT_MODE_SIZE = 6;
+#ifdef USE_LD2410S_STANDARD_OUTPUT
+static constexpr uint8_t OUTPUT_MODE_STANDARD_POS = 2;
+#endif
 // The parameter write carries a 16-bit key and a 32-bit value per parameter, the read only the keys
 static constexpr uint8_t PARAMETER_KEY_SIZE = 2;
 static constexpr uint8_t PARAMETER_VALUE_SIZE = 4;
@@ -47,8 +52,8 @@ static constexpr uint8_t VERSION_SIZE = VERSION_TYPE_SIZE + 3 * 2;
 // Oldest firmware protocol V1.00 describes; older firmware has other gate threshold commands
 static constexpr uint16_t MIN_FIRMWARE[] PROGMEM = {1, 1, 1};
 
-// Everything the module needs at start: configuration mode on, read the version, read the parameters when
-// an entity shows them, pick the output mode, configuration mode off
+// Everything the module needs at start: configuration mode on, read the version, read the parameters and
+// thresholds when something uses them, pick the output mode, configuration mode off
 static constexpr uint16_t INIT_SEQUENCE[] PROGMEM = {
     CONFIG_MODE_START_CMD,  VERSION_READ_CMD,
 #ifdef USE_LD2410S_PARAMETERS
@@ -56,12 +61,13 @@ static constexpr uint16_t INIT_SEQUENCE[] PROGMEM = {
 #endif
     OUTPUT_MODE_SWITCH_CMD, CONFIG_MODE_END_CMD,
 };
+static constexpr uint8_t INIT_SEQUENCE_LENGTH = sizeof(INIT_SEQUENCE) / sizeof(INIT_SEQUENCE[0]);
 #ifdef USE_LD2410S_PARAMETERS
 static constexpr uint16_t WRITE_SEQUENCE[] PROGMEM = {CONFIG_MODE_START_CMD, PARAMETERS_WRITE_CMD, CONFIG_MODE_END_CMD};
 #endif
-static constexpr uint8_t INIT_SEQUENCE_LENGTH = sizeof(INIT_SEQUENCE) / sizeof(INIT_SEQUENCE[0]);
-#ifdef USE_LD2410S_PARAMETERS
-static constexpr uint8_t WRITE_SEQUENCE_LENGTH = sizeof(WRITE_SEQUENCE) / sizeof(WRITE_SEQUENCE[0]);
+#ifdef USE_LD2410S_STANDARD_OUTPUT
+static constexpr uint16_t OUTPUT_MODE_SEQUENCE[] PROGMEM = {CONFIG_MODE_START_CMD, OUTPUT_MODE_SWITCH_CMD,
+                                                            CONFIG_MODE_END_CMD};
 #endif
 static constexpr uint8_t STEP_MAX_TIMEOUTS = 2;
 static constexpr uint32_t ACK_TIMEOUT_MS = 300;
@@ -70,6 +76,15 @@ static constexpr uint32_t REINIT_PAUSE_MS = 15000;  // pause before starting ove
 static constexpr uint32_t LINK_TIMEOUT_MS = 5000;   // the module streams frames continuously; silence means it is gone
 
 static constexpr uint8_t DATA_TYPE_STANDARD = 0x01;
+#if defined(USE_SENSOR) && defined(USE_LD2410S_STANDARD_OUTPUT)
+// Standard frame payload: type, state, distance (2), 2 reserved bytes, then 16 energy values of 32 bits
+static constexpr uint8_t ENERGY_POS = 6;
+static constexpr uint8_t STANDARD_PAYLOAD_SIZE = ENERGY_POS + GATE_COUNT * 4;
+// The energy sensors show the highest value of each window, so short peaks show without a state per frame
+static constexpr uint32_t ENERGY_WINDOW_MS = 1000;
+#endif
+
+template<size_t N> static constexpr uint8_t sequence_length(const uint16_t (& /*sequence*/)[N]) { return N; }
 
 void LD2410SComponent::dump_config() {
   ESP_LOGCONFIG(TAG, "LD2410S:");
@@ -90,6 +105,14 @@ void LD2410SComponent::dump_config() {
 #if defined(USE_SELECT) && defined(USE_LD2410S_PARAMETERS)
   LOG_SELECT("  ", "Response Speed", this->response_speed_select_);
 #endif
+#if defined(USE_SENSOR) && defined(USE_LD2410S_STANDARD_OUTPUT)
+  for (auto *sensor : this->energy_sensors_) {
+    LOG_SENSOR("  ", "Energy", sensor);
+  }
+#endif
+#if defined(USE_SWITCH) && defined(USE_LD2410S_STANDARD_OUTPUT)
+  LOG_SWITCH("  ", "Standard Output", this->standard_output_switch_);
+#endif
 }
 
 void LD2410SComponent::loop() {
@@ -98,21 +121,27 @@ void LD2410SComponent::loop() {
   if (!this->read_frames<16>(this->reader_, handler, now, this->last_rx_)) {
     ESP_LOGV(TAG, "UART read failed");
   }
+  const bool idle = true;
   if (this->sequence_ == nullptr) {
     if (!this->init_done_) {
+#if defined(USE_SWITCH) && defined(USE_LD2410S_STANDARD_OUTPUT)
+      // The switch has no setup() of its own; its restored state picks the mode the init sequence sends
+      if (this->standard_output_switch_ != nullptr)
+        this->standard_output_switch_->restore(false);
+#endif
       this->start_sequence_(INIT_SEQUENCE, INIT_SEQUENCE_LENGTH, now);
-#ifdef USE_LD2410S_PARAMETERS
-    } else if (this->parameters_dirty_) {
-      this->parameters_dirty_ = false;
+    } else if (idle && this->pending_ != 0) {
+      const uint8_t work = __builtin_ctz(this->pending_);
+      this->pending_ &= ~(1U << work);
       // Keep the pause after the last acknowledgement; a start time further ahead than that is long past,
       // and after 2^31 ms the run_sequence_() check would read it as the future
       const bool in_gap = this->next_send_at_ - now <= COMMAND_GAP_MS;
-      this->start_sequence_(WRITE_SEQUENCE, WRITE_SEQUENCE_LENGTH, in_gap ? this->next_send_at_ : now);
-#endif
+      this->start_work_(static_cast<Work>(work), in_gap ? this->next_send_at_ : now);
     }
   }
   this->run_sequence_(now);
-  if (this->init_done_ && now - this->last_frame_at_ > LINK_TIMEOUT_MS) {
+  // During the scan only progress frames arrive; its own timeout covers them stopping
+  if (this->init_done_ && idle && now - this->last_frame_at_ > LINK_TIMEOUT_MS) {
     // The count tells real silence apart from frames that never parse (wrong baud rate or firmware)
     ESP_LOGW(TAG, "No data for %" PRIu32 " s (%u frames dropped), starting over", LINK_TIMEOUT_MS / 1000,
              this->dropped_frames_);
@@ -133,7 +162,7 @@ bool LD2410SComponent::set_parameter(Parameter parameter, uint8_t value) {
     return false;
   }
   this->parameters_[static_cast<uint8_t>(parameter)] = value;
-  this->parameters_dirty_ = true;  // written by loop() once no sequence is running
+  this->request_(Work::WORK_PARAMETERS);  // written by loop() once no sequence is running
   return true;
 }
 
@@ -159,18 +188,55 @@ void LD2410SComponent::control_response_speed(select::Select *select, size_t ind
 #endif
 #endif
 
+#ifdef USE_LD2410S_STANDARD_OUTPUT
+void LD2410SComponent::set_standard_output(bool standard) {
+  if (this->standard_output_ == standard)
+    return;
+  this->standard_output_ = standard;
+#ifdef USE_SENSOR
+  // A window starts over with every switch to standard output; minimal output has no energy at all
+  memset(this->energy_max_, 0, sizeof(this->energy_max_));
+  if (!standard) {
+    for (auto *sensor : this->energy_sensors_) {
+      PUBLISH_STATE(sensor, NAN);
+    }
+  }
+#endif
+  // Before the module is set up, the init sequence sends the mode
+  if (this->init_done_)
+    this->request_(Work::WORK_OUTPUT_MODE);
+}
+#endif
+
 void LD2410SComponent::restart_init_(uint32_t at) {
   this->init_done_ = false;
   this->status_set_warning();  // cleared again when the new init sequence is acknowledged
-#ifdef USE_LD2410S_PARAMETERS
   // The module's own values count again once it is set up anew
-  if (this->parameters_dirty_) {
-    ESP_LOGW(TAG, "Dropping the pending parameter change, the module's values are read back");
+  if (this->pending_ != 0) {
+    ESP_LOGW(TAG, "Dropping the pending changes, the module's values are read back");
   }
-  this->parameters_dirty_ = false;
+  this->pending_ = 0;
+#ifdef USE_LD2410S_PARAMETERS
   this->parameters_known_ = false;  // a refused value may sit in parameters_ until the read replaces it
 #endif
   this->start_sequence_(INIT_SEQUENCE, INIT_SEQUENCE_LENGTH, at);
+}
+
+void LD2410SComponent::start_work_(Work work, uint32_t at) {
+  switch (work) {
+#ifdef USE_LD2410S_PARAMETERS
+    case Work::WORK_PARAMETERS:
+      this->start_sequence_(WRITE_SEQUENCE, sequence_length(WRITE_SEQUENCE), at);
+      break;
+#endif
+#ifdef USE_LD2410S_STANDARD_OUTPUT
+    case Work::WORK_OUTPUT_MODE:
+      this->start_sequence_(OUTPUT_MODE_SEQUENCE, sequence_length(OUTPUT_MODE_SEQUENCE), at);
+      break;
+#endif
+    default:
+      break;
+  }
 }
 
 void LD2410SComponent::start_sequence_(const uint16_t *sequence, uint8_t length, uint32_t now) {
@@ -213,8 +279,11 @@ void LD2410SComponent::send_command_(uint16_t command) {
   pos += 2;
   switch (command) {
     case OUTPUT_MODE_SWITCH_CMD:
-      memset(&frame[pos], 0, OUTPUT_MODE_MINIMAL_SIZE);
-      pos += OUTPUT_MODE_MINIMAL_SIZE;
+      memset(&frame[pos], 0, OUTPUT_MODE_SIZE);
+#ifdef USE_LD2410S_STANDARD_OUTPUT
+      frame[pos + OUTPUT_MODE_STANDARD_POS] = this->standard_output_ ? 1 : 0;
+#endif
+      pos += OUTPUT_MODE_SIZE;
       break;
     case CONFIG_MODE_START_CMD:
       put_le16(frame + pos, CONFIG_MODE_START_VALUE);
@@ -268,8 +337,9 @@ bool LD2410SComponent::handle_frame_(const uint8_t *frame, uint8_t len) {
 }
 
 bool LD2410SComponent::handle_data_frame_(const uint8_t *payload, uint16_t len, bool standard) {
-  // Short frames carry [state][distance low][distance high]; standard frames put a type byte first, and the
-  // module only sends them before the init sequence switches it to minimal output
+  // Short frames carry [state][distance low][distance high]; standard frames put a type byte first. The
+  // module sends standard frames in standard output mode, before the init sequence picks the mode, and as
+  // calibration progress (type 3) while a scan runs, whatever the output mode
   const uint8_t *data = payload;
   if (standard) {
     if (len < 4 || payload[0] != DATA_TYPE_STANDARD) {
@@ -289,6 +359,10 @@ bool LD2410SComponent::handle_data_frame_(const uint8_t *payload, uint16_t len, 
     return false;
   }
   this->publish_target_(state > 1, distance);
+#if defined(USE_SENSOR) && defined(USE_LD2410S_STANDARD_OUTPUT)
+  if (standard && len >= STANDARD_PAYLOAD_SIZE)
+    this->handle_energy_(&payload[ENERGY_POS], App.get_loop_component_start_time());
+#endif
   return true;
 }
 
@@ -308,16 +382,15 @@ bool LD2410SComponent::handle_command_ack_(const uint8_t *payload, uint16_t len)
     ESP_LOGV(TAG, "Unexpected acknowledgement %04X", command_word);
     return true;
   }
-#ifdef USE_LD2410S_PARAMETERS
-  if (ack != 0 && command == PARAMETERS_WRITE_CMD) {
+  const bool write = command == PARAMETERS_WRITE_CMD;
+  if (ack != 0 && write) {
     // Resending the same values would be rejected again; leave configuration mode and read the
     // module's own values back, which republishes them
-    ESP_LOGW(TAG, "Module rejected the parameters, ack %04X", ack);
+    ESP_LOGW(TAG, "Module rejected the values of command %04X, ack %04X", command, ack);
     this->send_command_(CONFIG_MODE_END_CMD);
     this->restart_init_(App.get_loop_component_start_time() + COMMAND_GAP_MS);
     return true;
   }
-#endif
   if (ack != 0) {
     // Leave the command pending so the timeout resends it
     ESP_LOGW(TAG, "Module rejected command %04X, ack %04X", command, ack);
@@ -330,12 +403,17 @@ bool LD2410SComponent::handle_command_ack_(const uint8_t *payload, uint16_t len)
 #endif
   if (command == VERSION_READ_CMD && !this->handle_version_(&payload[4], len - 4))
     return false;
+  const uint32_t now = App.get_loop_component_start_time();
+  this->next_step_(now);
+  return true;
+}
+
+void LD2410SComponent::next_step_(uint32_t now) {
   this->awaiting_ack_ = false;
   this->step_timeouts_ = 0;
-  const uint32_t now = App.get_loop_component_start_time();
   this->next_send_at_ = now + COMMAND_GAP_MS;
   if (++this->step_ < this->sequence_len_) {
-    return true;
+    return;
   }
   const bool was_init = this->sequence_ == INIT_SEQUENCE;
   this->sequence_ = nullptr;
@@ -345,7 +423,6 @@ bool LD2410SComponent::handle_command_ack_(const uint8_t *payload, uint16_t len)
     this->last_frame_at_ = now;
     this->status_clear_warning();
   }
-  return true;
 }
 
 #ifdef USE_LD2410S_PARAMETERS
@@ -414,6 +491,36 @@ bool LD2410SComponent::firmware_supported_() const {
   }
   return true;
 }
+
+#if defined(USE_SENSOR) && defined(USE_LD2410S_STANDARD_OUTPUT)
+// A raw gate energy in whole dB on the scale of the trigger and hold thresholds: the module compares
+// 20 * log10(raw / 100 + 0.001) with them. Values up to 0 dB are shown as 0.
+static uint8_t energy_to_db(uint32_t raw) {
+  return static_cast<uint8_t>(std::max(0L, lroundf(20.0f * log10f(raw / 100.0f + 0.001f))));
+}
+
+// Energy of each gate as 32-bit raw values. The first frame after a window of at least ENERGY_WINDOW_MS publishes
+// that window's highest value of each gate in whole dB.
+void LD2410SComponent::handle_energy_(const uint8_t *values, uint32_t now) {
+  // Standard frames already on the way when minimal output was chosen are not shown
+  if (!this->standard_output_)
+    return;
+  if (now - this->energy_window_start_ >= ENERGY_WINDOW_MS) {
+    for (uint8_t gate = 0; gate < GATE_COUNT; gate++) {
+      const uint32_t energy = this->energy_max_[gate];
+      if (energy != 0)  // zero: no frame in this window yet
+        PUBLISH_STATE(this->energy_sensors_[gate], energy_to_db(energy));
+    }
+    memset(this->energy_max_, 0, sizeof(this->energy_max_));
+    this->energy_window_start_ = now;
+  }
+  for (uint8_t gate = 0; gate < GATE_COUNT; gate++) {
+    const uint8_t *v = &values[gate * 4];
+    const uint32_t energy = encode_uint32(v[3], v[2], v[1], v[0]);
+    this->energy_max_[gate] = std::max(this->energy_max_[gate], energy);
+  }
+}
+#endif
 
 void LD2410SComponent::publish_target_(bool target, uint16_t distance) {
 #ifdef USE_BINARY_SENSOR

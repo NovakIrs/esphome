@@ -10,6 +10,12 @@ sensor:
   - platform: ld2410s
     distance:
       name: Distance
+    gate_0:
+      energy:
+        name: Gate 0 Energy
+    gate_15:
+      energy:
+        name: Gate 15 Energy
 
 text_sensor:
   - platform: ld2410s
@@ -33,3 +39,8 @@ select:
   - platform: ld2410s
     response_speed:
       name: Response Speed
+
+switch:
+  - platform: ld2410s
+    standard_output:
+      name: Standard Output

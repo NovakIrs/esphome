@@ -32,7 +32,7 @@ Kopiju konfiguracija pravi `tools/ha-sync.sh` u `tools/work/ha-config/` (ne comm
 | `radar/ld2410s-pr10452.yaml` | `external_components: github://pr#10452`, distance + presence |
 | `radar/ld2410s-pr8486.yaml` | originalni v2 sa svim entitetima (pragovi kao text senzori, kalibracija, energija, switch) |
 | `radar/ld2410s-NovakIrs-ld2410s*.yaml` | varijante sa granama forka (`ld2410s`, `ld2410s_v1`, `ld2410s_dev`) |
-| `radar/ld2410s-dev-2.yaml` | `github://NovakIrs/esphome@ld2410s-dev-2`, svi trenutni entiteti |
+| `radar/ld2410s-dev-2.yaml` | `github://NovakIrs/esphome@ld2410s-dev-2` sa svim entitetima v3–v7 (16 gejtova × trigger/hold, fabrički reset, kalibracija, standardni mod, energija); od 30. 11. 2026. |
 | `common/logger-ld2410s.yaml` | logger `VERY_VERBOSE` za `ld2410s` |
 
 29. 11. 2026. na zahtev korisnika: na HA je dodat `radar/ld2410s-dev-2.yaml`, a u `ds-esp32-829d5c.yaml` je
@@ -89,3 +89,8 @@ u `tools/work/` (ne commit-uje se). Svi upload-i preko OTA.
   rade.
 - **Fabrički reset (v4):** upisuje parametre i obe tabele bez odbijanja; modul je posle testa na fabričkim
   vrednostima.
+- **HA konfiguracija (30. 11. 2026, na zahtev korisnika):** `radar/ld2410s-dev-2.yaml` na HA sada uključuje sve
+  entitete v3–v7; proverena sa `esphome config` (2026.12.0-dev, komponenta preuzeta sa GitHub grane). HA build
+  traži ESPHome iz `dev` (izdanje 2026.11.x nema potreban core kod). Rezervna kopija prethodne verzije je u
+  `tools/work/ha-backup/`.
+- Modul je posle poslednjeg testa kalibrisan u sobi (trigger 93–98, hold 90–94).

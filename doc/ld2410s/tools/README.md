@@ -14,7 +14,8 @@ Skripte za rad sa test uređajem iz [../hardware.md](../hardware.md). Pokreću s
 | `web-logs.sh [sekunde]` | logovi i promene stanja preko web servera uređaja (`/events`) |
 | `api-logs.sh [config.yaml]` | logovi preko native API-ja (`esphome logs`) |
 | `serial-log.py [--hex]` | čitanje USB serijskog porta bez resetovanja ploče |
-| `usb-upload.sh [config.yaml]` | kompajliranje i flešovanje preko USB-a (`esphome run --device`) |
+| `ota-upload.sh [config.yaml] [--no-compile]` | kompajliranje i flešovanje preko WiFi-ja (OTA); preporučeno |
+| `usb-upload.sh [config.yaml]` | kompajliranje i flešovanje preko USB-a (`esphome run --device`); radar se posle zaglavi |
 
 ## Prvo pokretanje
 
@@ -25,7 +26,7 @@ cp local.env.example local.env && chmod 600 local.env   # upisati HA_USER i HA_P
 ./ha-sync.sh
 ./prepare-config.sh
 ./web-logs.sh 30
-./usb-upload.sh        # flešuje ds-esp32-829d5c-dev-2.yaml preko USB-a
+./ota-upload.sh        # flešuje ds-esp32-829d5c-dev-2.yaml preko WiFi-ja
 ```
 
 ## Šta se ne commit-uje

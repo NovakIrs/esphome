@@ -16,8 +16,8 @@ Stanje od 29. 11. 2026. Lozinke, ključevi i sadržaj `secrets.yaml` nisu ovde; 
 
 Pošto radar koristi isti UART kao USB veza, logger ne piše na USB: u normalnom radu na USB-u nema ničega (komande
 radaru idu samo pri pokretanju). Logovi se čitaju preko web servera (`tools/web-logs.sh`) ili API-ja
-(`tools/api-logs.sh`). Flešovanje preko USB-a ide sa `tools/usb-upload.sh`; frame-ovi radara na RX liniji mogu da
-ometaju bootloader. Starije konfiguracije
+(`tools/api-logs.sh`). Flešovati preko WiFi-ja (`tools/ota-upload.sh`). Flešovanje preko USB-a (`tools/usb-upload.sh`) radi, ali radar
+posle njega ne odgovara dok se ploča ne isključi i uključi ([Istorija testova](#istorija-testova)). Starije konfiguracije
 (`.esp32-829d5c-NovakIrs-ld2410s.yaml`, `.esp32-829d5c-ld2410s-github-test.yaml`) koriste GPIO17 (TX) i GPIO16 (RX).
 
 ## Konfiguracije na Home Assistant-u
@@ -38,10 +38,39 @@ Kopiju konfiguracija pravi `tools/ha-sync.sh` u `tools/work/ha-config/` (ne comm
 29. 11. 2026. na zahtev korisnika: na HA je dodat `radar/ld2410s-dev-2.yaml`, a u `ds-esp32-829d5c.yaml` je
 radarski paket prebačen sa `radar/ld2410s-NovakIrs-ld2410s_dev.yaml` na `radar/ld2410s-dev-2.yaml` (izmenjena samo ta
 linija; rezervna kopija u `tools/work/ha-backup/`). Pre toga je uređaj radio sa firmverom sa grane `ld2410s_dev`:
-radar je ispravno slao kratke frame-ove `6E 00 00 00 62` na oko 2 s, BMP280 je javljao NA. Iste večeri pokrenuto je
-flešovanje te konfiguracije preko USB-a.
+radar je ispravno slao kratke frame-ove `6E 00 00 00 62` na oko 2 s, BMP280 je javljao NA. Istorija flešovanja je u
+[Istorija testova](#istorija-testova).
 
 Lokalna kopija iste konfiguracije je u [tools/configs/](tools/configs/):
 `ds-esp32-829d5c-dev-2.yaml` je ista HA konfiguracija sa radarskim paketom `radar/ld2410s-dev-2.yaml`
 (`github://NovakIrs/esphome@ld2410s-dev-2`). `tools/prepare-config.sh` je stavlja pored HA konfiguracija u
 `tools/work/`; HA se ne menja. Proverena sa `esphome config` (ESPHome 2026.12.0-dev): ispravna.
+
+## Istorija testova
+
+### 29. 11. 2026. — `ld2410s-dev-2` (= upstream `dev` `3cbed68ab`) na `esp32-829d5c`
+
+Build: ESPHome 2026.12.0-dev iz `tools/.venv`, ESP-IDF 6.1.1; RAM 27,2 %, flash 53,5 %.
+
+1. **USB flešovanje** (`esphome run --device /dev/ttyUSB0`): uspešno, hash proveren. Posle restarta radar ne
+   odgovara: `No acknowledgement for command 00FF, resending`, pa `starting over in 15 s`, u krug; na RX ne stiže
+   nijedan bajt (nema ni odbačenih frame-ova). TX radi (komande se vide na USB-u). Logger je na `UART0`, radar na
+   `UART1` preusmerenom na GPIO1/GPIO3, pa raspodela nije uzrok.
+2. **Isključenje i uključenje ploče**: radar radi odmah:
+
+   ```text
+   [D][ld2410s:400]: Firmware 1.1.1
+   [D][ld2410s:382]: Parameters: gates 0 to 16, no delay 10 s, frequencies 80/80 dHz, response speed 5
+   [D][ld2410s:345]: Setup done
+   [W][component:326]: ld2410s cleared Warning flag
+   ```
+
+   Zaključak: esptool i bootloader pri USB flešovanju šalju podatke preko pinova koje deli radar i zaglave ga;
+   restart ESP-a ga ne oporavlja jer se radar napaja sa ploče.
+3. **OTA flešovanje** (`esphome upload --device 192.168.11.186`): 981 520 bajtova (674 294 komprimovano), 9,7 s,
+   „OTA successful". Posle restarta radar radi bez isključivanja napajanja: firmver 1.1.1, parametri pročitani, bez
+   upozorenja o izostanku potvrde.
+
+Parametri na modulu (16 gejtova, 10 s, 8,0/8,0 Hz, Normal) su vrednosti iz `factory_reset()` originalnog v2, a ne
+fabričke vrednosti iz dokumentacije (12 gejtova, 40 s, 4,0/0,5 Hz; [analysis §4](analysis.md#4-fabrički-reset)):
+na ovom modulu je ranije pokrenut v2 fabrički reset.

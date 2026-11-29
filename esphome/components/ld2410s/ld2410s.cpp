@@ -244,6 +244,7 @@ void LD2410SComponent::send_command_(uint16_t command) {
 }
 
 bool LD2410SComponent::handle_frame_(const uint8_t *frame, uint8_t len) {
+  ESP_LOGVV_HEX(TAG, frame, len, RX_BUFFER_SIZE, "< %s");
   const uint8_t type = frame[0];
   const bool short_frame = type == ShortDataFrameFormat::FIRST;
   if (short_frame ? frame[len - 1] != SHORT_DATA_FRAME_FOOTER : !ld24xx::has_footer(frame, len)) {

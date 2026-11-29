@@ -1,6 +1,7 @@
 # ld2410s — test hardver
 
-Stanje od 29. 11. 2026. Tajne (lozinke, ključevi, `secrets.yaml`) namerno nisu ovde.
+Stanje od 29. 11. 2026. Lozinke, ključevi i sadržaj `secrets.yaml` nisu ovde; pristup Home Assistant share-u je u
+`tools/local.env`, koji se ne commit-uje ([tools/README.md](tools/README.md)).
 
 ## Uređaj
 
@@ -19,7 +20,8 @@ preko API-ja (`esphome logs`) ili web servera. Starije konfiguracije
 
 ## Konfiguracije na Home Assistant-u
 
-Share `smb://homeassistant.ka11/config/esphome/` (samo čitano):
+Share `smb://homeassistant.ka11/config/esphome/` (samo čitano); korisnik i lozinka su u `tools/local.env`.
+Kopiju konfiguracija pravi `tools/ha-sync.sh` u `tools/work/ha-config/` (ne commit-uje se).
 
 | Fajl | Sadržaj |
 | --- | --- |

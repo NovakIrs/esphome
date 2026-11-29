@@ -1,0 +1,4 @@
+# Local settings, downloaded Home Assistant configs (contain secrets.yaml), logs and the Python venv
+local.env
+work/
+.venv/

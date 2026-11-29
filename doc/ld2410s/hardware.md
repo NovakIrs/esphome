@@ -32,7 +32,7 @@ Kopiju konfiguracija pravi `tools/ha-sync.sh` u `tools/work/ha-config/` (ne comm
 | `radar/ld2410s-pr10452.yaml` | `external_components: github://pr#10452`, distance + presence |
 | `radar/ld2410s-pr8486.yaml` | originalni v2 sa svim entitetima (pragovi kao text senzori, kalibracija, energija, switch) |
 | `radar/ld2410s-NovakIrs-ld2410s*.yaml` | varijante sa granama forka (`ld2410s`, `ld2410s_v1`, `ld2410s_dev`) |
-| `radar/ld2410s-dev-2.yaml` | `github://NovakIrs/esphome@ld2410s-dev-2`, svi trenutni entiteti (iz `tools/configs/radar/`) |
+| `radar/ld2410s-dev-2.yaml` | `github://NovakIrs/esphome@ld2410s-dev-2`, svi trenutni entiteti |
 | `common/logger-ld2410s.yaml` | logger `VERY_VERBOSE` za `ld2410s` |
 
 29. 11. 2026. na zahtev korisnika: na HA je dodat `radar/ld2410s-dev-2.yaml`, a u `ds-esp32-829d5c.yaml` je
@@ -41,10 +41,11 @@ linija; rezervna kopija u `tools/work/ha-backup/`). Pre toga je uređaj radio sa
 radar je ispravno slao kratke frame-ove `6E 00 00 00 62` na oko 2 s, BMP280 je javljao NA. Istorija flešovanja je u
 [Istorija testova](#istorija-testova).
 
-Lokalna kopija iste konfiguracije je u [tools/configs/](tools/configs/):
-`ds-esp32-829d5c-dev-2.yaml` je ista HA konfiguracija sa radarskim paketom `radar/ld2410s-dev-2.yaml`
-(`github://NovakIrs/esphome@ld2410s-dev-2`). `tools/prepare-config.sh` je stavlja pored HA konfiguracija u
-`tools/work/`; HA se ne menja. Proverena sa `esphome config` (ESPHome 2026.12.0-dev): ispravna.
+Lokalna test konfiguracija u [tools/configs/](tools/configs/) koristi ld2410s iz upstream ESPHome `dev` (bez
+`external_components`): `ds-esp32-829d5c-upstream.yaml` je ista HA konfiguracija sa radarskim paketom
+`radar/ld2410s-upstream.yaml`. `tools/prepare-config.sh` je stavlja pored HA konfiguracija u `tools/work/`; HA se ne
+menja. Proverena sa `esphome config` (ESPHome 2026.12.0-dev): ispravna. Grane za kod se testiraju sa `ESPHOME_SRC`
+na njihov worktree ([tools/README.md](tools/README.md)).
 
 ## Istorija testova
 

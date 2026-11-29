@@ -1,5 +1,5 @@
-# LD2410S from the fork branch ld2410s-dev-2 (upstream dev plus the v3-v6 work).
-# Needs an ESPHome build from dev (tools/setup.sh), since the component uses dev-only core code (ld24xx, frame reader).
+# LD2410S as shipped in upstream ESPHome dev (no external component).
+# Needs an ESPHome build from dev (tools/setup.sh); the 2026.11 releases do not have this version of the component.
 uart:
   id: uart_bus
   tx_pin: ${uart_tx}
@@ -7,12 +7,6 @@ uart:
   baud_rate: 115200
   parity: NONE
   stop_bits: 1
-
-external_components:
-  - source: github://NovakIrs/esphome@ld2410s-dev-2
-    components:
-      - ld2410s
-    refresh: 1s
 
 ld2410s:
   uart_id: uart_bus

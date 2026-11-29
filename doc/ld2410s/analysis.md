@@ -1,6 +1,6 @@
 # ld2410s — analiza dokumentacije proizvođača
 
-Analiza za plan grana v3–v6 i dev-2 ([plan.md](plan.md)). Izvori su dokumenti proizvođača Hi-Link konvertovani u
+Analiza za plan grana v3–v7 i dev-2 ([plan.md](plan.md)). Izvori su dokumenti proizvođača Hi-Link konvertovani u
 [vendor/md/](vendor/md/) (originali u javnom Google Drive folderu
 <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg>, link sa PR #8486). Upoređeno sa
 upstream `esphome/esphome` `dev`, commit `db3a47784` (29. 11. 2026), i originalnim v2, commit `f12579615`.
@@ -70,7 +70,7 @@ proizvođača (Guide 4.1.2); na našem hardveru još nije provereno.
 - Komanda `0x0009` nosi tri `uint16` vrednosti: trigger factor (primer 2), retention (hold) factor (primer 1) i
   vreme skeniranja (primer `0x78` = 120). Guide 4.1.1: generisanje traje 120 s. Opsezi vrednosti nisu dokumentovani.
 - Trenutni dev prima ovaj frame (standardno zaglavlje) i tiho ga ignoriše jer prihvata samo tip `0x01`
-  (`ld2410s.cpp:274-280`). v4 dodaje obradu tipa `0x03`.
+  (`ld2410s.cpp:274-280`). v5 dodaje obradu tipa `0x03`.
 
 Field test iz PR #8486 (Merikei, 15. 8. 2025): „the gates aren't auto-updating after calibration until I restart the
 node". Uzrok nije utvrđen; dev-2 zato posle kalibracije izričito ponovo čita pragove.
@@ -81,7 +81,7 @@ node". Uzrok nije utvrđen; dev-2 zato posle kalibracije izričito ponovo čita 
   (`0xFF`/`0xFE`), serijski broj (`0x10`/`0x11`), opšti parametri (`0x70`/`0x71`), automatski pragovi (`0x09`),
   trigger pragovi (`0x72`/`0x73`), hold pragovi (`0x76`/`0x77`).
 - User manual §4.3: dugme „Reset" u alatu „will send the default parameters to the sensor". Reset je, dakle, upis
-  podrazumevanih vrednosti, i v3 radi isto.
+  podrazumevanih vrednosti, i v4 radi isto.
 - Podrazumevane vrednosti su na screenshot-u „Default parameters" u Operation Guide §2.3.1 (HLK alat 1.3.0.1,
   firmver v1.1.1):
 
@@ -100,7 +100,7 @@ node". Uzrok nije utvrđen; dev-2 zato posle kalibracije izričito ponovo čita 
   | Hold (dB) | 45 | 42 | 33 | 32 | 28 | 28 | 28 | 28 | 28 |
 
 - Pragovi su isti kao trigger i hold tabele u v2 (`ld2410s.h:89-101` na `f12579615`), a parametri se razlikuju: v2
-  nije koristio dokumentovane vrednosti. v3 koristi vrednosti iz Guide §2.3.1. SNR tabela iz v2 se na 1.1.1 ne
+  nije koristio dokumentovane vrednosti. v4 koristi vrednosti iz Guide §2.3.1. SNR tabela iz v2 se na 1.1.1 ne
   koristi.
 - `appConfig.xml` iz alata ([tool-artifacts §4](vendor/md/hlk-ld2410s-tool-artifacts.md#4-appconfigxml)) ima iste
   frekvencije (4,0 / 0,5 Hz), 8,4 m i 40 s, što potvrđuje vrednosti parametara.
@@ -124,14 +124,14 @@ node". Uzrok nije utvrđen; dev-2 zato posle kalibracije izričito ponovo čita 
   `N` dB, a preko serijskog porta `M`, uz `N = 10·log10(M)` i `M = 10^(N/10)`; primer: 48 dB ≈ 65536, 70 dB ≈
   10000000. Nasuprot tome, primeri u Protocol V1.00 §2.2.10–2.2.13 šalju i primaju male brojeve (50, 46, 34…; hold 15,
   9), a v2 je upisivao dB vrednosti direktno (48, 42, 36…). Ako važi Guide, v2 je upisivao pragove od oko 17 dB.
-  Mora se proveriti čitanjem `0x73` sa modula pre v3 i v6 ([§8](#8-otvorena-pitanja-za-proveru-na-hardveru)).
+  Mora se proveriti čitanjem `0x73` sa modula pre v4 i v7 ([§8](#8-otvorena-pitanja-za-proveru-na-hardveru)).
 - Opseg vrednosti za firmver 1.1.1 nije dokumentovan. Stari firmver: 10–95 dB (gejtovi 0–7) i 5–63 dB (SNR, gejtovi
   8–15). Primeri u protokolu V1.00: trigger 50, 46, 34, 32…, hold 15…9.
 - Za `0x76`, `0x72` i `0x70` protokol vraća 2 B status (0 uspeh, 1 neuspeh).
 
 ## 7. Odstupanja trenutnog dev koda od dokumentacije
 
-Ovo su nalazi van obima v3–v6; predlog je zaseban mali PR.
+Ispravljeno u v3 (`ld2410s-v3-fw-check`, [plan §4.1](plan.md#41-v3--provera-firmvera-ld2410s-v3-fw-check)).
 
 | Parametar | Dokumentacija (Protocol Table 2-2) | dev `number.py` |
 | --- | --- | --- |
@@ -140,7 +140,7 @@ Ovo su nalazi van obima v3–v6; predlog je zaseban mali PR.
 
 ## 8. Otvorena pitanja za proveru na hardveru
 
-**Najvažnije, blokira v3 i v6:** u kojoj jedinici modul čita i upisuje pragove (`0x72`/`0x73`/`0x76`/`0x77`) —
+**Najvažnije, blokira v4 i v7:** u kojoj jedinici modul čita i upisuje pragove (`0x72`/`0x73`/`0x76`/`0x77`) —
 dB (kao primeri u Protocol V1.00 i v2) ili linearno `10^(dB/10)` (kao Guide §3.5.4). Provera: pročitati `0x73` sa
 modula na podrazumevanim vrednostima; 48 → dB, oko 65536 → linearno.
 

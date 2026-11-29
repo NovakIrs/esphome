@@ -1,7 +1,7 @@
 # IP Address: 192.168.1.186
 # esp32-829d5c
 # test
-# Copy of the Home Assistant config with the radar package switched to ld2410s-dev-2 (tools/configs)
+# Copy of the Home Assistant config with the radar package switched to the upstream ESPHome dev component (tools/configs)
 
 substitutions:
   hostname: esp32-829d5c
@@ -35,7 +35,7 @@ packages:
   # radar/ld2410s-pr10452.yaml
 
   ld2410s_2: !include
-    file: radar/ld2410s-dev-2.yaml
+    file: radar/ld2410s-upstream.yaml
     vars:
       uart_tx: TX
       uart_rx: RX

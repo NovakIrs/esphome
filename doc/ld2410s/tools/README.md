@@ -9,8 +9,8 @@ Skripte za rad sa test uređajem iz [../hardware.md](../hardware.md). Pokreću s
 | `setup.sh` | pravi `.venv` i instalira ESPHome iz `ESPHOME_SRC` (lokalni checkout ili pip spec) |
 | `ha-sync.sh` | kopira ESPHome konfiguracije sa HA share-a u `work/ha-config/` (HA strana se samo čita) |
 | `prepare-config.sh` | kopira `configs/` pored HA konfiguracija u `work/ha-config/esphome/` |
-| `configs/ds-esp32-829d5c-dev-2.yaml` | kopija HA konfiguracije uređaja sa radarom sa grane `ld2410s-dev-2` (podrazumevani `DEVICE_CONFIG`) |
-| `configs/radar/ld2410s-dev-2.yaml` | radarski paket: `github://NovakIrs/esphome@ld2410s-dev-2`, svi trenutni entiteti |
+| `configs/ds-esp32-829d5c-upstream.yaml` | kopija HA konfiguracije uređaja sa ld2410s iz upstream ESPHome `dev` (podrazumevani `DEVICE_CONFIG`) |
+| `configs/radar/ld2410s-upstream.yaml` | radarski paket bez `external_components`: komponenta iz ESPHome-a instaliranog u `.venv`, svi trenutni entiteti |
 | `web-logs.sh [sekunde]` | logovi i promene stanja preko web servera uređaja (`/events`) |
 | `api-logs.sh [config.yaml]` | logovi preko native API-ja (`esphome logs`) |
 | `serial-log.py [--hex]` | čitanje USB serijskog porta bez resetovanja ploče |
@@ -26,7 +26,7 @@ cp local.env.example local.env && chmod 600 local.env   # upisati HA_USER i HA_P
 ./ha-sync.sh
 ./prepare-config.sh
 ./web-logs.sh 30
-./ota-upload.sh        # flešuje ds-esp32-829d5c-dev-2.yaml preko WiFi-ja
+./ota-upload.sh        # flešuje ds-esp32-829d5c-upstream.yaml preko WiFi-ja
 ```
 
 ## Šta se ne commit-uje
@@ -43,5 +43,6 @@ cp local.env.example local.env && chmod 600 local.env   # upisati HA_USER i HA_P
   `sudo usermod -aG dialout $USER`, pa ponovo se prijaviti.
 - Na `esp32-829d5c` radar koristi isti UART kao USB, pa serijski izlaz meša log i komande ka radaru; za logove je
   pouzdaniji `web-logs.sh` ili `api-logs.sh`.
-- Za test grane iz forka: `ESPHOME_SRC` usmeriti na worktree te grane i ponovo pokrenuti `setup.sh`, a u konfiguraciji
-  koristiti `external_components` sa `github://NovakIrs/esphome@<grana>` ili `type: local`.
+- Ova grana čuva samo konfiguracije za upstream verziju. Grana za kod (v3–v7, dev-2) se testira bez novih fajlova
+  ovde: `ESPHOME_SRC` usmeriti na worktree te grane i ponovo pokrenuti `setup.sh`; komponenta se tada uzima iz
+  tog checkout-a.

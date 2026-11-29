@@ -1,4 +1,4 @@
-# ld2410s — plan unapređenja (v3–v6 i dev-2)
+# ld2410s — plan unapređenja (v3–v7 i dev-2)
 
 Plan za nastavak rada na komponenti `esphome/components/ld2410s` posle merge-a PR #10452 (osnova) i #8486 (Part 2).
 Zasnovan na upstream `esphome/esphome` `dev`, commit `db3a47784` (29. 11. 2026), originalnom v2 (`f12579615`),
@@ -21,16 +21,18 @@ Sadržaj:
 ## 1. Cilj i grane
 
 bdraco je pri merge-u Part 2 napisao (PR #8486, 12. 10. 2026): „The gate thresholds, calibration, energy values and
-the minimal-output switch are left for Part 3." Ovaj plan to deli na četiri nezavisna PR-a i jednu integracionu granu.
+the minimal-output switch are left for Part 3." Ovaj plan to deli na pet PR-ova: prvi (v3) uvodi proveru firmvera, a ostala četiri dodaju funkcionalnosti; uz
+njih ide jedna integraciona grana.
 
 | Grana | Sadržaj | PR |
 | --- | --- | --- |
 | `ld2410s-doc` | dokumentacija proizvođača (.md), analiza, ovaj plan, tracking fajlovi | ne, samo fork |
-| `ld2410s-v3-factory-reset` | dugme za fabrički reset (upis podrazumevanih parametara i pragova) | da |
-| `ld2410s-v4-auto-calibration` | dugme za automatsku kalibraciju, senzor napretka, binarni senzor „u toku" | da |
-| `ld2410s-v5-standard-mode` | prekidač standardnog izlaznog moda, text senzor energije po gejtovima (maksimumi) | da |
-| `ld2410s-v6-manual-calibration` | pragovi po gejtovima (trigger i hold, gejtovi 0–15) kao `number` entiteti | da |
-| `ld2410s-dev-2` | v3 + v4 + v5 + v6 + ponovno čitanje pragova posle kalibracije | završni PR |
+| `ld2410s-v3-fw-check` | verzija firmvera se uvek čita, upozorenje za firmver stariji od 1.1.1, `firmware_supported_()` za v4, v5 i v7; ispravljeni minimumi `max_distance` (1 gejt) i `no_delay` (10 s) | da, prvi |
+| `ld2410s-v4-factory-reset` | dugme za fabrički reset (upis podrazumevanih parametara i pragova) | da |
+| `ld2410s-v5-auto-calibration` | dugme za automatsku kalibraciju, senzor napretka, binarni senzor „u toku" | da |
+| `ld2410s-v6-standard-mode` | prekidač standardnog izlaznog moda, text senzor energije po gejtovima (maksimumi) | da |
+| `ld2410s-v7-manual-calibration` | pragovi po gejtovima (trigger i hold, gejtovi 0–15) kao `number` entiteti | da |
+| `ld2410s-dev-2` | v3 + v4 + v5 + v6 + v7 + ponovno čitanje pragova posle kalibracije | završni PR |
 
 Sve grane polaze od `upstream/dev`. Svi novi senzori, dugmad, prekidači i brojevi su opcioni: hub bez njih mora da se
 kompajlira i radi kao danas (provera: postojeći `common-bare.yaml`).
@@ -40,25 +42,30 @@ kompajlira i radi kao danas (provera: postojeći `common-bare.yaml`).
 1. **`ld2410s-doc`** (urađeno u ovoj sesiji, čeka push): dokumentacija, analiza, plan.
 2. **`ld2410s-dev-2` prvo**, iz `upstream/dev`. Commit-i su složeni tako da se mogu prenositi `cherry-pick`-om:
    1. `[ld2410s] Add pending work requests and command sequences` (zajednički kod, [§3.1](#31-zahtevi-za-rad-i-sekvence))
-   2. `[ld2410s] Add gate threshold tables` (zajednički kod za v3 i v6, [§3.2](#32-tabele-pragova))
-   3. jedan commit po funkcionalnosti: v3, v4, v5, v6
-   4. `[ld2410s] Re-read gate thresholds after auto calibration` (veza v4 + v6)
+   0. v3 commit `[ld2410s] Always read the firmware version and fix the parameter ranges` (već urađen na
+      grani `ld2410s-v3-fw-check`, [§4.1](#41-v3--provera-firmvera-ld2410s-v3-fw-check))
+   2. `[ld2410s] Add gate threshold tables` (zajednički kod za v4 i v7, [§3.2](#32-tabele-pragova))
+   3. jedan commit po funkcionalnosti: v4, v5, v6, v7
+   4. `[ld2410s] Re-read gate thresholds after auto calibration` (veza v5 + v7)
 3. Hardverski test cele dev-2 grane ([§6.4](#64-hardver)).
-4. **Izdvajanje v3–v6**: svaka grana iz `upstream/dev`, pa `git cherry-pick` potrebnih commit-a iz dev-2:
+4. **Izdvajanje v3–v7**: svaka grana iz `upstream/dev`, pa `git cherry-pick` potrebnih commit-a iz dev-2:
 
    | Grana | Commit-i iz dev-2 |
    | --- | --- |
-   | v3 | 2.1, 2.2 (samo deo za upis), v3 |
-   | v4 | 2.1, v4 |
-   | v5 | 2.1, v5 |
-   | v6 | 2.1, 2.2, v6 |
+   | v3 | već postoji (`ld2410s-v3-fw-check`) |
+   | v4 | v3, 2.1, 2.2 (samo deo za upis), v4 |
+   | v5 | v3, 2.1, v5 |
+   | v6 | 2.1, v6 |
+   | v7 | v3, 2.1, 2.2, v7 |
 
+   v4, v5 i v7 zavise od v3 (provera firmvera), pa ga nose dok v3 ne bude mergeovan; u opisu PR-a piše
+   „depends on #<v3>". v6 ne zavisi od v3.
    Zajednički commit-i su bajt-za-bajt isti u svim granama, pa se posle merge-a prvog PR-a kod ostalih svodi na
-   „već postoji" pri merge-u `dev`-a. Ako v3 treba samo deo 2.2, taj commit se u dev-2 deli na dva (upis / čitanje)
+   „već postoji" pri merge-u `dev`-a. Ako v4 treba samo deo 2.2, taj commit se u dev-2 deli na dva (upis / čitanje)
    da bi cherry-pick ostao čist.
 5. Za svaku granu: build, testovi, provera veličine (`git diff --numstat upstream/dev -- esphome/` bez `tests/`
    mora biti ispod 1000 linija), pa PR (draft dok testovi ne prođu).
-6. Posle merge-a v3–v6: `ld2410s-dev-2` se ažurira merge-om `upstream/dev` (bez force-push), ostaje samo commit 2.4,
+6. Posle merge-a v3–v7: `ld2410s-dev-2` se ažurira merge-om `upstream/dev` (bez force-push), ostaje samo commit 2.4,
    i to postaje završni PR ([§5](#5-dev-2-i-završni-pr)).
 
 Commit poruke prate pravila repoa: naslov `[ld2410s] …` na engleskom, bez `Co-Authored-By` (pravilo 13 u
@@ -80,10 +87,10 @@ mehanizma za red komandi.
   | Posao | Sekvenca |
   | --- | --- |
   | parametri (postoji) | `FF 70 FE` |
-  | pragovi (v3, v6) | `FF 72 76 FE` |
-  | kalibracija (v4) | `FF 09 FE` |
-  | izlazni mod (v5) | `FF 7A FE` |
-  | fabrički reset (v3) | `FF 70 72 76 FE` |
+  | pragovi (v4, v7) | `FF 72 76 FE` |
+  | kalibracija (v5) | `FF 09 FE` |
+  | izlazni mod (v6) | `FF 7A FE` |
+  | fabrički reset (v4) | `FF 70 72 76 FE` |
 
 - `loop()`: kad nema aktivne sekvence, init je gotov i `pending_ != 0`, uzima najniži postavljeni bit
   (`__builtin_ctz`, obrazac iz `dfrobot_sen0609`), briše ga i pokreće sekvencu. Pauza posle poslednjeg ACK-a ostaje
@@ -102,7 +109,7 @@ Firmver 1.1.1 ima dve tabele: trigger (`0x72` upis / `0x73` čitanje) i hold (`0
 
 - Skladište: `uint8_t thresholds_[THRESHOLD_TABLE_COUNT][GATE_COUNT]` u dB (na žici 32-bitne; tip zavisi od jedinice
   na žici, [analysis §6](analysis.md#6-pragovi-po-gejtovima)),
-  `bool thresholds_known_`. Define `USE_LD2410S_THRESHOLDS`, postavlja ga v3 dugme i v6 brojevi, dodaje se u
+  `bool thresholds_known_`. Define `USE_LD2410S_THRESHOLDS`, postavlja ga v4 dugme i v7 brojevi, dodaje se u
   `esphome/core/defines.h` kao i postojeća dva.
 - Upis: `put_le16(gate)` + `put_le32(value)` za 16 gejtova; čitanje: 16 ključeva u zahtevu, odgovor 4 B status +
   16 × 4 B. Provera vrednosti pri čitanju kao u `handle_parameters_()`: vrednost veća od bajta → tabela ostaje
@@ -111,7 +118,25 @@ Firmver 1.1.1 ima dve tabele: trigger (`0x72` upis / `0x73` čitanje) i hold (`0
 
 ## 4. Grane po funkcionalnosti
 
-### 4.1. v3 — fabrički reset (`ld2410s-v3-factory-reset`)
+### 4.1. v3 — provera firmvera (`ld2410s-v3-fw-check`)
+
+Stanje 29. 11. 2026: implementirano u worktree-u `../esphome-ld2410s-v3-fw-check` (iz upstream `dev` `6d7f2ab92`),
+nije commit-ovano. Testovi prolaze: `script/cpp_unit_test.py ld2410s` (28) i
+`tests/integration/test_uart_mock_ld2410s.py` (3).
+
+- **Verzija se uvek čita:** `VERSION_READ_CMD` je u `INIT_SEQUENCE` bez obzira na text senzor verzije; vrednosti
+  se čuvaju u `uint16_t firmware_[3]`. `USE_LD2410S_VERSION` sada uključuje samo text senzor.
+- **Provera:** `firmware_supported_()` je true za firmver 1.1.1 ili noviji (`MIN_FIRMWARE` u PROGMEM). Za stariji
+  firmver init se završava normalno, uz upozorenje „Firmware older than 1.1.1, only presence, distance and the common
+  parameters are supported". v4 (fabrički reset), v5 (automatska kalibracija) i v7 (ručna kalibracija) koriste
+  `firmware_supported_()` i na starijem firmveru odbijaju rad uz upozorenje.
+- **Ispravljeni opsezi** ([analysis §7](analysis.md#7-odstupanja-trenutnog-dev-koda-od-dokumentacije)):
+  `max_distance` od 0,7 m (1 gejt) umesto 0, `no_delay` od 10 s umesto 1 s.
+- **Testovi:** link-lost fixture sada javlja firmver 1.1.0 i test proverava upozorenje; glavni test (firmver 1.2.3)
+  proverava da upozorenja nema.
+- Drugih grešaka u trenutnom dev kodu nije nađeno.
+
+### 4.2. v4 — fabrički reset (`ld2410s-v4-factory-reset`)
 
 - **YAML:** `button: - platform: ld2410s` sa `factory_reset:`. Šema `button.factory_reset_button_schema(button.ApplyButton)`,
   `apply="factory_reset()"` (obrazac iz `ld2412/button.py`).
@@ -121,12 +146,13 @@ Firmver 1.1.1 ima dve tabele: trigger (`0x72` upis / `0x73` čitanje) i hold (`0
 - **Podrazumevane vrednosti** iz Operation Guide §2.3.1 ([analysis §4](analysis.md#4-fabrički-reset)): parametri
   0 / 12 gejtova (8,4 m) / 40 s / 4,0 Hz / 0,5 Hz / Normal; pragovi trigger 48, 42, 36, 34, 32, 31… i hold 45, 42,
   33, 32, 28… (isti kao u v2). Parametri iz v2 (16 gejtova, 10 s, 8/8 Hz) nisu fabrički i ne koriste se.
+- Radi samo ako `firmware_supported_()` (v3); inače upozorenje i ništa se ne šalje.
 - **Blokira:** jedinica pragova na žici (dB ili linearno, [analysis §8](analysis.md#8-otvorena-pitanja-za-proveru-na-hardveru)).
-  Do provere na hardveru v3 se ne otvara kao PR.
+  Do provere na hardveru v4 se ne otvara kao PR.
 - **Izlazni mod** se ne dira (nije parametar modula).
 - Reset radi i ako modul još nije javio svoje vrednosti, jer upisuje sve.
 
-### 4.2. v4 — automatska kalibracija (`ld2410s-v4-auto-calibration`)
+### 4.3. v5 — automatska kalibracija (`ld2410s-v5-auto-calibration`)
 
 - **YAML:**
 
@@ -151,6 +177,7 @@ Firmver 1.1.1 ima dve tabele: trigger (`0x72` upis / `0x73` čitanje) i hold (`0
   Opcije su deo šeme dugmeta (odgovor korisnika: opcioni YAML ključevi sa podrazumevanim vrednostima). Validacija:
   faktori `cv.int_range(min=1, max=65535)`, vreme `cv.positive_time_period_seconds` do 65535 s; tačni opsezi nisu
   dokumentovani ([analysis §8](analysis.md#8-otvorena-pitanja-za-proveru-na-hardveru)).
+- Dugme radi samo ako `firmware_supported_()` (v3); inače upozorenje i ništa se ne šalje.
 - **Ponašanje:** sekvenca `FF 09 FE`, frame komande nosi tri `uint16`. Izlazni mod se ne menja: frame-ovi napretka
   stižu i u minimalnom modu ([analysis §3](analysis.md#3-kalibracija-u-minimalnom-izlaznom-modu)).
 - **Prijem:** `handle_data_frame_()` dobija granu za tip `0x03`: napredak (LE `uint16`, 0–100) ide u
@@ -164,7 +191,7 @@ Firmver 1.1.1 ima dve tabele: trigger (`0x72` upis / `0x73` čitanje) i hold (`0
   frame-ove napretka oko svakih 260 ms ([analysis §3](analysis.md#3-kalibracija-u-minimalnom-izlaznom-modu)). Frame
   napretka zato mora da osvežava `last_frame_at_`, da praćenje veze (5 s) ne pokrene ponovni init usred kalibracije.
 
-### 4.3. v5 — standardni izlazni mod (`ld2410s-v5-standard-mode`)
+### 4.4. v6 — standardni izlazni mod (`ld2410s-v6-standard-mode`)
 
 - **YAML:**
 
@@ -190,7 +217,7 @@ Firmver 1.1.1 ima dve tabele: trigger (`0x72` upis / `0x73` čitanje) i hold (`0
   ≥ 7).
 - Prisustvo i udaljenost iz standardnog frame-a se objavljuju kao i danas.
 
-### 4.4. v6 — ručna kalibracija (`ld2410s-v6-manual-calibration`)
+### 4.5. v7 — ručna kalibracija (`ld2410s-v7-manual-calibration`)
 
 - **YAML** (obrazac iz `ld2412/number.py`):
 
@@ -210,7 +237,8 @@ Firmver 1.1.1 ima dve tabele: trigger (`0x72` upis / `0x73` čitanje) i hold (`0
 - **C++:** `std::array<number::Number *, GATE_COUNT>` po tabeli; `control_threshold()` nalazi tabelu i gejt po
   pokazivaču, upisuje vrednost u `thresholds_`, postavlja `PENDING_THRESHOLDS`. Upis ide celom tabelom (obe tabele u
   jednoj config sesiji), pa gejtovi koji nisu u YAML-u zadržavaju vrednost pročitanu iz modula.
-- **Init:** `0x73` i `0x77` se dodaju u `INIT_SEQUENCE` pod `USE_LD2410S_THRESHOLDS`.
+- **Init:** `0x73` i `0x77` se dodaju u `INIT_SEQUENCE` pod `USE_LD2410S_THRESHOLDS`; čitaju se i upisuju samo ako
+  `firmware_supported_()` (v3), jer stariji firmver ima druge komande za pragove.
 - **Opseg brojeva:** 10–95 dB, korak 1 (alat proizvođača prikazuje „10~95 dB"); proveriti na hardveru.
 - **Blokira:** jedinica pragova na žici. Ako je linearna (Guide §3.5.4), brojevi su u dB, a na žicu ide
   `10^(dB/10)` (vrednost više ne staje u bajt, skladište postaje `uint32_t`). Odluka posle čitanja `0x73` sa modula
@@ -219,12 +247,12 @@ Firmver 1.1.1 ima dve tabele: trigger (`0x72` upis / `0x73` čitanje) i hold (`0
 
 ## 5. dev-2 i završni PR
 
-- dev-2 = v3 + v4 + v5 + v6 + commit „Re-read gate thresholds after auto calibration": kad napredak dostigne 100,
-  postavlja se zahtev za čitanje pragova (`FF 73 77 FE`) i nove vrednosti se objavljuju v6 brojevima.
-- Dok v3–v6 nisu mergeovani, dev-2 služi za integraciju i hardverske testove; ne otvara se kao PR.
+- dev-2 = v4 + v5 + v6 + v7 + commit „Re-read gate thresholds after auto calibration": kad napredak dostigne 100,
+  postavlja se zahtev za čitanje pragova (`FF 73 77 FE`) i nove vrednosti se objavljuju v7 brojevima.
+- Dok v3–v7 nisu mergeovani, dev-2 služi za integraciju i hardverske testove; ne otvara se kao PR.
 - Kad su svi mergeovani: merge `upstream/dev` u dev-2, razlika prema `dev` je samo poslednji commit; otvara se mali
   PR `[ld2410s] Re-read gate thresholds after auto calibration`.
-- Ako review nekog od v3–v6 traži izmenu, ista izmena ide i u dev-2 (isti commit, cherry-pick u suprotnom smeru), da
+- Ako review nekog od v3–v7 traži izmenu, ista izmena ide i u dev-2 (isti commit, cherry-pick u suprotnom smeru), da
   kod ostane isti.
 
 ## 6. Testovi
@@ -242,10 +270,11 @@ Firmver 1.1.1 ima dve tabele: trigger (`0x72` upis / `0x73` čitanje) i hold (`0
 
 Po obrascu `ld2410s_parameter_write.cpp`, `script/cpp_unit_test.py ld2410s`:
 
-- v3: redosled komandi `FF 70 72 76 FE` i sadržaj frame-ova sa podrazumevanim vrednostima;
-- v4: frame `09` sa tri vrednosti; frame napretka 0 → 50 → 100 menja senzor i binarni senzor; timeout bez napretka;
-- v5: `7A` nosi standardni/minimalni mod po prekidaču; parsiranje 70-bajtnog frame-a, odbacivanje kraćeg;
-- v6: init čita `73` i `77`; promena jednog broja upisuje celu tabelu sa ostalim pročitanim vrednostima; vrednost
+- v3: (urađeno) upozorenje za firmver 1.1.0 u integracionom testu, bez upozorenja za 1.2.3;
+- v4: redosled komandi `FF 70 72 76 FE` i sadržaj frame-ova sa podrazumevanim vrednostima;
+- v5: frame `09` sa tri vrednosti; frame napretka 0 → 50 → 100 menja senzor i binarni senzor; timeout bez napretka;
+- v6: `7A` nosi standardni/minimalni mod po prekidaču; parsiranje 70-bajtnog frame-a, odbacivanje kraćeg;
+- v7: init čita `73` i `77`; promena jednog broja upisuje celu tabelu sa ostalim pročitanim vrednostima; vrednost
   veća od bajta zabranjuje upis.
 
 ### 6.3. Integracioni testovi (uart_mock)
@@ -259,6 +288,9 @@ Skill `hardware-test`: ESP32 + LD2410S sa firmverom 1.1.1; proveriti otvorena pi
 [analysis §8](analysis.md#8-otvorena-pitanja-za-proveru-na-hardveru). Rezultat se objavljuje kao komentar na PR,
 označavaju se samo ploče koje su stvarno testirane.
 
+Na `esp32-829d5c` flešovati preko OTA; posle flešovanja preko USB-a radar ne odgovara dok se ploča ne isključi i
+uključi ([hardware.md](hardware.md#istorija-testova)). Modul ima firmver 1.1.1.
+
 ### 6.5. Pre svakog PR-a
 
 `prek run --all-files`, `script/clang-tidy --changed --all-headers`, `pytest tests/unit_tests`, build i testovi iz
@@ -267,16 +299,20 @@ označavaju se samo ploče koje su stvarno testirane.
 ## 7. Dokumentacija za esphome.io
 
 PR označen kao nova funkcionalnost bez linka na esphome.io PR dobija `needs-docs`, koji blokira merge. Za svaki od
-v3–v6 poseban docs PR na grani `next` repoa `esphome/esphome.io`, stranica ld2410s plus indeks komponenti.
+v3–v7 poseban docs PR na grani `next` repoa `esphome/esphome.io`, stranica ld2410s plus indeks komponenti.
 
 ## 8. Pravila za doprinos ESPHome
 
 Sažetak aktuelnih pravila (developers.esphome.io, `AGENTS.md`, workflow-i u `esphome/esphome`, 29. 11. 2026):
 
+- **Skill-ovi u repou** (`.agents/skills/`, dostupni i kao `.claude/skills/`): za ovaj rad `component-codegen`,
+  `config-validation`, `component-tests` (uart_mock integracioni testovi), `embedded-memory`, `hardware-test`,
+  `silent-failure-review`, `code-review`, `pr-workflow`. Učitati odgovarajući pre rada.
+
 - **Veličina:** bot stavlja `too-big` ako je (dodato − obrisano) van `tests/` preko 1000 linija; takav PR se ne
   pregleda. Preporuka su mali PR-ovi, jedna platforma po PR-u.
 - **Naslov:** `[ld2410s] …`; obrazac PR-a se popunjava ceo, sa primerom `config.yaml` i linkom na docs PR.
-- **Zavisni PR-ovi** su dozvoljeni uz međusobne linkove i redosled u opisu; ovde su v3–v6 namerno nezavisni.
+- **Zavisni PR-ovi** su dozvoljeni uz međusobne linkove i redosled u opisu; ovde su v3–v7 namerno nezavisni.
 - **Bez force-push** posle početka review-a; ažuriranje merge-om `dev`.
 - **Kod:** `SUB_*` makroi, `PUBLISH_STATE`, `Apply*` entiteti, `App.get_loop_component_start_time()`, bez `delay()`
   preko 10 ms, bez heap alokacije posle `setup()`, `final` klase, članovi poređani bez paddinga, `enum class : uint8_t`,
@@ -290,13 +326,11 @@ Sažetak aktuelnih pravila (developers.esphome.io, `AGENTS.md`, workflow-i u `es
    `calibration_progress`, `calibration_running`, `standard_output`, `energy_values`,
    `gate_N.trigger_threshold` / `hold_threshold`. v2 je koristio `has_calibration_running`, `minimal_output`
    (uključen = minimalni mod), `threshold_trigger` i sl.
-2. Jedinica pragova na žici (dB ili linearno) — provera na hardveru pre v3 i v6.
+2. Jedinica pragova na žici (dB ili linearno) — provera na hardveru pre v4 i v7.
 3. Podrška samo za firmver 1.1.1 (dve tabele pragova); stariji firmver dobija upozorenje u logu i dokumentaciji.
-4. Opseg pragova u v6 (predlog 10–95 dB).
+4. Opseg pragova u v7 (predlog 10–95 dB).
 
 ## 10. Van obima
 
-- Ispravka opsega `max_distance` (min 1 gejt) i `no_delay` (min 10 s) prema dokumentaciji — poseban mali PR
-  ([analysis §7](analysis.md#7-odstupanja-trenutnog-dev-koda-od-dokumentacije)).
 - Akcija za upis cele tabele pragova iz automatizacije (obrazac `dfrobot_sen0395`), ako bude potrebe.
 - Podrška za firmver 1.0.1/1.1.0 (SNR tabele).

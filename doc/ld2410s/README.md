@@ -3,13 +3,13 @@
 Ova grana (`ld2410s-doc`) služi za analize, testiranje, dokumentaciju i planove i ne ide u PR prema
 `esphome/esphome`.
 
-Grane za kod (`ld2410s-v3-factory-reset`, `ld2410s-v4-auto-calibration`, `ld2410s-v5-standard-mode`,
-`ld2410s-v6-manual-calibration`, `ld2410s-dev-2`) su čiste grane iz upstream `esphome/esphome` `dev`, samo sa
+Grane za kod (`ld2410s-v4-factory-reset`, `ld2410s-v5-auto-calibration`, `ld2410s-v6-standard-mode`,
+`ld2410s-v7-manual-calibration`, `ld2410s-dev-2`) su čiste grane iz upstream `esphome/esphome` `dev`, samo sa
 izmenama potrebnim za tu funkcionalnost; fajlovi iz `doc/` u njih ne ulaze.
 
 | Fajl | Sadržaj |
 | --- | --- |
-| [plan.md](plan.md) | plan grana v3–v6 i dev-2 |
+| [plan.md](plan.md) | plan grana v3–v7 i dev-2 |
 | [analysis.md](analysis.md) | analiza dokumentacije proizvođača i otvorena pitanja |
 | [vendor/md/](vendor/md/) | dokumentacija proizvođača Hi-Link konvertovana u Markdown (engleski) |
 | [vendor/raw/](vendor/raw/) | originalni fajlovi sa Google Drive-a proizvođača (PDF, zip, HLK alat 1.3.0.1 English) |

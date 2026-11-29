@@ -14,7 +14,7 @@ HA_PASS="${HA_PASS:-}"
 
 # Test device
 DEVICE_HOST="${DEVICE_HOST:-esp32-829d5c.local}"
-DEVICE_CONFIG="${DEVICE_CONFIG:-ds-esp32-829d5c-dev-2.yaml}"
+DEVICE_CONFIG="${DEVICE_CONFIG:-ds-esp32-829d5c-upstream.yaml}"
 SERIAL_PORT="${SERIAL_PORT:-/dev/ttyUSB0}"
 SERIAL_BAUD="${SERIAL_BAUD:-115200}"
 

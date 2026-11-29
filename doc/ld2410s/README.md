@@ -1,6 +1,11 @@
 # ld2410s — radna dokumentacija
 
-Ova grana (`ld2410s-doc`) služi samo za dokumentaciju i ne ide u PR prema `esphome/esphome`.
+Ova grana (`ld2410s-doc`) služi za analize, testiranje, dokumentaciju i planove i ne ide u PR prema
+`esphome/esphome`.
+
+Grane za kod (`ld2410s-v3-factory-reset`, `ld2410s-v4-auto-calibration`, `ld2410s-v5-standard-mode`,
+`ld2410s-v6-manual-calibration`, `ld2410s-dev-2`) su čiste grane iz upstream `esphome/esphome` `dev`, samo sa
+izmenama potrebnim za tu funkcionalnost; fajlovi iz `doc/` u njih ne ulaze.
 
 | Fajl | Sadržaj |
 | --- | --- |

@@ -75,3 +75,17 @@ Build: ESPHome 2026.12.0-dev iz `tools/.venv`, ESP-IDF 6.1.1; RAM 27,2 %, flash 
 Parametri na modulu (16 gejtova, 10 s, 8,0/8,0 Hz, Normal) su vrednosti iz `factory_reset()` originalnog v2, a ne
 fabričke vrednosti iz dokumentacije (12 gejtova, 40 s, 4,0/0,5 Hz; [analysis §4](analysis.md#4-fabrički-reset)):
 na ovom modulu je ranije pokrenut v2 fabrički reset.
+
+### 29.–30. 11. 2026. — `ld2410s-v3-fw-check` i `ld2410s-dev-2` (v3–v7) preko OTA
+
+Build: ESPHome 2026.12.0-dev iz venv-a worktree-a grane, ESP-IDF 6.1.1, lokalna konfiguracija sa svim entitetima
+u `tools/work/` (ne commit-uje se). Svi upload-i preko OTA.
+
+- **v3:** firmver 1.1.1 pročitan bez text senzora verzije, upozorenja nema.
+- **Pragovi (v7):** čitanje i upis rade; jedinica na žici je dB ([analysis §8](analysis.md#8-rezultati-na-hardveru-2930-11-2026)).
+- **Standardni mod (v6):** prelazak u oba smera radi; energija po gejtovima se objavljuje.
+- **Kalibracija (v5):** prvi pokušaj je zaglavio modul (komanda odmah posle 100 %); posle isključenja napajanja
+  modul se sam vratio na fabričke vrednosti. Sa 5 s čekanja posle 100 % kalibracija i ponovno čitanje pragova
+  rade.
+- **Fabrički reset (v4):** upisuje parametre i obe tabele bez odbijanja; modul je posle testa na fabričkim
+  vrednostima.

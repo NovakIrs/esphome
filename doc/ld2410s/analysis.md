@@ -14,7 +14,8 @@ Sadržaj:
 - [5. Standardni izlazni mod i energija po gejtovima](#5-standardni-izlazni-mod-i-energija-po-gejtovima)
 - [6. Pragovi po gejtovima](#6-pragovi-po-gejtovima)
 - [7. Odstupanja trenutnog dev koda od dokumentacije](#7-odstupanja-trenutnog-dev-koda-od-dokumentacije)
-- [8. Otvorena pitanja za proveru na hardveru](#8-otvorena-pitanja-za-proveru-na-hardveru)
+- [8. Rezultati na hardveru (29.–30. 11. 2026)](#8-rezultati-na-hardveru-2930-11-2026)
+- [9. Otvorena pitanja](#9-otvorena-pitanja)
 
 ## 1. Izvori
 
@@ -138,7 +139,7 @@ node". Uzrok nije utvrđen; dev-2 zato posle kalibracije izričito ponovo čita 
   `N` dB, a preko serijskog porta `M`, uz `N = 10·log10(M)` i `M = 10^(N/10)`; primer: 48 dB ≈ 65536, 70 dB ≈
   10000000. Nasuprot tome, primeri u Protocol V1.00 §2.2.10–2.2.13 šalju i primaju male brojeve (50, 46, 34…; hold 15,
   9), a v2 je upisivao dB vrednosti direktno (48, 42, 36…). Ako važi Guide, v2 je upisivao pragove od oko 17 dB.
-  Mora se proveriti čitanjem `0x73` sa modula pre v4 i v7 ([§8](#8-otvorena-pitanja-za-proveru-na-hardveru)).
+  Mora se proveriti čitanjem `0x73` sa modula pre v4 i v7 ([§8](#8-rezultati-na-hardveru-2930-11-2026)).
 - Korisničko uputstvo V1.04 (tabela parametara alata) opisuje trigger i hold prag kao „apsolutni prag energije za
   gejtove 0–15, 10~95 dB"; primera frame-a nema, pa ni ono ne rešava jedinicu na žici.
 - Opseg vrednosti na žici za firmver 1.1.1 nije dokumentovan. Stari firmver: 10–95 dB (gejtovi 0–7) i 5–63 dB (SNR, gejtovi
@@ -154,19 +155,30 @@ Ispravljeno u v3 (`ld2410s-v3-fw-check`, [plan §4.1](plan.md#41-v3--provera-fir
 | Najdalji gejt (`max_distance`) | 1–16 | 0–16 gejtova (`_DISTANCE_RANGE` min 0) |
 | Vreme bez prisustva (`no_delay`) | 10–120 s (Guide 3.3.4: minimum 10 s) | 1–120 s |
 
-## 8. Otvorena pitanja za proveru na hardveru
+## 8. Rezultati na hardveru (29.–30. 11. 2026)
 
-**Najvažnije, blokira v4 i v7:** u kojoj jedinici modul čita i upisuje pragove (`0x72`/`0x73`/`0x76`/`0x77`) —
-dB (kao primeri u Protocol V1.00 i v2) ili linearno `10^(dB/10)` (kao Guide §3.5.4). Provera: pročitati `0x73` sa
-modula na podrazumevanim vrednostima; 48 → dB, oko 65536 → linearno.
+Modul sa firmverom 1.1.1 na `esp32-829d5c`, kod sa grane `ld2410s-dev-2` ([hardware.md](hardware.md#istorija-testova)).
 
-Rešeno iz dokumentacije (Guide 4.1.2 i 2.3.1): napredak kalibracije stiže u minimalnom modu, `0x0009` dobija
-uobičajeni ACK, a podrazumevane vrednosti parametara i pragova su dokumentovane. Na našem modulu treba potvrditi:
+1. **Jedinica pragova na žici je dB kao običan broj.** `0x73`/`0x77` vraćaju male brojeve (48, 42…; posle
+   kalibracije 95–100), a ne `10^(dB/10)`. Formula iz Guide §3.5.4 ne važi za žicu.
+2. **Upis pragova radi:** gejt 15 trigger 95 → 90 je posle restarta ESP-a pročitan kao 90, pa vraćen na 95.
+3. **Kalibracija:** modul potvrđuje `0x0009` (`09 01`), u minimalnom modu šalje frame-ove napretka oko svakih
+   260 ms (1 % na 0,3 s pri skeniranju od 30 s), zatim 100 %. **Komanda za config mod poslata u istoj sekundi kada
+   stigne 100 % ostaje bez odgovora, i modul se zaglavi dok mu se ne isključi napajanje.** Sa 5 s čekanja posle
+   100 % sve komande rade.
+4. **Stvarne fabričke vrednosti:** posle zaglavljene kalibracije i isključenja napajanja modul se sam vratio na
+   8,4 m / 0 / 40 s / 4,0 Hz / 0,5 Hz / Normal, trigger 48, 42, 36, 34, 32, 31… i **hold 45, 42, 36, 33, 32, 28…**
+   (kao uputstvo V1.04, ne kao Guide §2.3.1). Fabrički reset u kodu koristi te vrednosti.
+5. **Rezultat kalibracije u ovoj sobi:** trigger 100, 100, 97, 97, 95…, hold 94 na svim gejtovima — iste vrednosti
+   koje su bile na modulu pre testova (dakle od ranije kalibracije).
+6. **Energija i pragovi nisu na istoj skali.** Energija preračunata kao `10·log10` (kao referentni kod proizvođača)
+   je 40–52 posle kalibracije i 64–66 posle fabričkog reseta, a prisustvo je OFF i kad je energija iznad trigger
+   praga. Kako modul poredi energiju sa pragom nije utvrđeno; za proveru detekcije treba test sa osobom ispred radara.
+7. Standardni mod radi (`7A` sa `00 00 01 00 00 00`), fabrički reset radi (`70`, pa `72` i `76`, bez odbijanja).
 
-1. Ponašanje iz Guide 4.1.2 (ACK `09 01`, frame-ovi napretka u minimalnom modu, nema kratkih frame-ova tokom
-   kalibracije).
-2. Da li poslednji frame napretka nosi 100 i šta modul šalje posle njega (vraća li se sam na kratke frame-ove).
-3. Šta modul radi ako tokom kalibracije dobije komandu u config modu (da li prekida kalibraciju).
-4. Opseg trigger/hold faktora i vremena skeniranja.
-5. Opseg pragova na firmveru 1.1.1 (alat prikazuje „10~95 dB").
-6. Da li modul pamti izlazni mod posle gubitka napajanja (od toga zavisi da li init uvek šalje `0x7A`).
+## 9. Otvorena pitanja
+
+1. Kako modul poredi energiju sa pragom (tačka 6 gore); test sa osobom ispred radara.
+2. Opseg trigger/hold faktora i vremena skeniranja.
+3. Opseg pragova na firmveru 1.1.1 (modul je posle kalibracije sam upisao 100, iznad „10~95 dB" iz alata).
+4. Da li modul pamti izlazni mod posle gubitka napajanja.

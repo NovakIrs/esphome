@@ -7,6 +7,7 @@ dokumentaciji proizvođača ([analysis.md](analysis.md), [vendor/md/](vendor/md/
 
 Sadržaj:
 
+- [0. Stanje (30. 11. 2026)](#0-stanje-30-11-2026)
 - [1. Cilj i grane](#1-cilj-i-grane)
 - [2. Redosled rada](#2-redosled-rada)
 - [3. Zajednički kod](#3-zajednički-kod)
@@ -17,6 +18,27 @@ Sadržaj:
 - [8. Pravila za doprinos ESPHome](#8-pravila-za-doprinos-esphome)
 - [9. Odluke koje treba potvrditi](#9-odluke-koje-treba-potvrditi)
 - [10. Van obima](#10-van-obima)
+
+## 0. Stanje (30. 11. 2026)
+
+| Grana | Stanje |
+| --- | --- |
+| `ld2410s-v3-fw-check` | push-ovana; unit 28, integracioni 3, build 4/4; OTA test prošao |
+| `ld2410s-v4-factory-reset` | generisana iz dev-2; unit 31, build 4/4; OTA test na dev-2 prošao |
+| `ld2410s-v5-auto-calibration` | generisana iz dev-2; unit 29, build 4/4; OTA test na dev-2 prošao (sa 5 s čekanja) |
+| `ld2410s-v6-standard-mode` | generisana iz dev-2; unit 29, build 4/4; OTA test na dev-2 prošao |
+| `ld2410s-v7-manual-calibration` | generisana iz dev-2; unit 30, build 4/4; OTA test na dev-2 prošao |
+| `ld2410s-dev-2` | sve funkcionalnosti; unit 34, integracioni 3, build 4/4 |
+
+**Kako se grane prave:** svaka funkcionalnost u dev-2 je pod svojim define-om (`USE_LD2410S_THRESHOLDS`,
+`…_THRESHOLD_NUMBERS`, `…_FACTORY_RESET`, `…_CALIBRATION`, `…_STANDARD_OUTPUT`). Grana v4–v7 se dobija iz dev-2
+alatom `unifdef` (C++ i C++ test) uz skriptu koja Python platforme, `defines.h`, test stub i `common.yaml` svodi
+na tu funkcionalnost; zajednički kod (red poslova `pending_`, preskakanje komandi za stariji firmver) je zato
+bajt-za-bajt isti u svim granama. Skripta je proverena: za sve četiri funkcionalnosti daje tačno dev-2. Istorija
+dev-2: v3, pa po jedan commit za v4, v6, v7 i v5 (v5 poslednja jer nosi i ponovno čitanje pragova posle kalibracije).
+
+Veličina bez testova (dodato − obrisano prema upstream `dev`, sa v3): v3 22, v4 262, v5 303, v6 196, v7 297,
+dev-2 742 — sve ispod limita od 1000.
 
 ## 1. Cilj i grane
 

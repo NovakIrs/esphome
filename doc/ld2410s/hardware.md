@@ -25,11 +25,16 @@ Kopiju konfiguracija pravi `tools/ha-sync.sh` u `tools/work/ha-config/` (ne comm
 
 | Fajl | Sadržaj |
 | --- | --- |
-| `ds-esp32-829d5c.yaml` | glavna konfiguracija; trenutno uključuje `radar/ld2410s-pr10452.yaml` |
+| `ds-esp32-829d5c.yaml` | glavna konfiguracija; uključuje jedan od `radar/ld2410s-*.yaml` |
 | `radar/ld2410s-pr10452.yaml` | `external_components: github://pr#10452`, distance + presence |
 | `radar/ld2410s-pr8486.yaml` | originalni v2 sa svim entitetima (pragovi kao text senzori, kalibracija, energija, switch) |
-| `radar/ld2410s-NovakIrs-ld2410s*.yaml` | stare varijante sa granama forka |
+| `radar/ld2410s-NovakIrs-ld2410s*.yaml` | varijante sa granama forka (`ld2410s`, `ld2410s_v1`, `ld2410s_dev`) |
 | `common/logger-ld2410s.yaml` | logger `VERY_VERBOSE` za `ld2410s` |
 
-Za testiranje grana v3–v6 i dev-2: nova datoteka u `radar/` sa `external_components` na granu forka
-(`github://NovakIrs/esphome@ld2410s-dev-2`) i uključivanje u `ds-esp32-829d5c.yaml` umesto `ld2410s-pr10452.yaml`.
+Na HA je 29. 11. 2026. u `ds-esp32-829d5c.yaml` uključen `radar/ld2410s-NovakIrs-ld2410s_dev.yaml` (stara grana
+forka `ld2410s_dev`).
+
+Za testiranje grane `ld2410s-dev-2` (i v3–v6) koristi se kopija iz [tools/configs/](tools/configs/):
+`ds-esp32-829d5c-dev-2.yaml` je ista HA konfiguracija sa radarskim paketom `radar/ld2410s-dev-2.yaml`
+(`github://NovakIrs/esphome@ld2410s-dev-2`). `tools/prepare-config.sh` je stavlja pored HA konfiguracija u
+`tools/work/`; HA se ne menja. Proverena sa `esphome config` (ESPHome 2026.12.0-dev): ispravna.

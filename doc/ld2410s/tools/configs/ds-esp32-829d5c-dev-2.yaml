@@ -1,0 +1,54 @@
+# IP Address: 192.168.1.186
+# esp32-829d5c
+# test
+# Copy of the Home Assistant config with the radar package switched to ld2410s-dev-2 (tools/configs)
+
+substitutions:
+  hostname: esp32-829d5c
+  name: esp32_829d5c
+  comment: DnevnaSoba 829D5C ESP32 .186 LD2410S BMP280
+  area: DnevnaSoba
+  logger_level: DEBUG
+
+packages:
+  esp32: !include
+    file: mcu/esp32-idf.yaml
+    vars:
+      variant: esp32
+      board: esp32dev
+      framework_version: recommended
+  # debug: !include mcu/esp32-debug.yaml
+  # logger: !include common/logger.yaml
+  logger: !include common/logger-ld2410s.yaml
+  wifi: !include wifi/wifi-base-ss.yaml
+  # wifi_diag: !include wifi/wifi-diag.yaml
+  web_server: !include common/web-server.yaml
+  esphome: !include common/esphome.yaml
+  ota: !include common/ota.yaml
+  api: !include common/api.yaml
+
+  # radar/ld2410s-NovakIrs-ld2410s.yaml
+  # radar/ld2410s-NovakIrs-ld2410s_v1.yaml
+  # radar/ld2410s-NovakIrs-ld2410s_dev.yaml
+
+  # radar/ld2410s-pr8486.yaml
+  # radar/ld2410s-pr10452.yaml
+
+  ld2410s_2: !include
+    file: radar/ld2410s-dev-2.yaml
+    vars:
+      uart_tx: TX
+      uart_rx: RX
+
+  i2c: !include
+    file: common/i2c.yaml
+    vars:
+      sda: GPIO21
+      scl: GPIO22
+  bmp280_1: !include
+    file: sensor/i2c-bmp280.yaml
+    vars:
+      address: 0x76
+# wifi:
+#   use_address: 192.168.11.186
+

@@ -1,0 +1,51 @@
+# LD2410S from the fork branch ld2410s-dev-2 (upstream dev plus the v3-v6 work).
+# Needs an ESPHome build from dev (tools/setup.sh), since the component uses dev-only core code (ld24xx, frame reader).
+uart:
+  id: uart_bus
+  tx_pin: ${uart_tx}
+  rx_pin: ${uart_rx}
+  baud_rate: 115200
+  parity: NONE
+  stop_bits: 1
+
+external_components:
+  - source: github://NovakIrs/esphome@ld2410s-dev-2
+    components:
+      - ld2410s
+    refresh: 1s
+
+ld2410s:
+  uart_id: uart_bus
+
+binary_sensor:
+  - platform: ld2410s
+    has_target:
+      name: Presence
+
+sensor:
+  - platform: ld2410s
+    distance:
+      name: Target Distance
+
+text_sensor:
+  - platform: ld2410s
+    version:
+      name: LD2410S Firmware
+
+number:
+  - platform: ld2410s
+    max_distance:
+      name: Max Distance
+    min_distance:
+      name: Min Distance
+    no_delay:
+      name: No Delay
+    status_reporting_frequency:
+      name: Status Reporting Frequency
+    distance_reporting_frequency:
+      name: Distance Reporting Frequency
+
+select:
+  - platform: ld2410s
+    response_speed:
+      name: Response Speed

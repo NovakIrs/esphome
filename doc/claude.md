@@ -137,7 +137,7 @@ Fabrički reset, kalibracija i pragovi rade samo na firmveru ≥ 1.1.1 (`firmwar
 - Dashboard Overview (`lovelace`) je 30. 11. 2026. prepravljen na nove ID-jeve alatom `ha-fix-dashboard.py`
   (WebSocket `lovelace/config/save`, ne menjati `.storage` dok HA radi): 57 referenci, samo ID u postojećim
   karticama; `minimal_output` → `standard_output` uz obrnute uslove vidljivosti. v2 kartice pragova na prikazu
-  „DS ESP32 LD2410S" zamenjene su tabelom 2 × 16 (`ha-dashboard-gates.py`, odeljak „Gate thresholds" iznad
+  „DS ESP32 LD2410S" zamenjene su tabelom 2 × 16 sa tasterima −1/+1 po gejtu (`ha-dashboard-gates.py`, odeljak „Gate thresholds" iznad
   logbook-a). Namerno ostavljeno: WiFi/`device_info` kartice na prikazu „ESP32 829d5c" (tih senzora nema u
   konfiguraciji). Dashboard „Baćevac" i stavke drugih uređaja nisu dirane.
 - 66 automatizacija `unavailable` su stare stavke registra („restored"), nisu posledica ovih izmena.

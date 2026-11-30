@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Show the per-gate thresholds of the test device as a two-row table on the "DS ESP32 LD2410S" dashboard view.
 
-Usage: ha-dashboard-gates.py [--apply]
+Usage: ha-dashboard-gates.py [--apply] [--columns N]
 Removes the v2 threshold cards (one gate selector plus trigger, hold and SNR numbers, and the table text sensors)
-and adds a full-width section with two glance cards: trigger and hold threshold for gates 0-15. A click on a value
-opens the entity dialog where it can be changed. Running it again replaces the section it added.
+and adds a full-width section with the trigger and hold threshold of gates 0-15, N gates per row (default 16).
+Each gate is a tile with -1/+1 buttons; a click on its name opens the entity dialog. Running it again replaces the
+section it added.
 Without --apply only the result is printed. Needs HA_URL and HA_TOKEN in tools/local.env.
 """
 
@@ -25,31 +26,41 @@ GATES = 16
 ENTITY = "number.829d5c_ld2410s_gate_{gate}_{kind}"
 # Cards that use any of these IDs are the v2 threshold cards
 OLD_IDS = re.compile(r"esp32_829d5c_(threshold_|trigththresholdresholdger_selected_gate|tthreshold_snr)")
-# A glance card holding these entities is the table this script added
+# A section holding this entity is the table this script added
 MARKER = "829d5c_ld2410s_gate_0_trigger"
 
 
-def glance(kind: str, title: str) -> dict:
-    return {
-        "type": "glance",
-        "title": title,
-        "columns": GATES,
-        "show_icon": False,
-        "show_name": True,
-        "show_state": True,
-        "state_color": False,
-        "entities": [{"entity": ENTITY.format(gate=g, kind=kind), "name": str(g)} for g in range(GATES)],
-    }
+def threshold_rows(kind: str, title: str, columns: int) -> list[dict]:
+    """One horizontal stack per row of gates; each tile shows the value between -1 and +1 buttons."""
+    rows = []
+    for first in range(0, GATES, columns):
+        tiles = [
+            {
+                "type": "tile",
+                "entity": ENTITY.format(gate=g, kind=kind),
+                "name": str(g),
+                "vertical": True,
+                "hide_state": True,
+                "features_position": "bottom",
+                "features": [{"type": "numeric-input", "style": "buttons"}],
+            }
+            for g in range(first, min(first + columns, GATES))
+        ]
+        stack = {"type": "horizontal-stack", "cards": tiles, "grid_options": {"columns": "full", "rows": "auto"}}
+        if first == 0:
+            stack["title"] = title
+        rows.append(stack)
+    return rows
 
 
-def gate_section() -> dict:
+def gate_section(columns: int) -> dict:
     return {
         "type": "grid",
         "column_span": 10,
         "cards": [
             {"type": "heading", "heading": "Gate thresholds", "heading_style": "title", "icon": "mdi:table"},
-            {**glance("trigger", "Trigger threshold (dB)"), "grid_options": {"columns": "full", "rows": "auto"}},
-            {**glance("hold", "Hold threshold (dB)"), "grid_options": {"columns": "full", "rows": "auto"}},
+            *threshold_rows("trigger", "Trigger threshold (dB)", columns),
+            *threshold_rows("hold", "Hold threshold (dB)", columns),
         ],
     }
 
@@ -61,13 +72,13 @@ def load_env() -> dict[str, str]:
     return dict(line.split("=", 1) for line in out.splitlines() if "=" in line)
 
 
-def rework(config: dict) -> tuple[dict, list[str]]:
+def rework(config: dict, columns: int) -> tuple[dict, list[str]]:
     config = json.loads(json.dumps(config))
     view = next(v for v in config["views"] if v.get("path") == VIEW_PATH)
     changes = []
     sections = []
     for section in view["sections"]:
-        if any(card.get("type") == "glance" and MARKER in json.dumps(card) for card in section.get("cards", [])):
+        if MARKER in json.dumps(section):
             changes.append("replace the gate table section added earlier")
             continue
         kept = [card for card in section.get("cards", []) if not OLD_IDS.search(json.dumps(card))]
@@ -77,8 +88,8 @@ def rework(config: dict) -> tuple[dict, list[str]]:
         sections.append(section)
     # Before the logbook section, which is the last one
     sections.insert(len(sections) - 1 if sections and sections[-1]["cards"][:1] and
-                    sections[-1]["cards"][0].get("type") == "logbook" else len(sections), gate_section())
-    changes.append(f"add the gate table section ({GATES} gates x trigger/hold)")
+                    sections[-1]["cards"][0].get("type") == "logbook" else len(sections), gate_section(columns))
+    changes.append(f"add the gate table section ({GATES} gates x trigger/hold, {columns} per row)")
     view["sections"] = sections
     return config, changes
 
@@ -115,7 +126,8 @@ async def main() -> int:
             print(f"Gate entities missing in Home Assistant, stopping: {', '.join(missing)}", file=sys.stderr)
             return 1
         config = await call({"type": "lovelace/config", "url_path": DASHBOARD})
-        fixed, changes = rework(config)
+        columns = int(sys.argv[sys.argv.index("--columns") + 1]) if "--columns" in sys.argv else GATES
+        fixed, changes = rework(config, columns)
         print("\n".join(changes))
         if "--apply" not in sys.argv:
             print("Dry run; run with --apply to save")

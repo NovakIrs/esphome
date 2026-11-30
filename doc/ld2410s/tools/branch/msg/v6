@@ -1,9 +1,10 @@
 [ld2410s] Add standard output mode with the energy of each gate
 
 The standard_output switch picks between the module's minimal frames and
-standard frames, which also carry the energy of the 16 gates. The optional
-energy_values text sensor shows the highest energy of each gate since the
-switch was turned on, in dB (10 * log10, as the vendor's example code does).
+standard frames, which also carry the energy of the 16 gates. Optional
+gate_0 to gate_15 energy sensors show the highest energy of each gate over
+the last second, in whole dB (10 * log10, as the vendor's example code
+does), and become unknown when the switch is turned off.
 The switch restores its state and the init sequence sends the chosen mode.
 
 Configuration writes now go through a small queue: each kind of change sets a bit, and loop()

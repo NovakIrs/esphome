@@ -43,26 +43,15 @@ Glavni checkout: `/home/novaki/Dev/git/github/NovakIRs/esphome` (na `ld2410s-doc
 | --- | --- | --- | --- |
 | `ld2410s-doc` | — | push-ovano | dokumentacija, alati (`doc/`) |
 | `ld2410s-v3-fw-check` | `1f77bbaaef` | isto | verzija firmvera se uvek čita, upozorenje < 1.1.1, `firmware_supported_()`; min `max_distance` 1 gejt, `no_delay` 10 s; VV log primljenih frame-ova |
-| `ld2410s-v4-factory-reset` | `3143cb4992` | **`ceef31fbca` (staro)** | dugme za fabrički reset |
-| `ld2410s-v5-auto-calibration` | `1fbf5d0f0f` | **`91af37feca` (staro)** | automatska kalibracija |
-| `ld2410s-v6-standard-mode` | `25cd5407db` + necommit-ovano | **`f26445dc92` (staro)** | standardni mod, senzor energije za svaki gejt |
-| `ld2410s-v7-manual-calibration` | `767ea040ab` | **`d7c5b1fa6a` (staro)** | trigger/hold prag po gejtu |
-| `ld2410s-dev-2` | `9b22a57832` + necommit-ovano | **`70e08f7e4b` (staro)** | v3 + v4 + v6 + v7 + v5 (kalibracija sa ponovnim čitanjem pragova) |
+| `ld2410s-v4-factory-reset` | `123decdd26` | isto | dugme za fabrički reset |
+| `ld2410s-v5-auto-calibration` | `acab149f57` | isto | automatska kalibracija |
+| `ld2410s-v6-standard-mode` | `33f3778700` | isto | standardni mod, senzor energije za svaki gejt |
+| `ld2410s-v7-manual-calibration` | `964b783a7b` | isto | trigger/hold prag po gejtu |
+| `ld2410s-dev-2` | `6fae654c39` | isto | v3 + v4 + v6 + v7 + v5 (kalibracija sa ponovnim čitanjem pragova) |
 
-Necommit-ovano (1. 12. 2026): energija po gejtu umesto `energy_values` u dev-2 i v6 radnom stablu; v4, v5 i v7
-dobijaju samo uprošćen `#include` (isti kao v3). U dev-2 istoriji izmena pripada v6 commit-u (`fd06919952`), pa se
-pri commit-u dev-2 istorija pravi ponovo (`split.py` za v4 → v4,v6 → v4,v6,v7 → sve). Test na uređaju: OTA, 16
-senzora `sensor.829d5c_ld2410s_gate_N_energy` stižu (40–64 dB bez prisustva).
-
-v4–v7 i dev-2 su lokalno napravljeni iznova na novom v3 (`1f77bbaaef`, dodat RX log), ali **force-push nije urađen**
-(blokiran režimom dozvola). Na `origin` su verzije na starom v3 (`82cd6093c0`), funkcionalno iste osim RX loga.
-Komanda koju korisnik treba da odobri ili pokrene:
-
-```bash
-for b in ld2410s-v4-factory-reset ld2410s-v5-auto-calibration ld2410s-v6-standard-mode ld2410s-v7-manual-calibration ld2410s-dev-2; do
-  git push --force-with-lease origin $b
-done
-```
+Istorija v4–v7 i dev-2 je 1. 12. 2026. napravljena iznova na v3 `1f77bbaaef` i force-push-ovana (uz odobrenje
+korisnika): energija po gejtu umesto `energy_values`, maksimum poslednje sekunde. Dok PR-ovi ne postoje, izmena
+funkcionalnosti ide u njen commit (ponovo `split.py` + `--force-with-lease`); posle otvaranja PR-ova samo novi commit-i.
 
 Svi su na upstream `dev` `6d7f2ab92c`. PR-ovi prema `esphome/esphome` **nisu otvoreni**. Venv za razvoj:
 `../esphome-ld2410s-dev-2/venv` i `../esphome-ld2410s-v3-fw-check/venv` (`pip install -e . -r requirements_test.txt
@@ -93,7 +82,7 @@ Svi su na upstream `dev` `6d7f2ab92c`. PR-ovi prema `esphome/esphome` **nisu otv
 | `button: auto_calibration` (+ `trigger_factor` 2, `hold_factor` 1, `scan_time` 120s) | kalibracija `0x0009` |
 | `sensor: calibration_progress`, `binary_sensor: calibration_running` | napredak (%) i stanje |
 | `switch: standard_output` | standardni/minimalni izlaz (`0x7A`) |
-| `sensor: gate_0 … gate_15: energy` | maksimum energije gejta u dB od uključenja standardnog moda (do 1. 12. 2026. jedan `text_sensor: energy_values`) |
+| `sensor: gate_0 … gate_15: energy` | najveća energija gejta u poslednjoj sekundi, ceo dB; `unknown` kad je standardni izlaz isključen (ranije jedan `text_sensor: energy_values` sa maksimumom od uključenja) |
 | `number: gate_0 … gate_15: trigger_threshold / hold_threshold` | pragovi 10–100 dB, upis cele tabele |
 
 Fabrički reset, kalibracija i pragovi rade samo na firmveru ≥ 1.1.1 (`firmware_supported_()`).
@@ -107,8 +96,11 @@ Fabrički reset, kalibracija i pragovi rade samo na firmveru ≥ 1.1.1 (`firmwar
 - **Kalibracija:** ACK `09 01`, frame-ovi napretka tip `0x03` i u minimalnom modu, ~svakih 260 ms; komanda poslata
   odmah posle 100 % zaglavi modul do isključenja napajanja → komponenta čeka 5 s.
 - Pravi fabrički hold pragovi su iz uputstva V1.04 (45 42 **36 33 32** 28…), ne iz Operation Guide-a.
-- Energija u standardnom frame-u je sirova; `10·log10` daje 40–66 „dB", iznad praga dok je prisustvo OFF — kako modul
-  poredi energiju i prag **nije utvrđeno**.
+- Energija u standardnom frame-u je sirova, dB = `10·log10`. Merenje 1. 12. 2026. bez osobe ispred radara: trenutne
+  vrednosti 27–35 dB, na više gejtova 0,3–3,6 dB iznad trigger praga, a prisustvo OFF; povremeno jedan skok sa
+  ~50,7 dB na **svih** 16 gejtova (nije meta). Modul dakle ne pali prisustvo na jedan frame iznad praga (verovatno
+  više frame-ova zaredom ili usrednjavanje — **nije utvrđeno**). Gejt 0 je stalno 58–64 dB, ali je izvan
+  `min_distance` 0,7 m.
 - Pri 4 Hz i pri 0,5 Hz frekvencije stanja modul šalje ~4 kratka frame-a u sekundi. Jednom je modul duže od 5 s ćutao
   (petlja „No data for 5 s") dok ga upis parametara nije probudio; uzrok nepoznat.
 
@@ -153,15 +145,14 @@ Fabrički reset, kalibracija i pragovi rade samo na firmveru ≥ 1.1.1 (`firmwar
 
 ## 8. Otvoreni poslovi
 
-1. Force-push v4–v7 i dev-2 na novi v3 (§2) — čeka odobrenje.
-2. Test detekcije sa osobom ispred radara (§5, poređenje energije i praga).
-3. PR-ovi: v3 prvi; v4, v5, v7 nose v3 dok ne bude mergeovan („depends on #…"); v6 nezavisan. Za svaki PR
+1. Test detekcije sa osobom ispred radara (§5, poređenje energije i praga).
+2. PR-ovi: v3 prvi; v4, v5, v7 nose v3 dok ne bude mergeovan („depends on #…"); v6 nezavisan. Za svaki PR
    esphome.io docs PR (grana `next`), PR obrazac, `prek`, `script/clang-tidy` (nije pokretan), hardverski test kao
    komentar. Posle merge-a v3–v7: dev-2 merge `upstream/dev`, ostaje samo ponovno čitanje pragova posle kalibracije.
-4. Eventualno log pragova u formatu v2 (zarez) ili text senzori za cele tabele (pitanje
+3. Eventualno log pragova u formatu v2 (zarez) ili text senzori za cele tabele (pitanje
    korisnika ostalo otvoreno).
-5. Uzrok povremenog ćutanja modula (§5).
-6. BMP280 NA na test uređaju (nije ld2410s).
+4. Uzrok povremenog ćutanja modula (§5).
+5. BMP280 NA na test uređaju (nije ld2410s).
 
 ## 9. Zamke koje su već koštale vremena
 

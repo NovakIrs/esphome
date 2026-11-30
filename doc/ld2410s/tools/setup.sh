@@ -12,6 +12,7 @@ if [[ -d "$ESPHOME_SRC" ]]; then
 else
   "$VENV_DIR/bin/python" -m pip install "$ESPHOME_SRC"
 fi
+"$VENV_DIR/bin/python" -m pip install websockets >/dev/null  # for ha-rename-entities.py
 "$VENV_DIR/bin/esphome" version
 if ! id -nG | tr ' ' '\n' | grep -qx dialout; then
   echo "Note: $(id -un) is not in the dialout group; USB logs and uploads need:" >&2

@@ -11,6 +11,9 @@ HA_SMB="${HA_SMB:-//homeassistant.ka11/config}"
 HA_ESPHOME_DIR="${HA_ESPHOME_DIR:-esphome}"
 HA_USER="${HA_USER:-}"
 HA_PASS="${HA_PASS:-}"
+# Home Assistant API (tools/ha-rename-entities.py): base URL and a long-lived access token
+HA_URL="${HA_URL:-http://homeassistant.ka11:8123}"
+HA_TOKEN="${HA_TOKEN:-}"
 
 # Test device
 DEVICE_HOST="${DEVICE_HOST:-esp32-829d5c.local}"

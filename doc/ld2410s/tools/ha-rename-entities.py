@@ -24,7 +24,7 @@ PREFIX = "829d5c"
 
 def load_env() -> dict[str, str]:
     out = subprocess.run(
-        ["bash", "-c", f"source {TOOLS}/env.sh && env"], capture_output=True, text=True, check=True
+        ["bash", "-c", f"set -a && source {TOOLS}/env.sh && env"], capture_output=True, text=True, check=True
     ).stdout
     return dict(line.split("=", 1) for line in out.splitlines() if "=" in line)
 

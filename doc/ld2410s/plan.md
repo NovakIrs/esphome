@@ -169,7 +169,7 @@ nije commit-ovano. Testovi prolaze: `script/cpp_unit_test.py ld2410s` (28) i
   0 / 12 gejtova (8,4 m) / 40 s / 4,0 Hz / 0,5 Hz / Normal; pragovi trigger 48, 42, 36, 34, 32, 31… i hold 45, 42,
   33, 32, 28… (isti kao u v2). Parametri iz v2 (16 gejtova, 10 s, 8/8 Hz) nisu fabrički i ne koriste se.
 - Radi samo ako `firmware_supported_()` (v3); inače upozorenje i ništa se ne šalje.
-- **Blokira:** jedinica pragova na žici (dB ili linearno, [analysis §8](analysis.md#8-otvorena-pitanja-za-proveru-na-hardveru)).
+- **Blokira:** jedinica pragova na žici (dB ili linearno, [analysis §8](analysis.md#8-rezultati-na-hardveru-2930-11-2026)).
   Do provere na hardveru v4 se ne otvara kao PR.
 - **Izlazni mod** se ne dira (nije parametar modula).
 - Reset radi i ako modul još nije javio svoje vrednosti, jer upisuje sve.
@@ -198,7 +198,7 @@ nije commit-ovano. Testovi prolaze: `script/cpp_unit_test.py ld2410s` (28) i
 
   Opcije su deo šeme dugmeta (odgovor korisnika: opcioni YAML ključevi sa podrazumevanim vrednostima). Validacija:
   faktori `cv.int_range(min=1, max=65535)`, vreme `cv.positive_time_period_seconds` do 65535 s; tačni opsezi nisu
-  dokumentovani ([analysis §8](analysis.md#8-otvorena-pitanja-za-proveru-na-hardveru)).
+  dokumentovani ([analysis §8](analysis.md#8-rezultati-na-hardveru-2930-11-2026)).
 - Dugme radi samo ako `firmware_supported_()` (v3); inače upozorenje i ništa se ne šalje.
 - **Ponašanje:** sekvenca `FF 09 FE`, frame komande nosi tri `uint16`. Izlazni mod se ne menja: frame-ovi napretka
   stižu i u minimalnom modu ([analysis §3](analysis.md#3-kalibracija-u-minimalnom-izlaznom-modu)).
@@ -264,7 +264,7 @@ nije commit-ovano. Testovi prolaze: `script/cpp_unit_test.py ld2410s` (28) i
 - **Opseg brojeva:** 10–95 dB, korak 1 (alat proizvođača prikazuje „10~95 dB"); proveriti na hardveru.
 - **Blokira:** jedinica pragova na žici. Ako je linearna (Guide §3.5.4), brojevi su u dB, a na žicu ide
   `10^(dB/10)` (vrednost više ne staje u bajt, skladište postaje `uint32_t`). Odluka posle čitanja `0x73` sa modula
-  ([analysis §8](analysis.md#8-otvorena-pitanja-za-proveru-na-hardveru)).
+  ([analysis §8](analysis.md#8-rezultati-na-hardveru-2930-11-2026)).
 - Bez „izabranog gejta" iz v2: svaki gejt je poseban entitet, sve vrednosti su vidljive odjednom.
 
 ## 5. dev-2 i završni PR
@@ -307,7 +307,7 @@ Proširenje `tests/integration/test_uart_mock_ld2410s.py` i fixture-a: po jedan 
 ### 6.4. Hardver
 
 Skill `hardware-test`: ESP32 + LD2410S sa firmverom 1.1.1; proveriti otvorena pitanja iz
-[analysis §8](analysis.md#8-otvorena-pitanja-za-proveru-na-hardveru). Rezultat se objavljuje kao komentar na PR,
+[analysis §8](analysis.md#8-rezultati-na-hardveru-2930-11-2026). Rezultat se objavljuje kao komentar na PR,
 označavaju se samo ploče koje su stvarno testirane.
 
 Na `esp32-829d5c` flešovati preko OTA; posle flešovanja preko USB-a radar ne odgovara dok se ploča ne isključi i

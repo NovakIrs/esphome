@@ -114,7 +114,7 @@ Fabrički reset, kalibracija i pragovi rade samo na firmveru ≥ 1.1.1 (`firmwar
   izlaz; logovi preko web servera ili API-ja. BMP280 na I2C 0x76 ne radi (NA).
 - Alati u [ld2410s/tools/](ld2410s/tools/README.md): `setup.sh` (venv `tools/.venv`, ESPHome dev), `ha-sync.sh`
   (kopija `/config/esphome` u `tools/work/ha-config/`), `web-logs.sh`, `api-logs.sh`, `serial-log.py` (bez reseta),
-  `ota-upload.sh`, `usb-upload.sh`, `prepare-config.sh`, `ha-rename-entities.py`, `branch/watch.sh`,
+  `ota-upload.sh`, `usb-upload.sh`, `prepare-config.sh`, `ha-rename-entities.py`, `ha-fix-dashboard.py`, `branch/watch.sh`,
   `branch/states.py` (pregled stanja iz `/events`).
 - Build grane za kod: venv worktree-a te grane (`../esphome-ld2410s-<grana>/venv/bin/esphome run <cfg> --device
   192.168.11.186`), sa lokalnom konfiguracijom u `tools/work/ha-config/esphome/` (npr. `ds-esp32-829d5c-dev2-local.yaml`
@@ -134,8 +134,12 @@ Fabrički reset, kalibracija i pragovi rade samo na firmveru ≥ 1.1.1 (`firmwar
 - Reference na stare ID-jeve ispravljene u `automations.yaml` i 6 paketa (`packages/lights_ds/…`, `sensors/
   pressure_average.yaml`, `TV/ds_tlc.yaml`, `telegram/exec_environment.yaml`, `region/climate.yaml`); provera
   konfiguracije i `reload_all` prošli. Rezervne kopije: `tools/work/ha-backup/`.
-- Dashboard (`.storage/lovelace.lovelace`) i dalje koristi stare v2 ID-jeve (`…_max_detect_distance`,
-  `…_threshold_triggers`, `…_minimal_output` …); treba ga prepraviti kroz UI (Raw configuration editor).
+- Dashboard Overview (`lovelace`) je 30. 11. 2026. prepravljen na nove ID-jeve alatom `ha-fix-dashboard.py`
+  (WebSocket `lovelace/config/save`, ne menjati `.storage` dok HA radi): 57 referenci, samo ID u postojećim
+  karticama; `minimal_output` → `standard_output` uz obrnute uslove vidljivosti. Namerno ostavljeno: v2 kartice
+  pragova na prikazu „DS ESP32 LD2410S" (`threshold_triggers/holds/snrs`, izbor gejta, `threshold_trigger/hold/snr`;
+  dev-2 ima `gate_N_trigger/hold` po gejtu, pa treba nove kartice) i WiFi/`device_info` kartice na prikazu „ESP32
+  829d5c" (tih senzora nema u konfiguraciji). Dashboard „Baćevac" i stavke drugih uređaja nisu dirane.
 - 66 automatizacija `unavailable` su stare stavke registra („restored"), nisu posledica ovih izmena.
 
 ## 8. Otvoreni poslovi
@@ -145,7 +149,7 @@ Fabrički reset, kalibracija i pragovi rade samo na firmveru ≥ 1.1.1 (`firmwar
 3. PR-ovi: v3 prvi; v4, v5, v7 nose v3 dok ne bude mergeovan („depends on #…"); v6 nezavisan. Za svaki PR
    esphome.io docs PR (grana `next`), PR obrazac, `prek`, `script/clang-tidy` (nije pokretan), hardverski test kao
    komentar. Posle merge-a v3–v7: dev-2 merge `upstream/dev`, ostaje samo ponovno čitanje pragova posle kalibracije.
-4. Dashboard na nove ID-jeve; eventualno log pragova u formatu v2 (zarez) ili text senzori za cele tabele (pitanje
+4. Kartice pragova po gejtu na dashboard-u (§7); eventualno log pragova u formatu v2 (zarez) ili text senzori za cele tabele (pitanje
    korisnika ostalo otvoreno).
 5. Uzrok povremenog ćutanja modula (§5).
 6. BMP280 NA na test uređaju (nije ld2410s).

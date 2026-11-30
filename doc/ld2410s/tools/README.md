@@ -16,6 +16,7 @@ Skripte za rad sa test uređajem iz [../hardware.md](../hardware.md). Pokreću s
 | `serial-log.py [--hex]` | čitanje USB serijskog porta bez resetovanja ploče |
 | `ota-upload.sh [config.yaml] [--no-compile]` | kompajliranje i flešovanje preko WiFi-ja (OTA); preporučeno |
 | `ha-rename-entities.py [--apply]` | preimenuje ID-jeve entiteta test uređaja u HA (`829d5c_esp32_*`, `829d5c_ld2410s_*`, `829d5c_bmp280_*`); bez `--apply` samo prikazuje plan; treba `HA_TOKEN` |
+| `ha-fix-dashboard.py [--apply]` | u karticama dashboard-a Overview menja stare ID-jeve entiteta test uređaja u nove (`minimal_output` → `standard_output` uz obrnute uslove stanja); kartice entiteta koji više ne postoje ne dira; pre upisa rezervna kopija u `work/ha-backup/` |
 | `usb-upload.sh [config.yaml]` | kompajliranje i flešovanje preko USB-a (`esphome run --device`); radar se posle zaglavi |
 
 ## Prvo pokretanje

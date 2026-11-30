@@ -1,0 +1,100 @@
+# Hold threshold of each LD2410S gate relative to its trigger threshold (hold - trigger), for the dashboard table
+# made by ha-dashboard-gates.py. Copy of the Home Assistant file packages/sensors/ld2410s_829d5c_gates.yaml.
+template:
+  - sensor:
+      - name: 829d5c ld2410s gate 0 hold offset
+        unique_id: 829d5c_ld2410s_gate_0_hold_offset
+        unit_of_measurement: dB
+        icon: mdi:arrow-collapse-down
+        availability: "{{ has_value('number.829d5c_ld2410s_gate_0_hold') and has_value('number.829d5c_ld2410s_gate_0_trigger') }}"
+        state: "{{ (states('number.829d5c_ld2410s_gate_0_hold') | float - states('number.829d5c_ld2410s_gate_0_trigger') | float) | int }}"
+      - name: 829d5c ld2410s gate 1 hold offset
+        unique_id: 829d5c_ld2410s_gate_1_hold_offset
+        unit_of_measurement: dB
+        icon: mdi:arrow-collapse-down
+        availability: "{{ has_value('number.829d5c_ld2410s_gate_1_hold') and has_value('number.829d5c_ld2410s_gate_1_trigger') }}"
+        state: "{{ (states('number.829d5c_ld2410s_gate_1_hold') | float - states('number.829d5c_ld2410s_gate_1_trigger') | float) | int }}"
+      - name: 829d5c ld2410s gate 2 hold offset
+        unique_id: 829d5c_ld2410s_gate_2_hold_offset
+        unit_of_measurement: dB
+        icon: mdi:arrow-collapse-down
+        availability: "{{ has_value('number.829d5c_ld2410s_gate_2_hold') and has_value('number.829d5c_ld2410s_gate_2_trigger') }}"
+        state: "{{ (states('number.829d5c_ld2410s_gate_2_hold') | float - states('number.829d5c_ld2410s_gate_2_trigger') | float) | int }}"
+      - name: 829d5c ld2410s gate 3 hold offset
+        unique_id: 829d5c_ld2410s_gate_3_hold_offset
+        unit_of_measurement: dB
+        icon: mdi:arrow-collapse-down
+        availability: "{{ has_value('number.829d5c_ld2410s_gate_3_hold') and has_value('number.829d5c_ld2410s_gate_3_trigger') }}"
+        state: "{{ (states('number.829d5c_ld2410s_gate_3_hold') | float - states('number.829d5c_ld2410s_gate_3_trigger') | float) | int }}"
+      - name: 829d5c ld2410s gate 4 hold offset
+        unique_id: 829d5c_ld2410s_gate_4_hold_offset
+        unit_of_measurement: dB
+        icon: mdi:arrow-collapse-down
+        availability: "{{ has_value('number.829d5c_ld2410s_gate_4_hold') and has_value('number.829d5c_ld2410s_gate_4_trigger') }}"
+        state: "{{ (states('number.829d5c_ld2410s_gate_4_hold') | float - states('number.829d5c_ld2410s_gate_4_trigger') | float) | int }}"
+      - name: 829d5c ld2410s gate 5 hold offset
+        unique_id: 829d5c_ld2410s_gate_5_hold_offset
+        unit_of_measurement: dB
+        icon: mdi:arrow-collapse-down
+        availability: "{{ has_value('number.829d5c_ld2410s_gate_5_hold') and has_value('number.829d5c_ld2410s_gate_5_trigger') }}"
+        state: "{{ (states('number.829d5c_ld2410s_gate_5_hold') | float - states('number.829d5c_ld2410s_gate_5_trigger') | float) | int }}"
+      - name: 829d5c ld2410s gate 6 hold offset
+        unique_id: 829d5c_ld2410s_gate_6_hold_offset
+        unit_of_measurement: dB
+        icon: mdi:arrow-collapse-down
+        availability: "{{ has_value('number.829d5c_ld2410s_gate_6_hold') and has_value('number.829d5c_ld2410s_gate_6_trigger') }}"
+        state: "{{ (states('number.829d5c_ld2410s_gate_6_hold') | float - states('number.829d5c_ld2410s_gate_6_trigger') | float) | int }}"
+      - name: 829d5c ld2410s gate 7 hold offset
+        unique_id: 829d5c_ld2410s_gate_7_hold_offset
+        unit_of_measurement: dB
+        icon: mdi:arrow-collapse-down
+        availability: "{{ has_value('number.829d5c_ld2410s_gate_7_hold') and has_value('number.829d5c_ld2410s_gate_7_trigger') }}"
+        state: "{{ (states('number.829d5c_ld2410s_gate_7_hold') | float - states('number.829d5c_ld2410s_gate_7_trigger') | float) | int }}"
+      - name: 829d5c ld2410s gate 8 hold offset
+        unique_id: 829d5c_ld2410s_gate_8_hold_offset
+        unit_of_measurement: dB
+        icon: mdi:arrow-collapse-down
+        availability: "{{ has_value('number.829d5c_ld2410s_gate_8_hold') and has_value('number.829d5c_ld2410s_gate_8_trigger') }}"
+        state: "{{ (states('number.829d5c_ld2410s_gate_8_hold') | float - states('number.829d5c_ld2410s_gate_8_trigger') | float) | int }}"
+      - name: 829d5c ld2410s gate 9 hold offset
+        unique_id: 829d5c_ld2410s_gate_9_hold_offset
+        unit_of_measurement: dB
+        icon: mdi:arrow-collapse-down
+        availability: "{{ has_value('number.829d5c_ld2410s_gate_9_hold') and has_value('number.829d5c_ld2410s_gate_9_trigger') }}"
+        state: "{{ (states('number.829d5c_ld2410s_gate_9_hold') | float - states('number.829d5c_ld2410s_gate_9_trigger') | float) | int }}"
+      - name: 829d5c ld2410s gate 10 hold offset
+        unique_id: 829d5c_ld2410s_gate_10_hold_offset
+        unit_of_measurement: dB
+        icon: mdi:arrow-collapse-down
+        availability: "{{ has_value('number.829d5c_ld2410s_gate_10_hold') and has_value('number.829d5c_ld2410s_gate_10_trigger') }}"
+        state: "{{ (states('number.829d5c_ld2410s_gate_10_hold') | float - states('number.829d5c_ld2410s_gate_10_trigger') | float) | int }}"
+      - name: 829d5c ld2410s gate 11 hold offset
+        unique_id: 829d5c_ld2410s_gate_11_hold_offset
+        unit_of_measurement: dB
+        icon: mdi:arrow-collapse-down
+        availability: "{{ has_value('number.829d5c_ld2410s_gate_11_hold') and has_value('number.829d5c_ld2410s_gate_11_trigger') }}"
+        state: "{{ (states('number.829d5c_ld2410s_gate_11_hold') | float - states('number.829d5c_ld2410s_gate_11_trigger') | float) | int }}"
+      - name: 829d5c ld2410s gate 12 hold offset
+        unique_id: 829d5c_ld2410s_gate_12_hold_offset
+        unit_of_measurement: dB
+        icon: mdi:arrow-collapse-down
+        availability: "{{ has_value('number.829d5c_ld2410s_gate_12_hold') and has_value('number.829d5c_ld2410s_gate_12_trigger') }}"
+        state: "{{ (states('number.829d5c_ld2410s_gate_12_hold') | float - states('number.829d5c_ld2410s_gate_12_trigger') | float) | int }}"
+      - name: 829d5c ld2410s gate 13 hold offset
+        unique_id: 829d5c_ld2410s_gate_13_hold_offset
+        unit_of_measurement: dB
+        icon: mdi:arrow-collapse-down
+        availability: "{{ has_value('number.829d5c_ld2410s_gate_13_hold') and has_value('number.829d5c_ld2410s_gate_13_trigger') }}"
+        state: "{{ (states('number.829d5c_ld2410s_gate_13_hold') | float - states('number.829d5c_ld2410s_gate_13_trigger') | float) | int }}"
+      - name: 829d5c ld2410s gate 14 hold offset
+        unique_id: 829d5c_ld2410s_gate_14_hold_offset
+        unit_of_measurement: dB
+        icon: mdi:arrow-collapse-down
+        availability: "{{ has_value('number.829d5c_ld2410s_gate_14_hold') and has_value('number.829d5c_ld2410s_gate_14_trigger') }}"
+        state: "{{ (states('number.829d5c_ld2410s_gate_14_hold') | float - states('number.829d5c_ld2410s_gate_14_trigger') | float) | int }}"
+      - name: 829d5c ld2410s gate 15 hold offset
+        unique_id: 829d5c_ld2410s_gate_15_hold_offset
+        unit_of_measurement: dB
+        icon: mdi:arrow-collapse-down
+        availability: "{{ has_value('number.829d5c_ld2410s_gate_15_hold') and has_value('number.829d5c_ld2410s_gate_15_trigger') }}"
+        state: "{{ (states('number.829d5c_ld2410s_gate_15_hold') | float - states('number.829d5c_ld2410s_gate_15_trigger') | float) | int }}"

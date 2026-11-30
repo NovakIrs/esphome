@@ -45,9 +45,14 @@ Glavni checkout: `/home/novaki/Dev/git/github/NovakIRs/esphome` (na `ld2410s-doc
 | `ld2410s-v3-fw-check` | `1f77bbaaef` | isto | verzija firmvera se uvek čita, upozorenje < 1.1.1, `firmware_supported_()`; min `max_distance` 1 gejt, `no_delay` 10 s; VV log primljenih frame-ova |
 | `ld2410s-v4-factory-reset` | `3143cb4992` | **`ceef31fbca` (staro)** | dugme za fabrički reset |
 | `ld2410s-v5-auto-calibration` | `1fbf5d0f0f` | **`91af37feca` (staro)** | automatska kalibracija |
-| `ld2410s-v6-standard-mode` | `25cd5407db` | **`f26445dc92` (staro)** | standardni mod, energija po gejtovima |
+| `ld2410s-v6-standard-mode` | `25cd5407db` + necommit-ovano | **`f26445dc92` (staro)** | standardni mod, senzor energije za svaki gejt |
 | `ld2410s-v7-manual-calibration` | `767ea040ab` | **`d7c5b1fa6a` (staro)** | trigger/hold prag po gejtu |
-| `ld2410s-dev-2` | `9b22a57832` | **`70e08f7e4b` (staro)** | v3 + v4 + v6 + v7 + v5 (kalibracija sa ponovnim čitanjem pragova) |
+| `ld2410s-dev-2` | `9b22a57832` + necommit-ovano | **`70e08f7e4b` (staro)** | v3 + v4 + v6 + v7 + v5 (kalibracija sa ponovnim čitanjem pragova) |
+
+Necommit-ovano (1. 12. 2026): energija po gejtu umesto `energy_values` u dev-2 i v6 radnom stablu; v4, v5 i v7
+dobijaju samo uprošćen `#include` (isti kao v3). U dev-2 istoriji izmena pripada v6 commit-u (`fd06919952`), pa se
+pri commit-u dev-2 istorija pravi ponovo (`split.py` za v4 → v4,v6 → v4,v6,v7 → sve). Test na uređaju: OTA, 16
+senzora `sensor.829d5c_ld2410s_gate_N_energy` stižu (40–64 dB bez prisustva).
 
 v4–v7 i dev-2 su lokalno napravljeni iznova na novom v3 (`1f77bbaaef`, dodat RX log), ali **force-push nije urađen**
 (blokiran režimom dozvola). Na `origin` su verzije na starom v3 (`82cd6093c0`), funkcionalno iste osim RX loga.
@@ -88,7 +93,7 @@ Svi su na upstream `dev` `6d7f2ab92c`. PR-ovi prema `esphome/esphome` **nisu otv
 | `button: auto_calibration` (+ `trigger_factor` 2, `hold_factor` 1, `scan_time` 120s) | kalibracija `0x0009` |
 | `sensor: calibration_progress`, `binary_sensor: calibration_running` | napredak (%) i stanje |
 | `switch: standard_output` | standardni/minimalni izlaz (`0x7A`) |
-| `text_sensor: energy_values` | maksimum energije po gejtu u dB od uključenja standardnog moda |
+| `sensor: gate_0 … gate_15: energy` | maksimum energije gejta u dB od uključenja standardnog moda (do 1. 12. 2026. jedan `text_sensor: energy_values`) |
 | `number: gate_0 … gate_15: trigger_threshold / hold_threshold` | pragovi 10–100 dB, upis cele tabele |
 
 Fabrički reset, kalibracija i pragovi rade samo na firmveru ≥ 1.1.1 (`firmware_supported_()`).
@@ -137,8 +142,12 @@ Fabrički reset, kalibracija i pragovi rade samo na firmveru ≥ 1.1.1 (`firmwar
 - Dashboard Overview (`lovelace`) je 30. 11. 2026. prepravljen na nove ID-jeve alatom `ha-fix-dashboard.py`
   (WebSocket `lovelace/config/save`, ne menjati `.storage` dok HA radi): 57 referenci, samo ID u postojećim
   karticama; `minimal_output` → `standard_output` uz obrnute uslove vidljivosti. v2 kartice pragova na prikazu
-  „DS ESP32 LD2410S" zamenjene su tabelom 2 × 16 sa tasterima −1/+1 po gejtu (`ha-dashboard-gates.py`, odeljak „Gate thresholds" iznad
-  logbook-a). Namerno ostavljeno: WiFi/`device_info` kartice na prikazu „ESP32 829d5c" (tih senzora nema u
+  „DS ESP32 LD2410S" zamenjene su odeljkom „Gates" iznad logbook-a (`ha-dashboard-gates.py`): kolona po gejtu,
+  redovi rastojanje gejta / trigger sa +1 i −1 / hold relativno na trigger sa +1 i −1 / energija (samo kad je
+  `standard_output` uključen). Tasteri pokreću `script.ld2410s_threshold_step` (HA `scripts.yaml`, kopija
+  `tools/ha-scripts.yaml`); relativni hold su template senzori `sensor.829d5c_ld2410s_gate_N_hold_offset` (HA
+  `packages/sensors/ld2410s_829d5c_gates.yaml`, kopija `tools/ha-package-ld2410s-gates.yaml`). Prekidač
+  `standard_output` je uvek vidljiv. Namerno ostavljeno: WiFi/`device_info` kartice na prikazu „ESP32 829d5c" (tih senzora nema u
   konfiguraciji). Dashboard „Baćevac" i stavke drugih uređaja nisu dirane.
 - 66 automatizacija `unavailable` su stare stavke registra („restored"), nisu posledica ovih izmena.
 

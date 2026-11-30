@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Show the per-gate thresholds of the test device as a two-row table on the "DS ESP32 LD2410S" dashboard view.
+"""Show the per-gate settings of the test device as a table on the "DS ESP32 LD2410S" dashboard view.
 
 Usage: ha-dashboard-gates.py [--apply] [--columns N]
-Removes the v2 threshold cards (one gate selector plus trigger, hold and SNR numbers, and the table text sensors)
-and adds a full-width section with the trigger and hold threshold of gates 0-15, N gates per row (default 16).
-Each gate is a tile with -1/+1 buttons; a click on its name opens the entity dialog. Running it again replaces the
-section it added.
+Adds a full-width section with one column per gate, N gates per row (default 16), and these rows:
+  distance the gate covers; trigger threshold with +1/-1 buttons; hold threshold shown relative to the trigger
+  threshold (hold - trigger) with +1/-1 buttons; highest energy, only while standard output is on.
+The buttons run script.ld2410s_threshold_step (copy in tools/ha-scripts.yaml); the relative hold values are the
+template sensors of tools/ha-package-ld2410s-gates.yaml. Both have to be in Home Assistant first.
+It also removes the v2 threshold cards and the card of the old energy_values text sensor, and makes the
+standard output switch always visible. Running it again replaces the section it added.
 Without --apply only the result is printed. Needs HA_URL and HA_TOKEN in tools/local.env.
 """
 
@@ -23,45 +26,89 @@ TOOLS = pathlib.Path(__file__).resolve().parent
 DASHBOARD = "lovelace"
 VIEW_PATH = "ld2410s_DS2"
 GATES = 16
-ENTITY = "number.829d5c_ld2410s_gate_{gate}_{kind}"
-# Cards that use any of these IDs are the v2 threshold cards
-OLD_IDS = re.compile(r"esp32_829d5c_(threshold_|trigththresholdresholdger_selected_gate|tthreshold_snr)")
+GATE_WIDTH_M = 0.7
+PREFIX = "829d5c_ld2410s"
+THRESHOLD = f"number.{PREFIX}_gate_{{gate}}_{{kind}}"
+HOLD_OFFSET = f"sensor.{PREFIX}_gate_{{gate}}_hold_offset"
+ENERGY = f"sensor.{PREFIX}_gate_{{gate}}_energy"
+STANDARD_OUTPUT = f"switch.{PREFIX}_standard_output"
+# Cards that use any of these IDs are the v2 threshold cards or the old energy text sensor
+OLD_IDS = re.compile(r"esp32_829d5c_(threshold_|trigththresholdresholdger_selected_gate|tthreshold_snr)|"
+                     rf"{PREFIX}_energy_values")
 # A section holding this entity is the table this script added
-MARKER = "829d5c_ld2410s_gate_0_trigger"
+MARKER = f"{PREFIX}_gate_0_trigger"
+# Home Assistant script (scripts.yaml) that adds a step to a number within its min and max
+STEP_SCRIPT = "script.ld2410s_threshold_step"
+FULL_ROW = {"columns": "full", "rows": "auto"}
 
 
-def threshold_rows(kind: str, title: str, columns: int) -> list[dict]:
-    """One horizontal stack per row of gates; each tile shows the value between -1 and +1 buttons."""
-    rows = []
-    for first in range(0, GATES, columns):
-        tiles = [
-            {
-                "type": "tile",
-                "entity": ENTITY.format(gate=g, kind=kind),
-                "name": str(g),
-                "vertical": True,
-                "hide_state": True,
-                "features_position": "bottom",
-                "features": [{"type": "numeric-input", "style": "buttons"}],
-            }
-            for g in range(first, min(first + columns, GATES))
-        ]
-        stack = {"type": "horizontal-stack", "cards": tiles, "grid_options": {"columns": "full", "rows": "auto"}}
-        if first == 0:
-            stack["title"] = title
-        rows.append(stack)
-    return rows
+def step_button(entity: str, step: int) -> dict:
+    """A button that runs the step script; the number domain has no increment action of its own."""
+    action = {"action": "perform-action", "perform_action": STEP_SCRIPT, "data": {"number_entity": entity, "step": step}}
+    return {
+        "type": "button",
+        "icon": "mdi:plus" if step > 0 else "mdi:minus",
+        "show_name": False,
+        "show_state": False,
+        "icon_height": "20px",
+        "tap_action": action,
+        "hold_action": {"action": "none"},
+    }
+
+
+def value(entity: str, dialog_entity: str | None = None) -> dict:
+    """Only the value, no icon or name; a click opens the dialog of dialog_entity (default: entity)."""
+    more_info = {"action": "more-info"} | ({"entity": dialog_entity} if dialog_entity else {})
+    return {
+        "type": "button",
+        "entity": entity,
+        "show_name": False,
+        "show_icon": False,
+        "show_state": True,
+        "tap_action": more_info,
+        "hold_action": {"action": "none"},
+    }
+
+
+def row(cards: list[dict], title: str | None, **extra) -> dict:
+    stack = {"type": "horizontal-stack", "cards": cards, "grid_options": FULL_ROW, **extra}
+    if title:
+        stack["title"] = title
+    return stack
+
+
+def gate_rows(gates: range, titles: bool) -> list[dict]:
+    def stepped(shown: str, stepped_entity: str) -> dict:
+        return {
+            "type": "vertical-stack",
+            "cards": [step_button(stepped_entity, 1), value(shown, stepped_entity), step_button(stepped_entity, -1)],
+        }
+
+    def distance(gate: int) -> dict:
+        text = f"{gate * GATE_WIDTH_M:.1f}–{(gate + 1) * GATE_WIDTH_M:.1f}"
+        return {"type": "heading", "heading": text, "heading_style": "subtitle"}
+
+    trigger = [stepped(THRESHOLD.format(gate=g, kind="trigger"), THRESHOLD.format(gate=g, kind="trigger")) for g in gates]
+    hold = [stepped(HOLD_OFFSET.format(gate=g), THRESHOLD.format(gate=g, kind="hold")) for g in gates]
+    energy = [value(ENERGY.format(gate=g)) for g in gates]
+    only_standard = [{"condition": "state", "entity": STANDARD_OUTPUT, "state": "on"}]
+    return [
+        row([distance(g) for g in gates], "Gate distance (m)" if titles else None),
+        row(trigger, "Trigger threshold (dB)" if titles else None),
+        row(hold, "Hold threshold relative to trigger (dB)" if titles else None),
+        row(energy, "Highest energy since standard output was turned on (dB)" if titles else None,
+            visibility=only_standard),
+    ]
 
 
 def gate_section(columns: int) -> dict:
+    rows = []
+    for first in range(0, GATES, columns):
+        rows += gate_rows(range(first, min(first + columns, GATES)), first == 0)
     return {
         "type": "grid",
         "column_span": 10,
-        "cards": [
-            {"type": "heading", "heading": "Gate thresholds", "heading_style": "title", "icon": "mdi:table"},
-            *threshold_rows("trigger", "Trigger threshold (dB)", columns),
-            *threshold_rows("hold", "Hold threshold (dB)", columns),
-        ],
+        "cards": [{"type": "heading", "heading": "Gates", "heading_style": "title", "icon": "mdi:table"}, *rows],
     }
 
 
@@ -83,13 +130,17 @@ def rework(config: dict, columns: int) -> tuple[dict, list[str]]:
             continue
         kept = [card for card in section.get("cards", []) if not OLD_IDS.search(json.dumps(card))]
         if len(kept) != len(section.get("cards", [])):
-            changes.append(f"remove {len(section['cards']) - len(kept)} v2 threshold cards")
+            changes.append(f"remove {len(section['cards']) - len(kept)} v2 threshold or energy_values cards")
             section["cards"] = kept
+        for card in kept:
+            # The energy moved to the table, so the switch no longer takes turns with the old energy card
+            if card.get("entity") == STANDARD_OUTPUT and card.pop("visibility", None) is not None:
+                changes.append("show the standard output switch always")
         sections.append(section)
     # Before the logbook section, which is the last one
     sections.insert(len(sections) - 1 if sections and sections[-1]["cards"][:1] and
                     sections[-1]["cards"][0].get("type") == "logbook" else len(sections), gate_section(columns))
-    changes.append(f"add the gate table section ({GATES} gates x trigger/hold, {columns} per row)")
+    changes.append(f"add the gate table section ({GATES} gates, {columns} per row)")
     view["sections"] = sections
     return config, changes
 
@@ -121,9 +172,10 @@ async def main() -> int:
                     return reply.get("result")
 
         ids = {e["entity_id"] for e in await call({"type": "config/entity_registry/list"})}
-        needed = [ENTITY.format(gate=g, kind=k) for k in ("trigger", "hold") for g in range(GATES)]
+        needed = [THRESHOLD.format(gate=g, kind=k) for k in ("trigger", "hold") for g in range(GATES)]
+        needed += [f.format(gate=g) for f in (HOLD_OFFSET, ENERGY) for g in range(GATES)] + [STEP_SCRIPT, STANDARD_OUTPUT]
         if missing := [e for e in needed if e not in ids]:
-            print(f"Gate entities missing in Home Assistant, stopping: {', '.join(missing)}", file=sys.stderr)
+            print(f"Entities missing in Home Assistant, stopping: {', '.join(missing)}", file=sys.stderr)
             return 1
         config = await call({"type": "lovelace/config", "url_path": DASHBOARD})
         columns = int(sys.argv[sys.argv.index("--columns") + 1]) if "--columns" in sys.argv else GATES

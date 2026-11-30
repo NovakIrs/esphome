@@ -17,7 +17,7 @@ Skripte za rad sa test uređajem iz [../hardware.md](../hardware.md). Pokreću s
 | `ota-upload.sh [config.yaml] [--no-compile]` | kompajliranje i flešovanje preko WiFi-ja (OTA); preporučeno |
 | `ha-rename-entities.py [--apply]` | preimenuje ID-jeve entiteta test uređaja u HA (`829d5c_esp32_*`, `829d5c_ld2410s_*`, `829d5c_bmp280_*`); bez `--apply` samo prikazuje plan; treba `HA_TOKEN` |
 | `ha-fix-dashboard.py [--apply]` | u karticama dashboard-a Overview menja stare ID-jeve entiteta test uređaja u nove (`minimal_output` → `standard_output` uz obrnute uslove stanja); kartice entiteta koji više ne postoje ne dira; pre upisa rezervna kopija u `work/ha-backup/` |
-| `ha-dashboard-gates.py [--apply] [--columns N]` | na prikazu „DS ESP32 LD2410S" zamenjuje v2 kartice pragova tabelom trigger i hold praga za gejtove 0–15, N po redu (podrazumevano 16); svaki gejt je `tile` sa tasterima −1/+1; ponovno pokretanje zamenjuje tabelu |
+| `ha-dashboard-gates.py [--apply] [--columns N]` | na prikazu „DS ESP32 LD2410S" pravi odeljak „Gates": kolona po gejtu, redovi rastojanje / trigger sa +1 i −1 / hold relativno na trigger sa +1 i −1 / energija (samo uz standardni izlaz); uklanja v2 kartice pragova i karticu `energy_values`; treba [ha-scripts.yaml](ha-scripts.yaml) u HA `scripts.yaml` i [ha-package-ld2410s-gates.yaml](ha-package-ld2410s-gates.yaml) u HA `packages/sensors/ld2410s_829d5c_gates.yaml`; ponovno pokretanje zamenjuje odeljak |
 | `usb-upload.sh [config.yaml]` | kompajliranje i flešovanje preko USB-a (`esphome run --device`); radar se posle zaglavi |
 
 ## Prvo pokretanje

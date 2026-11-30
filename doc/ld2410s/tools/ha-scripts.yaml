@@ -1,0 +1,30 @@
+ld2410s_threshold_step:
+  alias: LD2410S threshold step
+  description: Raise or lower a number entity by a step, kept within its min and max (dashboard +/- buttons).
+  icon: mdi:plus-minus-variant
+  mode: queued
+  fields:
+    number_entity:
+      name: Number entity
+      required: true
+      selector:
+        entity:
+          domain: number
+    step:
+      name: Step
+      required: true
+      default: 1
+      selector:
+        number:
+          min: -10
+          max: 10
+  sequence:
+    - variables:
+        target_value: "{{ states(number_entity) | float + step | float }}"
+        low: "{{ state_attr(number_entity, 'min') | float }}"
+        high: "{{ state_attr(number_entity, 'max') | float }}"
+    - action: number.set_value
+      target:
+        entity_id: "{{ number_entity }}"
+      data:
+        value: "{{ [[target_value, low] | max, high] | min }}"

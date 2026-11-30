@@ -82,6 +82,9 @@ def main() -> None:
     parts += [n for f, n in (("v4", "factory reset"), ("v5", "calibration"), ("v6", "standard output")) if f in features]
     names = "parameter,\n    # " + (", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0])
     stub = stub.replace("parameter,\n    # version, threshold, factory reset, calibration and standard output", names)
+    if "v6" not in features:  # only the energy sensors need the sensor platform in the unit test build
+        stub = stub.replace('        CORE.testing_ensure_platform_registered("sensor")\n', "")
+        stub = stub.replace('["text_sensor", "sensor"]', '["text_sensor"]')
     write(f"{TESTS}/number/__init__.py", stub)
 
     # Platforms this feature does not touch stay as they were
@@ -90,7 +93,7 @@ def main() -> None:
             {
                 "v4": {"button.py"},
                 "v5": {"button.py", "sensor.py", "binary_sensor.py"},
-                "v6": {"switch.py", "text_sensor.py"},
+                "v6": {"switch.py", "sensor.py"},
                 "v7": {"number.py", "__init__.py"},
             }[f]
             for f in features
@@ -102,6 +105,19 @@ def main() -> None:
         else:
             write(f"{COMP}/{name}", (src / COMP / name).read_text())
     write(f"{COMP}/switch.py", (src / COMP / "switch.py").read_text() if "switch.py" in touched else None)
+
+    # sensor.py carries calibration progress (v5) and the energy of each gate (v6); ruff drops the unused imports
+    if "sensor.py" in touched and not {"v5", "v6"} <= features:
+        text = (src / COMP / "sensor.py").read_text()
+        if "v6" in features:
+            text = cut(text, 'CONF_CALIBRATION_PROGRESS = "calibration_progress"\n\n', "GATE_COUNT", keep_end=True)
+            text = cut(text, "    cv.Optional(CONF_CALIBRATION_PROGRESS)", "    # Highest energy", keep_end=True)
+            text = cut(text, "    if CONF_CALIBRATION_PROGRESS in config:", "hub.set_calibration_progress_sensor)\n")
+        else:
+            text = cut(text, "GATE_COUNT = 16\n", "\n")
+            text = cut(text, "    # Highest energy", "    },\n")
+            text = cut(text, "    gates = [", "await sensor.new_sensor(conf)))\n")
+        write(f"{COMP}/sensor.py", text)
 
     if "button.py" in touched:
         text = (src / COMP / "button.py").read_text()
@@ -124,7 +140,8 @@ def main() -> None:
     blocks = {
         "v5": ["    calibration_running:\n      name: Calibration Running\n",
                "    calibration_progress:\n      name: Calibration Progress\n"],
-        "v6": ["    energy_values:\n      name: Energy Values\n"],
+        "v6": ["    gate_0:\n      energy:\n        name: Gate 0 Energy\n"
+               "    gate_15:\n      energy:\n        name: Gate 15 Energy\n"],
         "v7": ["    gate_0:\n      trigger_threshold:\n        name: Gate 0 Trigger Threshold\n"
                "      hold_threshold:\n        name: Gate 0 Hold Threshold\n"
                "    gate_15:\n      trigger_threshold:\n        name: Gate 15 Trigger Threshold\n"],

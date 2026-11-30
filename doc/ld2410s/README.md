@@ -1,5 +1,7 @@
 # ld2410s — radna dokumentacija
 
+Za nove Claude sesije: prvo [../claude.md](../claude.md) (stanje, pravila, alati, otvoreni poslovi).
+
 Ova grana (`ld2410s-doc`) služi za analize, testiranje, dokumentaciju i planove i ne ide u PR prema
 `esphome/esphome`.
 

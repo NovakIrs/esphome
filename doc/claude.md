@@ -1,0 +1,163 @@
+# Uputstvo za Claude sesije — ld2410s (stanje 30. 11. 2026)
+
+Pročitati prvo ovaj fajl, zatim [ld2410s/README.md](ld2410s/README.md), [ld2410s/plan.md](ld2410s/plan.md) (§0 stanje),
+[ld2410s/analysis.md](ld2410s/analysis.md) (§8 rezultati sa hardvera, §9 otvorena pitanja) i
+[ld2410s/hardware.md](ld2410s/hardware.md). Stariji tracking fajlovi ([ld2410s/tracking/](ld2410s/tracking/)) opisuju
+stanje iz avgusta 2026, pre merge-a, i služe samo kao istorija.
+
+Sadržaj:
+
+- [1. Korisnik i pravila rada](#1-korisnik-i-pravila-rada)
+- [2. Grane i worktree-i](#2-grane-i-worktree-i)
+- [3. Kako su napravljene grane v4–v7 i dev-2](#3-kako-su-napravljene-grane-v4v7-i-dev-2)
+- [4. Šta komponenta sada radi](#4-šta-komponenta-sada-radi)
+- [5. Protokol i hardver: utvrđene činjenice](#5-protokol-i-hardver-utvrđene-činjenice)
+- [6. Test uređaj i alati](#6-test-uređaj-i-alati)
+- [7. Home Assistant](#7-home-assistant)
+- [8. Otvoreni poslovi](#8-otvoreni-poslovi)
+- [9. Zamke koje su već koštale vremena](#9-zamke-koje-su-već-koštale-vremena)
+
+## 1. Korisnik i pravila rada
+
+- Korisnik: Ivan Novak (GitHub `NovakIrs`), autor ld2410s komponente u ESPHome-u. Komunikacija na srpskom, latinica,
+  ekavica; kod, komentari u kodu i commit poruke za PR-ove na engleskom.
+- Commit poruke **bez** `Co-Authored-By` (izričit zahtev korisnika). Naslov `[ld2410s] …` za grane za kod,
+  `docs(ld2410s): …` (srpski) za doc granu.
+- Grana `ld2410s-doc` je samo za dokumentaciju, analize, planove, alate i test konfiguracije **upstream** verzije.
+  Grane za kod su čiste grane iz upstream `dev`, bez `doc/`.
+- Tajne (HA share korisnik/lozinka, HA token) su samo u `doc/ld2410s/tools/local.env` (u `.gitignore`); nikad u
+  praćene fajlove ni u commit. `tools/work/` (kopije HA konfiguracija sa `secrets.yaml`, rezervne kopije, logovi) se
+  ne commit-uje.
+- Na HA (Samba share, API) se piše samo na izričit zahtev, uz rezervnu kopiju u `tools/work/ha-backup/` i proveru
+  posle upisa. Režim dozvola blokira upis u fajlove koje korisnik nije pomenuo i `git push --force`; tada stati i
+  pitati.
+- Pre izmene ID-jeva entiteta u HA pretražiti **sve** YAML fajlove (`packages/` je bio propušten, vidi §9).
+- Flešovati preko **OTA**; posle USB flešovanja radar ne odgovara do isključenja napajanja.
+
+## 2. Grane i worktree-i
+
+Glavni checkout: `/home/novaki/Dev/git/github/NovakIRs/esphome` (na `ld2410s-doc`). Remote `origin` =
+`NovakIrs/esphome`, `upstream` = `esphome/esphome`. Worktree-i pored njega, svaki sa svojom granom:
+
+| Grana | Lokalno | `origin` | Sadržaj |
+| --- | --- | --- | --- |
+| `ld2410s-doc` | — | push-ovano | dokumentacija, alati (`doc/`) |
+| `ld2410s-v3-fw-check` | `1f77bbaaef` | isto | verzija firmvera se uvek čita, upozorenje < 1.1.1, `firmware_supported_()`; min `max_distance` 1 gejt, `no_delay` 10 s; VV log primljenih frame-ova |
+| `ld2410s-v4-factory-reset` | `3143cb4992` | **`ceef31fbca` (staro)** | dugme za fabrički reset |
+| `ld2410s-v5-auto-calibration` | `1fbf5d0f0f` | **`91af37feca` (staro)** | automatska kalibracija |
+| `ld2410s-v6-standard-mode` | `25cd5407db` | **`f26445dc92` (staro)** | standardni mod, energija po gejtovima |
+| `ld2410s-v7-manual-calibration` | `767ea040ab` | **`d7c5b1fa6a` (staro)** | trigger/hold prag po gejtu |
+| `ld2410s-dev-2` | `9b22a57832` | **`70e08f7e4b` (staro)** | v3 + v4 + v6 + v7 + v5 (kalibracija sa ponovnim čitanjem pragova) |
+
+v4–v7 i dev-2 su lokalno napravljeni iznova na novom v3 (`1f77bbaaef`, dodat RX log), ali **force-push nije urađen**
+(blokiran režimom dozvola). Na `origin` su verzije na starom v3 (`82cd6093c0`), funkcionalno iste osim RX loga.
+Komanda koju korisnik treba da odobri ili pokrene:
+
+```bash
+for b in ld2410s-v4-factory-reset ld2410s-v5-auto-calibration ld2410s-v6-standard-mode ld2410s-v7-manual-calibration ld2410s-dev-2; do
+  git push --force-with-lease origin $b
+done
+```
+
+Svi su na upstream `dev` `6d7f2ab92c`. PR-ovi prema `esphome/esphome` **nisu otvoreni**. Venv za razvoj:
+`../esphome-ld2410s-dev-2/venv` i `../esphome-ld2410s-v3-fw-check/venv` (`pip install -e . -r requirements_test.txt
+-r requirements_dev.txt`).
+
+## 3. Kako su napravljene grane v4–v7 i dev-2
+
+- Svaka funkcionalnost u dev-2 je pod svojim define-om: `USE_LD2410S_THRESHOLDS` (čitanje i upis tabela),
+  `USE_LD2410S_THRESHOLD_NUMBERS` (v7), `USE_LD2410S_FACTORY_RESET` (v4), `USE_LD2410S_CALIBRATION` (v5),
+  `USE_LD2410S_STANDARD_OUTPUT` (v6). Zajednički kod (red poslova `pending_`, `start_work_`, preskakanje komandi koje
+  stariji firmver nema) je bez define-a.
+- Rad se radi **u dev-2**, pa se grane generišu: `doc/ld2410s/tools/branch/regen.sh <v3-commit>` poziva `split.py`
+  (unifdef za C++ i C++ test, Python platforme iz v3 ili skraćene, `defines.h`, test stub, `common.yaml`).
+  `split.py SRC DST BASE v4,v5,v6,v7` daje bajt-za-bajt dev-2 (provereno). `unifdef` 2.12 je raspakovan u
+  `tools/work/unifdef/` (`apt-get download unifdef && dpkg-deb -x …`, bez sudo).
+- Istorija dev-2: v3 → v4 → v6 → v7 → v5, svaki commit je `split.py` za skup funkcionalnosti; commit poruke su u
+  `tools/branch/msg/` (`v5-dev2` za dev-2).
+- Testovi: `tools/branch/test-branches.sh` (unit + build za svaku granu); dev-2: `script/cpp_unit_test.py ld2410s`
+  (38), `script/test_build_components -e compile -c ld2410s` (4/4), `pytest tests/integration/test_uart_mock_ld2410s.py`
+  (3). Veličina bez testova (limit 1000): v3 22, v4 262, v5 303, v6 196, v7 297, dev-2 742.
+- Nezavisni pregled koda (agent) je našao 4 greške u kalibraciji; sve ispravljene i pokrivene testovima.
+
+## 4. Šta komponenta sada radi
+
+| YAML | Funkcija |
+| --- | --- |
+| `button: factory_reset` | upis fabričkih vrednosti (8,4 m, 0, 40 s, 4/0,5 Hz, Normal; trigger 48 42 36 34 32 31…, hold 45 42 36 33 32 28…) |
+| `button: auto_calibration` (+ `trigger_factor` 2, `hold_factor` 1, `scan_time` 120s) | kalibracija `0x0009` |
+| `sensor: calibration_progress`, `binary_sensor: calibration_running` | napredak (%) i stanje |
+| `switch: standard_output` | standardni/minimalni izlaz (`0x7A`) |
+| `text_sensor: energy_values` | maksimum energije po gejtu u dB od uključenja standardnog moda |
+| `number: gate_0 … gate_15: trigger_threshold / hold_threshold` | pragovi 10–100 dB, upis cele tabele |
+
+Fabrički reset, kalibracija i pragovi rade samo na firmveru ≥ 1.1.1 (`firmware_supported_()`).
+
+## 5. Protokol i hardver: utvrđene činjenice
+
+- Modul: LD2410S, firmver **1.1.1** (najnoviji; noviji ne postoji — pretraga 29. 11. 2026). Dokumentacija proizvođača
+  u [ld2410s/vendor/md/](ld2410s/vendor/md/), originali u [ld2410s/vendor/raw/](ld2410s/vendor/raw/).
+- Firmver 1.1.1 ima dve tabele pragova (trigger `0x72`/`0x73`, hold `0x76`/`0x77`), SNR (`0x74`/`0x75`) samo stariji.
+- **Pragovi su na žici dB kao običan broj** (48 = 48 dB), ne `10^(dB/10)`; upis traje posle restarta.
+- **Kalibracija:** ACK `09 01`, frame-ovi napretka tip `0x03` i u minimalnom modu, ~svakih 260 ms; komanda poslata
+  odmah posle 100 % zaglavi modul do isključenja napajanja → komponenta čeka 5 s.
+- Pravi fabrički hold pragovi su iz uputstva V1.04 (45 42 **36 33 32** 28…), ne iz Operation Guide-a.
+- Energija u standardnom frame-u je sirova; `10·log10` daje 40–66 „dB", iznad praga dok je prisustvo OFF — kako modul
+  poredi energiju i prag **nije utvrđeno**.
+- Pri 4 Hz i pri 0,5 Hz frekvencije stanja modul šalje ~4 kratka frame-a u sekundi. Jednom je modul duže od 5 s ćutao
+  (petlja „No data for 5 s") dok ga upis parametara nije probudio; uzrok nepoznat.
+
+## 6. Test uređaj i alati
+
+- `esp32-829d5c` (esp32dev, ESP-IDF), IP **192.168.11.186** (`esp32-829d5c.local`), USB `/dev/ttyUSB0` (CP210x;
+  korisnik `novaki` je u `dialout`). Radar na UART `TX`/`RX` (GPIO1/3) — isti kao USB, pa serijski log nema logger
+  izlaz; logovi preko web servera ili API-ja. BMP280 na I2C 0x76 ne radi (NA).
+- Alati u [ld2410s/tools/](ld2410s/tools/README.md): `setup.sh` (venv `tools/.venv`, ESPHome dev), `ha-sync.sh`
+  (kopija `/config/esphome` u `tools/work/ha-config/`), `web-logs.sh`, `api-logs.sh`, `serial-log.py` (bez reseta),
+  `ota-upload.sh`, `usb-upload.sh`, `prepare-config.sh`, `ha-rename-entities.py`, `branch/watch.sh`,
+  `branch/states.py` (pregled stanja iz `/events`).
+- Build grane za kod: venv worktree-a te grane (`../esphome-ld2410s-<grana>/venv/bin/esphome run <cfg> --device
+  192.168.11.186`), sa lokalnom konfiguracijom u `tools/work/ha-config/esphome/` (npr. `ds-esp32-829d5c-dev2-local.yaml`
+  sa svim entitetima, ne commit-uje se).
+- Web server: `POST` zahtevi traže `-H 'Content-Length: 0'`; prijava iz `secrets.yaml` (`web_server_username/password`).
+
+## 7. Home Assistant
+
+- HA na `homeassistant.ka11` (Samba `//homeassistant.ka11/config`, API `http://homeassistant.ka11:8123`, token u
+  `local.env`). ESPHome add-on je **2026.11.1** i ne može da build-uje dev-2 (nedostaje core `frame_reader.h`); build
+  lokalno (`tools/.venv`, 2026.12.0-dev) i OTA, ili dev add-on.
+- `ds-esp32-829d5c.yaml` uključuje `radar/ld2410s-dev-2.yaml` (`github://NovakIrs/esphome@ld2410s-dev-2`, svi
+  entiteti) i ima `esp32: framework: log_level: WARN` (bez WiFi šuma; `mcu/esp32-idf.yaml` je zajednički, ne dirati).
+- Uređaj u HA: ime „esp32 829d5c", soba DnevnaSoba. ID-jevi entiteta su 30. 11. 2026. preimenovani u
+  `829d5c_esp32_*`, `829d5c_ld2410s_*`, `829d5c_bmp280_*` (`ha-rename-entities.py`). HA pravi ID novih entiteta od
+  sobe + korisničkog imena uređaja, pa novi entiteti ponovo dobijaju dug prefiks — pokrenuti skriptu ponovo.
+- Reference na stare ID-jeve ispravljene u `automations.yaml` i 6 paketa (`packages/lights_ds/…`, `sensors/
+  pressure_average.yaml`, `TV/ds_tlc.yaml`, `telegram/exec_environment.yaml`, `region/climate.yaml`); provera
+  konfiguracije i `reload_all` prošli. Rezervne kopije: `tools/work/ha-backup/`.
+- Dashboard (`.storage/lovelace.lovelace`) i dalje koristi stare v2 ID-jeve (`…_max_detect_distance`,
+  `…_threshold_triggers`, `…_minimal_output` …); treba ga prepraviti kroz UI (Raw configuration editor).
+- 66 automatizacija `unavailable` su stare stavke registra („restored"), nisu posledica ovih izmena.
+
+## 8. Otvoreni poslovi
+
+1. Force-push v4–v7 i dev-2 na novi v3 (§2) — čeka odobrenje.
+2. Test detekcije sa osobom ispred radara (§5, poređenje energije i praga).
+3. PR-ovi: v3 prvi; v4, v5, v7 nose v3 dok ne bude mergeovan („depends on #…"); v6 nezavisan. Za svaki PR
+   esphome.io docs PR (grana `next`), PR obrazac, `prek`, `script/clang-tidy` (nije pokretan), hardverski test kao
+   komentar. Posle merge-a v3–v7: dev-2 merge `upstream/dev`, ostaje samo ponovno čitanje pragova posle kalibracije.
+4. Dashboard na nove ID-jeve; eventualno log pragova u formatu v2 (zarez) ili text senzori za cele tabele (pitanje
+   korisnika ostalo otvoreno).
+5. Uzrok povremenog ćutanja modula (§5).
+6. BMP280 NA na test uređaju (nije ld2410s).
+
+## 9. Zamke koje su već koštale vremena
+
+- Lokalni `origin/dev` zastareva; za stanje upstream-a uvek `git fetch upstream dev`.
+- Web server `/events` (SSE) linije imaju `\r\n`; vrednost stanja čitati iz JSON-a (`branch/states.py`), ne kolonama
+  iz `web-logs.sh` izlaza.
+- `env.sh` u Python skriptama učitavati sa `set -a`, inače `local.env` promenljive nisu u okruženju.
+- `unifdef` ne pojednostavljuje `defined(A) || defined(B)` kad je samo jedan poznat — `split.py` to radi posle.
+- Binarne fajlove u `vendor/raw/` čuva `.gitattributes` (`-text`); repo inače menja CRLF → LF.
+- Pri preimenovanju ID-jeva u HA reference su i u `packages/`, `core.config_entries` (pomoćnici) i dashboard-u.
+- U kodu komponente: provera „5 s posle kalibracije" računata od `last_progress_at_ = 0` blokirala je rad posle boota i
+  posle prelaska brojača preko nule — vremenske provere ne vezivati za neinicijalizovano „poslednje vreme".

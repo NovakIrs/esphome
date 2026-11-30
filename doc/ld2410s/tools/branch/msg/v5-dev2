@@ -1,0 +1,17 @@
+[ld2410s] Add automatic threshold calibration
+
+The auto_calibration button starts the module's threshold generation
+(command 0x0009 with trigger factor, hold factor and scan time; the three
+are optional in YAML and default to the vendor's 2, 1 and 120 s). Progress
+arrives as type 3 standard frames in any output mode and is shown by the
+optional calibration_progress sensor and calibration_running binary sensor.
+
+No command is sent while the scan runs or for 5 s after the 100 % frame: a
+command at that moment left the module silent until a power cycle. A second
+press, a late 100 % frame and the link timeout cannot start anything during
+the scan. When the gate thresholds are configured, they are read again
+after the scan, since it changed them. It needs firmware 1.1.1 or newer.
+
+Configuration writes now go through a small queue: each kind of change sets a bit, and loop()
+runs the matching command sequence in its own configuration-mode session once nothing else is
+being sent. Commands that firmware older than 1.1.1 does not have are skipped.

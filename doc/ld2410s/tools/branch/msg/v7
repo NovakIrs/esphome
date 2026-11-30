@@ -1,0 +1,12 @@
+[ld2410s] Add trigger and hold thresholds for each gate
+
+Optional gate_0 to gate_15 entries of the number platform show and set the
+trigger and hold threshold of each distance gate. Both tables are read
+during init; a change writes the whole table, so the other gates keep the
+module's own values. The values are dB as plain numbers on the wire,
+checked on a module with firmware 1.1.1. Firmware older than 1.1.1 has other
+threshold commands, so the tables are neither read nor written there.
+
+Configuration writes now go through a small queue: each kind of change sets a bit, and loop()
+runs the matching command sequence in its own configuration-mode session once nothing else is
+being sent. Commands that firmware older than 1.1.1 does not have are skipped.

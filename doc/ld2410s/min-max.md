@@ -24,15 +24,22 @@ po mogućstvu satima, a pragovi se zatim biraju unutar njih.
 
 ## 2. Logika
 
-Za svaki gejt `g` komponenta čuva poslednjih 10 vrednosti energije (u dB, iz standardnih frame-ova) i dve granice:
+Za svaki gejt `g` komponenta čuva poslednjih 10 **validnih** vrednosti energije (u dB, iz standardnih frame-ova) i
+dve granice:
 
 | Granica | Početna vrednost | Pravilo posle svakog frame-a |
 | --- | --- | --- |
 | `energy_min[g]` | najveća moguća (255) | `max(poslednjih 10)`; ako je manje od `energy_min[g]`, postaje nova `energy_min[g]` |
 | `energy_max[g]` | najmanja moguća (0) | `min(poslednjih 10)`; ako je veće od `energy_max[g]`, postaje nova `energy_max[g]` |
 
-Prvih 9 frame-ova posle uključenja standardnog izlaza samo puni istoriju; granice se računaju od 10. frame-a,
-kad je istorija puna. Posle toga svaki frame pomera prozor za jedno mesto.
+Prvih 9 validnih vrednosti posle uključenja standardnog izlaza samo puni istoriju; granice se računaju od 10.,
+kad je istorija puna. Posle toga svaka nova validna vrednost pomera prozor gejta za jedno mesto.
+
+**Energija 0 dB nije validna** (dodato 1. 12. 2026; sirova vrednost 0 ili 1): ne upisuje se u istoriju tog gejta,
+pa ne utiče ni na `energy_min` ni na `energy_max`. Zato svaki gejt ima svoju istoriju: frame u kome je jedan gejt 0
+pomera prozore ostalih gejtova, ali ne i njegov. Samo preskakanje nula unutar zajedničkog prozora od 10 frame-ova
+ne bi bilo dovoljno: jedan skok okružen nulama (gejt 0 na test uređaju: uglavnom 0, povremeno 59 dB) bio bi tada
+jedina vrednost prozora i podigao bi `energy_max` kao da je održan nivo.
 
 Smisao:
 
@@ -67,8 +74,8 @@ Okvir posle merenja: 31–44 dB.
   ([analysis.md §9](analysis.md#9-otvorena-pitanja)).
 - Gejtovi izvan `min_distance`/`max_distance` se računaju isto, ali modul ih ne koristi za prisustvo.
 - Prvo merenje na uređaju (1. 12. 2026, ~1 min): gejtovi 1–8 `energy_max` 35–39, `energy_min` 31–34 dB (okvir
-  postoji); udaljeni gejtovi `energy_max` < `energy_min`. Gejt 0: modul često šalje 0, pa je `energy_min` 0, a
-  `energy_max` ostaje `unknown` (najniža vrednost prozora 0 nije veća od početne 0, pa se ne objavljuje).
+  postoji); udaljeni gejtovi `energy_max` < `energy_min`. Gejt 0: modul često šalje 0, pa je bez izuzetka za 0
+  `energy_min` bio 0, a `energy_max` `unknown`; posle izuzetka gejt 0 ima granice tek kad skupi 10 validnih vrednosti.
 
 ## 4. Odluke koje zahtev nije odredio
 
@@ -78,7 +85,7 @@ Okvir posle merenja: 31–44 dB.
 | Rezolucija | ceo dB (`10·log10`, zaokruženo), čuva se kao `uint8_t` | pragovi su celi dB; 16 × 10 vrednosti staje u 160 bajtova umesto 640 sa sirovim `uint32_t` |
 | Najveća/najmanja moguća vrednost | 255 / 0 | `10·log10(2³² − 1)` ≈ 96 dB, pa 255 ne može biti izmereno; 0 dB je sirova vrednost 0 ili 1 |
 | Kada se objavljuje | samo kad se granica promeni | granice se menjaju retko; nema stanja za svaki frame |
-| Šta se prikazuje pre 10. frame-a | `unknown` | granica još nije izračunata |
+| Šta se prikazuje pre 10. validne vrednosti gejta | `unknown` | granica još nije izračunata |
 | Frame-ovi napretka kalibracije (tip `0x03`) | ne ulaze u istoriju | nisu energija |
 | Trajanje prozora | 10 frame-ova; za minimalne frame-ove je izmereno ~4 u sekundi, za standardne nije posebno mereno (procena ~2,5 s) | zahtev traži broj frame-ova, ne vreme |
 
@@ -105,10 +112,10 @@ i `USE_LD2410S_STANDARD_OUTPUT`, jer bez standardnih frame-ova nema podataka. Je
 - `sensor.py`: tabela `_GATE_SENSORS` (ključ, setter na hubu, define) zamenjuje pojedinačni `energy` ključ iz v6,
   pa v8 dodaje samo dva reda tabele i konstante. Ista šema senzora za sva tri ključa.
 - `ld2410s.h`: `set_energy_min_sensor()` / `set_energy_max_sensor()`, nizovi pokazivača na senzore,
-  `uint8_t energy_history_[10][16]`, `energy_limit_min_[16]`, `energy_limit_max_[16]`, pozicija i broj frame-ova
-  u istoriji. RAM: 160 + 32 + 2 bajta podataka + 128 bajtova pokazivača.
-- `ld2410s.cpp`: `handle_energy_()` (v6) upisuje dB svakog gejta u istoriju; `update_energy_limits_()` pomera
-  prozor, posle punjenja računa `max`/`min` prozora za svaki gejt i objavljuje granicu koja se promenila.
+  `uint8_t energy_history_[16][10]`, `energy_limit_min_[16]`, `energy_limit_max_[16]`, pozicija i broj vrednosti
+  u istoriji za svaki gejt. RAM: 160 + 32 + 32 bajta podataka + 128 bajtova pokazivača.
+- `ld2410s.cpp`: `handle_energy_()` (v6) za svaki gejt poziva `add_energy_(gate, db)`, koji preskače 0 dB, upisuje
+  vrednost u istoriju gejta, posle punjenja računa `max`/`min` prozora i objavljuje granicu koja se promenila.
   `set_standard_output(true)` resetuje istoriju i granice, `set_standard_output(false)` postavlja senzore na NAN.
 - Generisanje grana: `split.py` dobija `v8` (`USE_LD2410S_ENERGY_LIMITS`); grana v8 = `split.py … v6,v8` iznad v6
   commit-a, dev-2 istorija v3 → v4 → v6 → v7 → v5 → v8.

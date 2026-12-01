@@ -45,10 +45,10 @@ Glavni checkout: `/home/novaki/Dev/git/github/NovakIRs/esphome` (na `ld2410s-doc
 | `ld2410s-v3-fw-check` | `1f77bbaaef` | isto | verzija firmvera se uvek čita, upozorenje < 1.1.1, `firmware_supported_()`; min `max_distance` 1 gejt, `no_delay` 10 s; VV log primljenih frame-ova |
 | `ld2410s-v4-factory-reset` | `123decdd26` | isto | dugme za fabrički reset |
 | `ld2410s-v5-auto-calibration` | `acab149f57` | isto | automatska kalibracija |
-| `ld2410s-v6-standard-mode` | `463e1ca47f` | isto | standardni mod, senzor energije za svaki gejt |
+| `ld2410s-v6-standard-mode` | `a1f5ef0d03` | isto | standardni mod, senzor energije za svaki gejt |
 | `ld2410s-v7-manual-calibration` | `964b783a7b` | isto | trigger/hold prag po gejtu |
-| `ld2410s-v8-limits` | `078711dfa4` (iznad v6) | isto | granice energije po gejtu ([ld2410s/min-max.md](ld2410s/min-max.md)) |
-| `ld2410s-dev-2` | `1470fef2a1` | isto | v3 + v4 + v6 + v7 + v5 (kalibracija sa ponovnim čitanjem pragova) + v8 |
+| `ld2410s-v8-limits` | `3360378d8d` (iznad v6) | isto | granice energije po gejtu ([ld2410s/min-max.md](ld2410s/min-max.md)) |
+| `ld2410s-dev-2` | `c51561b89f` | isto | v3 + v4 + v6 + v7 + v5 (kalibracija sa ponovnim čitanjem pragova) + v8 |
 
 v8-limits (1. 12. 2026) je nova grana iznad v6; zbog tabele gejt senzora u `sensor.py` v6 i dev-2 su ponovo
 force-push-ovani, v4, v5 i v7 su ostali isti. Istorija v4–v7 i dev-2 je 1. 12. 2026. napravljena iznova na v3 `1f77bbaaef` i force-push-ovana (uz odobrenje
@@ -157,8 +157,12 @@ Fabrički reset, kalibracija i pragovi rade samo na firmveru ≥ 1.1.1 (`firmwar
    korisnika ostalo otvoreno).
 4. Uzrok povremenog ćutanja modula (§5).
 5. BMP280 NA na test uređaju (nije ld2410s).
-6. `standard_output` je dva puta posle OTA bio isključen iako je pre bio uključen (`RESTORE_DEFAULT_OFF`), jednom je
-   ostao uključen; uzrok nije utvrđen (možda upis preferenci posle promene, `flash_write_interval`).
+7. Gejt 0: do 21:38 UTC 1. 12. 2026 energija 58–64 dB (sa nulama između), od OTA u 21:38 modul šalje samo 0 (sva tri
+   senzora gejta 0 `unknown`); isključenje/uključenje standardnog izlaza ne pomaže. Uzrok nije utvrđen; provera:
+   VV log sirovih frame-ova (`logger: logs: ld2410s: VERY_VERBOSE`) i isključenje napajanja radara.
+6. Ispravljeno 1. 12. 2026 (v6, push-ovano): `standard_output` se posle restarta nije vraćao (`ApplySwitch` nema
+   `setup()`, a hub nije imao pokazivač na prekidač, pa `restore()` niko nije zvao). Sada `SUB_SWITCH(standard_output)`
+   i `restore(false)` pre prve init sekvence u `loop()`; provereno na uređaju (uključen → OTA → ostao uključen).
 
 ## 9. Zamke koje su već koštale vremena
 

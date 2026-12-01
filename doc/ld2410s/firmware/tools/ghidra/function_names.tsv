@@ -1,0 +1,229 @@
+# LD2410S V1.1.1 function names from reading the Ghidra output (static analysis, not checked on a device).
+# address	name	confidence	reason	library file (empty = application code)
+0x08002CC8	__rt_entry	medium	ARM C library stub before Reset_Handler that only calls the C main (0x08003748)	startup.c
+0x080030BC	__aeabi_fcmple	high	Sign-flip unsigned float compare, returns 1 if a<=b; pairs with named __aeabi_fcmplt at 0x080030D8	
+0x080030F4	__aeabi_fcmpgt	high	Same compare idiom, returns 1 if a>b; used as energy > 1.0f in auto-threshold	
+0x08003126	__aeabi_ui2f	high	Calls float normalize/round with sign 0, exponent 0x96; unsigned twin of __aeabi_i2f	
+0x08003190	__aeabi_d2uiz	high	Double->uint truncation via exponent 0x3FF..0x433 shift, no sign handling	
+0x080032F4	_float_round	high	Round-to-nearest-even on float result; called by fadd/fdiv/d2f/fsqrt epilogues	rt_aeabi.c
+0x08003304	_float_epilogue	high	Normalize mantissa (CLZ steps), build exponent and round; used by i2f/ui2f/fadd	rt_aeabi.c
+0x08003376	__ARM_scalbnf	high	Adds n to float exponent (ldexpf); used by logf subnormal path and NaN return	math.c
+0x0800338E	_fsqrt	high	Bitwise float square root (24 iterations); only caller is sqrtf wrapper	math.c
+0x080033E6	_double_round	high	Round-to-nearest-even on 64-bit double result; called by dadd/ddiv/epilogue	rt_aeabi.c
+0x08003400	_double_epilogue	high	Normalize 64-bit mantissa (CLZ 0x0800E200), set exponent, round; used by dadd/dmul	rt_aeabi.c
+0x080034A4	__aeabi_dmul	high	16-bit limb schoolbook multiply of mantissas, exponent sum -0x3F3; used by printf fp	
+0x08003574	__aeabi_ddiv	high	Restoring division of 53-bit mantissas, exponent diff +0x3FD; used by printf fp	
+0x08003664	__aeabi_d2ulz	high	Double->uint64 via llsr/llsl on exponent; used after +0.5 in printf digit code	
+0x080036A4	__aeabi_cdcmple	medium	Flag-returning double compare (sign-flip, cmp hi then lo, no result reg)	
+0x080036CC	__scatterload	high	Walks scatter-load table 0x0800F208..F228 calling copy/decompress, then rt entry	startup.c
+0x08003748	remap_vectors_and_start	high	Copies 0x30 vectors from 0x08002C00 to RAM, VTOR=0x20000000, calls app init 0x0800DEAC	
+0x080037A0	lptim1_init	high	Handle Instance=0x40007C00 (LPTIM1), prescaler 0xE00, HAL init call, hang on error	
+0x080037C8	lptim1_start_single_shot	high	LPTIM IER|=ARRM, CR|=EN, ARR=g_cfg byte 0x200000DA, 0x41 us delay, CR|=SNGSTRT	
+0x0800380C	system_clock_config	high	RCC osc/clock config, HSI trim from 0x1FFF0F10, LPTIM1 clksel, RCC_APBENR1 bit31	
+0x080038BC	delay_us	high	SysTick LOAD=us*(SystemCoreClock/1e6), poll COUNTFLAG, then stop SysTick	
+0x08003948	config_load_from_flash	high	Copies N words from flash 0x0800F804 into buffer; called with g_work_config, 0x17 words	
+0x08003980	config_flash_header	high	Wrapper returning word at 0x0800F800; -1 (erased) selects default thresholds	
+0x08003988	config_save_to_flash	high	Wrapper: saves g_work_config (0x5C bytes) via flash page writer; after cmd 0x70-0x78	
+0x080039A8	auto_threshold_process_frame	medium	Report type 3 path: on radar frame run DSP, set LPTIM period 0x3D, count, auto-thresh step	
+0x08003A00	process_radar_frame	medium	Per-frame processing and report step called from radar_frame_dispatch (not the C main)	
+0x08003AF4	radar_seq_update_counter	low	Frame counter mod 0x20000C84 into 0x200007DC/DD with skip count 0x200000CC (type 0/3)	
+0x08003B7C	radar_seq_store_type1_counter	low	Type-1 radar frame: decrement skip count 0x200000CD, store counter in 0x200007DE	
+0x08004240	cmd_dispatch	high	Looks up cmd word in g_cmd_table (12-byte rows, 0xFFFF end), calls handler, sends ACK	
+0x080051E4	serial_number_init	high	If flash 0x0800FB80 erased, write default "ICL_LP" serial; else load serial to RAM	
+0x0800522C	pwr_stop_mode_init	medium	Sets cfg 0x200 and calls PWR_CR1 (0x40007000) config before low-power wait	
+0x08005240	flash_param_page_header	high	Returns g_flash_param_page word (0x0800F800, length header)	
+0x08005254	flash_save_serial_number	high	Erase page, write length to 0x0800FB80 and 8 words of serial to 0x0800FB84	
+0x0800529C	flash_save_param_page	high	Erase page 0x0800F800, write length header, then len/4 words to 0x0800F804	
+0x080052EC	auto_threshold_step	high	Tracks per-gate max energy, after N*4 frames sets thresholds=20log10(max)+offset, saves	
+0x080055E0	build_radar_reg_init_table	medium	Copies {reg,hi,lo} tables 0x0800EDE0/EF48/F0B0/F0D0 by mode into 0x200006CC, count 0x2000164A	
+0x08005A88	flash_program	high	PY32 flash timing regs 0x40022100..120 from HSI-freq table, program, clear FLASH_CR.PG	py32f0xx_hal_flash.c
+0x08005CBC	spi_deinit	high	HAL_SPI_DeInit shape: state 0x49, clear CR1.SPE, MSP deinit, reset state; on g_spi_ctx	py32f0xx_hal_spi.c
+0x08005D18	spi_init	high	HAL_SPI_Init shape: MSP init, write CR1/CR2 from handle, FRXTH if datasize<=0x700	py32f0xx_hal_spi.c
+0x08005DD4	spi_msp_deinit	high	SPI2 (0x40003800): RCC APBRSTR1 bit14 reset, GPIO deinit PB2, PA8/9/10	py32f0xx_hal_msp.c
+0x08005E30	spi_msp_init	high	SPI2 clock enable (APBENR1 bit14), GPIOA/B clock, AF init PB2 and PA8/9/10	py32f0xx_hal_msp.c
+0x08005F04	dma_set_config	high	HAL DMA_SetConfig: clear IFCR flags, CNDTR=len, CPAR/CMAR by direction 0x10	py32f0xx_hal_dma.c
+0x08005F54	radar_frame_copy_payload	medium	Parser state 4: bulk memcpy of payload into 0x20000C0E, then state 5 (tail)	
+0x08006014	radar_frame_dispatch	medium	called on complete radar frame; type 3 -> FUN_080039a8, else main(); sends UART report	
+0x08006094	radar_frame_parse_bytes	high	byte state machine over SPI DMA buffer: 0xAA header, nibble fields, payload, 0x55 tail	
+0x08006210	radar_stream_init	medium	main-loop init: clear parser, read radar data format, start SPI1 DMA receive (FUN_0800c4a8)	
+0x08006250	radar_stream_restart	medium	same body as radar_stream_init; called from cmd_00FE_end_config and FUN_0800a7ce	
+0x08006294	radar_spi_buffer_process	high	called per ready DMA half (FUN_0800bbcc); runs parser, frame counter, dispatches frame	
+0x08006370	radar_frame_parse_type	high	parser state 1: checks byte high nibble vs dataType (0x3x/0x4x/0x8x/0x2x), frame idx	
+0x08006480	radar_frame_parse_index_mid	medium	parser state 2: adds nibble-encoded bits to frame/chirp index c78/c7a	
+0x080064FC	radar_frame_parse_index_low	medium	parser state 3: adds low byte to index c7a (dataType 1), then payload state	
+0x08006558	radar_frame_parse_pre_tail	medium	parser state 7: stores byte, moves to tail state 8	
+0x08006580	radar_frame_check_tail	high	parser state 8: frame complete when byte == 0x55	
+0x080065C4	delay_ms	high	thin wrapper of hal_delay; called with 3000/10 in board init FUN_0800bad8	
+0x080065D4	uart_wake_enter_config	medium	on UART-wake flag: sets config mode 0x200010E0, stops radar, sends 0x01FF ACK {3,0x80}	
+0x080067B4	low_power_stop_between_frames	medium	after frame: RXNEIE off, EXTI wake on PA3, deinit periph, STOP via WFI; reinit after	
+0x08006938	flash_mass_erase	high	FLASH_CR(0x40022014)|=MER(bit2), writes 0x12344321 to 0x08000000 (PY32 mass erase)	py32f0xx_hal_flash.c
+0x08006958	flash_page_erase	high	FLASH_CR|=PER(bit1), writes 0xFF to page address	py32f0xx_hal_flash.c
+0x0800697C	flash_program_page	high	FLASH_CR|=PG, IRQs off, copies words, sets PGSTRT(bit19) before last word	py32f0xx_hal_flash.c
+0x08006A28	flash_sector_erase	high	FLASH_CR|=SER(bit11), writes 0xFF to sector address	py32f0xx_hal_flash.c
+0x08006A48	flash_wait_for_last_operation	high	polls FLASH_SR(0x40022010) BSY bit16 with tick timeout, clears flags 0x8011	py32f0xx_hal_flash.c
+0x08006AA0	build_ack_frame	high	builds FD FC FB FA..04 03 02 01 frame at 0x200007E0: len, cmd|0x100, status, u16 payload	
+0x08006C0C	build_ack_frame_bytes	high	ACK frame with status + u16 len + byte payload (used for cmd 0x11 read serial)	
+0x080074DC	cfg_mode_out_of_range	medium	raw asm: returns (g_cfg byte0 >> 4) != 0; callers proceed only when 0	
+0x0800752C	uart_rx_pin_exti_wake_init	medium	USART deinit, GPIOA pin3 as EXTI IT_RISING_FALLING pull-up, NVIC IRQ6 enable	
+0x08007588	compute_energy_and_autothr_avg	medium	cmplx_mag of 3 bin sets; pushes energy to g_autothr_history, 16-frame mean at 0x20000288	
+0x080076BC	radar_read_stream_format	high	reads radar reg 0x40 dataType (0 or 3), frame len n*4+8 (<0x69), "unsupport dataType"	
+0x08007768	dma_irq_handler	high	HAL_DMA_IRQHandler: DMA ISR/IFCR 0x40020000/04, TC/HT/TE callbacks; from IRQ10_Handler	py32f0xx_hal_dma.c
+0x0800790C	dma_init	high	HAL_DMA_Init: channel index from (addr-0x40020008)/0x14, CCR mask 0xFFFFC00F	py32f0xx_hal_dma.c
+0x080079B4	dma_start_it	high	HAL_DMA_Start_IT: lock, set state busy, config, enable TC/HT/TE irqs and channel EN	py32f0xx_hal_dma.c
+0x08007A80	hal_delay	high	HAL_Delay: busy-wait on tick counter 0x20001794 (+1 tick)	py32f0xx_hal.c
+0x08007AC4	flash_erase	high	HAL_FLASHEx_Erase: loads flash timing regs 0x40022100.. by HSI range; mass/page/sector	py32f0xx_hal_flash.c
+0x08007DD4	flash_lock	high	sets FLASH_CR LOCK bit31	py32f0xx_hal_flash.c
+0x08007E00	flash_unlock	high	writes keys 0x45670123/0xCDEF89AB to FLASH_KEYR 0x40022008	py32f0xx_hal_flash.c
+0x08007E4C	gpio_deinit	high	HAL_GPIO_DeInit: clears EXTI IMR/EMR/RTSR/FTSR+EXTICR, resets MODER/AFR/PUPDR	py32f0xx_hal_gpio.c
+0x08007F88	uart_wake_exti_callback	medium	EXTI callback: if not set, sets wake flag (g_rx_err_flag) and reinits USART2	
+0x08007FAC	exti_line_irq_handler	high	clears EXTI_PR 0x4002180C, NVIC disable IRQ6, disables EXTI line 3, calls callback	py32f0xx_hal_gpio.c
+0x08008008	gpio_init	high	HAL_GPIO_Init: MODER/OTYPER/OSPEEDR/PUPDR/AFR + EXTICR/IMR/EMR/RTSR/FTSR	py32f0xx_hal_gpio.c
+0x080082A4	gpio_write_pin	high	writes pin mask to BSRR (+0x18) or BRR (+0x28)	py32f0xx_hal_gpio.c
+0x080082D8	hal_get_tick	high	returns tick counter 0x20001794; used by all timeouts	py32f0xx_hal.c
+0x080082EC	hal_inc_tick	high	tick += freq 0x2000027C; called from SysTick_Handler	py32f0xx_hal.c
+0x08008300	hal_init	high	HAL_Init: hal_init_tick(3) then MSP init; first call of board init	py32f0xx_hal.c
+0x0800832C	hal_init_tick	high	HAL_InitTick: SysTick config from 0x200000EC/1000, NVIC prio IRQ -1, stores prio	py32f0xx_hal.c
+0x080083BC	lptim_autoreload_match_callback	medium	empty weak callback called from lptim_irq_handler	py32f0xx_hal_lptim.c
+0x080083C4	lptim_irq_handler	medium	checks ISR/IER bit1 (ARRM), writes ICR=2; via FUN_0800af70 = IRQ17 vector (LPTIM1)	py32f0xx_hal_lptim.c
+0x08008404	lptim_init	medium	HAL_LPTIM_Init on 0x40007C00: state, CFGR mask 0xFFBFF1FF |= presc|update	py32f0xx_hal_lptim.c
+0x08008478	lptim_msp_init	low	empty weak MSP hook called from lptim_init	py32f0xx_hal_msp.c
+0x08008480	hal_msp_init	medium	sets prio and enables NVIC IRQ 17 (LPTIM1); called from hal_init	py32f0xx_hal_msp.c
+0x0800849A	hal_nvic_disable_irq	high	wrapper of FUN_0800b3f4 which writes NVIC ICER 0xE000E180	py32f0xx_hal_cortex.c
+0x080084B2	hal_nvic_enable_irq	high	wrapper of FUN_0800b414 which writes NVIC ISER 0xE000E100	py32f0xx_hal_cortex.c
+0x080084CA	hal_nvic_set_priority	high	wrapper of FUN_0800b434 writing NVIC IPR / SHPR	py32f0xx_hal_cortex.c
+0x080084E8	error_handler_reset	medium	wrapper calling system_reset_fault_path (SYSRESETREQ); used by FUN_080052ec	
+0x080084F0	pwr_config_stop_mode	medium	read-modify-write PWR_CR1 0x40007000 mask 0xFFF0F1FF from config struct	py32f0xx_hal_pwr.c
+0x0800851C	pwr_enter_stop_mode	high	PWR_CR1 bit14 per arg, SCB_SCR SLEEPDEEP, WFI or WFE, clears SLEEPDEEP	py32f0xx_hal_pwr.c
+0x0800857C	rcc_periph_clk_config	medium	HAL_RCCEx_PeriphCLKConfig: PWR DBP, RCC_BDCR 0x4002105C RTC src, CCIPR 0x40021054	py32f0xx_hal_rcc.c
+0x08008758	rcc_clock_config	high	HAL_RCC_ClockConfig: FLASH_ACR latency, RCC_CFGR SW/HPRE/PPRE, SystemCoreClock, tick	py32f0xx_hal_rcc.c
+0x080089AC	rcc_get_hclk_freq	high	returns SystemCoreClock 0x200000EC	py32f0xx_hal_rcc.c
+0x080089B8	rcc_get_pclk_freq	high	HCLK >> APB prescaler table 0x0800EDA0; used for USART baud calc	py32f0xx_hal_rcc.c
+0x080089DC	rcc_get_sysclk_freq	high	SYSCLK from RCC_CFGR SWS: HSI 4/8/16/22.12/24 MHz table, HSE, PLL x2, LSI/LSE 32768	py32f0xx_hal_rcc.c
+0x08008B08	rcc_osc_config	high	HAL_RCC_OscConfig: HSE on/bypass, HSI trim ICSCR, LSI/LSE, tick timeouts	py32f0xx_hal_rcc.c
+0x0800921C	systick_irq_enable	high	SysTick CTRL (0xE000E010) |= TICKINT; HAL_ResumeTick, used after low-power wait in 080067B4	py32f0xx_hal.c
+0x0800922C	hal_spi_deinit	high	HAL_SPI_DeInit: state=BUSY, clear SPE, MspDeInit, state=RESET; wrapper 0800C334 on SPI1 handle	py32f0xx_hal_spi.c
+0x08009288	hal_spi_error_callback	high	prints "hspi->ErrorCode = %d"; called from SPI DMA error/complete callbacks	
+0x080092A0	hal_spi_init	high	HAL_SPI_Init clone (CR1/CR2 from handle, DS<0x701 FRXTH); duplicate of 08005D18; used for SPI1	py32f0xx_hal_spi.c
+0x0800935C	hal_spi1_msp_deinit	high	SPI1 0x40013000: RCC APBRSTR2 bit12 pulse, GPIO deinit PA5/PA6/PA7, PB0	py32f0xx_hal_msp.c
+0x080093B0	hal_spi1_msp_init	high	SPI1 clocks, GPIO AF PA5-7/PB0, DMA ch2 (0x4002001C) RX circular init, NVIC IRQ10	py32f0xx_hal_msp.c
+0x08009550	hal_spi_receive	high	HAL_SPI_Receive blocking (RXNE poll, timeout); 2-line master path -> TransmitReceive; radar_reg_read	py32f0xx_hal_spi.c
+0x080097F4	hal_spi_receive_dma	high	HAL_SPI_Receive_DMA: sets DMA half/cplt/err cbs, starts DMA on DR, RXDMAEN; SPI1 radar stream	py32f0xx_hal_spi.c
+0x08009A40	spi1_rx_cplt_callback	high	DMA IFCR(0x40020004) |= ch2 TC clear; sets ping-pong buf[1] ready flag 0x200015C9	
+0x08009A58	spi1_rx_half_cplt_callback	high	DMA IFCR |= ch2 HT clear; sets ping-pong buf[0] ready flag 0x200015C8	
+0x08009A78	hal_spi_transmit	high	HAL_SPI_Transmit blocking (TXE poll, timeout); radar_reg_write and radar init table send	py32f0xx_hal_spi.c
+0x08009D18	hal_spi_transmit_receive	high	HAL_SPI_TransmitReceive blocking full-duplex; called by hal_spi_receive in 2-line master	py32f0xx_hal_spi.c
+0x0800A0AC	hal_spi_transmit_receive_dma	high	HAL_SPI_TransmitReceive_DMA: two DMA channels (hdmatx/hdmarx), TX/RXDMAEN	py32f0xx_hal_spi.c
+0x0800A3CC	hal_spi_txrx_cplt_callback	high	empty weak callback, called from SPI DMA TxRx complete 0800C2AA	py32f0xx_hal_spi.c
+0x0800A3D4	hal_spi_txrx_half_cplt_callback	high	empty weak callback, called from SPI DMA TxRx half complete 0800C1EC	py32f0xx_hal_spi.c
+0x0800A3DC	syscfg_cfgr3_set_bits	medium	ORs arg into 0x4001001C (PY32 SYSCFG_CFGR3 DMA request map); called with 0x200 before SPI1 DMA	py32f0xx_hal.c
+0x0800A3F4	hal_systick_config	high	thin wrapper to 0800CBEC (SysTick_Config) from HAL_InitTick 0800832C	py32f0xx_hal_cortex.c
+0x0800A404	systick_irq_disable	high	SysTick CTRL &= ~TICKINT; HAL_SuspendTick before low-power wait	py32f0xx_hal.c
+0x0800A414	hal_tim_break_callback	medium	empty weak callback for TIM SR bit7 (BIF) in TIM IRQ handler	py32f0xx_hal_tim.c
+0x0800A41C	hal_tim_commutation_callback	medium	empty weak callback for TIM SR bit5 (COMIF) in TIM IRQ handler	py32f0xx_hal_tim.c
+0x0800A424	hal_tim_base_init	high	HAL_TIM_Base_Init: state byte +0x3D, MspInit, TIM_Base_SetConfig 0800CCD4; TIM14 handle	py32f0xx_hal_tim.c
+0x0800A488	hal_tim14_msp_init	high	RCC APBENR2 bit15 (TIM14EN), NVIC prio/enable IRQ 19	py32f0xx_hal_msp.c
+0x0800A4C4	hal_tim_base_start_it	high	DIER|=UIE, CEN unless slave mode trigger (SMS==6); started via 0800D1FC	py32f0xx_hal_tim.c
+0x0800A4FC	hal_tim_base_stop_it	high	DIER&=~UIE, clears CEN if no CCxE/CCxNE active; stopped via 0800D210	py32f0xx_hal_tim.c
+0x0800A54C	hal_tim_ic_capture_callback	medium	empty weak callback for CCx capture path in TIM IRQ handler	py32f0xx_hal_tim.c
+0x0800A554	hal_tim_irq_handler	high	HAL_TIM_IRQHandler: dispatch CC1-4/UIF/BIF/TIF/COMIF; called from IRQ19_Handler (TIM14)	py32f0xx_hal_tim.c
+0x0800A7BE	hal_tim_oc_delay_elapsed_callback	medium	empty weak callback for CCx output-compare path in TIM IRQ handler	py32f0xx_hal_tim.c
+0x0800A7C6	hal_tim_pwm_pulse_finished_callback	medium	empty weak callback after OC delay elapsed in TIM IRQ handler	py32f0xx_hal_tim.c
+0x0800A7CE	tim14_timeout_exit_config_mode	medium	TIM update cb: stop TIM14 (3 s @10 kHz/30000), clear RX err, g_config_mode=0, restart radar rx	
+0x0800A7E8	hal_tim_trigger_callback	medium	empty weak callback for TIM SR bit6 (TIF) in TIM IRQ handler	py32f0xx_hal_tim.c
+0x0800A7F0	hal_uart_deinit	high	HAL_UART_DeInit: gState=0x24, clear UE, MspDeInit; on USART2 handle 0x20000D8C	py32f0xx_hal_uart.c
+0x0800A8A4	hal_uart_init	high	HAL_UART_Init: MspInit, SetConfig 0800D3DC, clear LINEN/HDSEL etc., UE; USART2 115200 8N1	py32f0xx_hal_uart.c
+0x0800A95C	hal_usart2_msp_deinit	high	RCC APBRSTR1 bit17 (USART2RST) pulse, GPIO deinit PA4/PA3	py32f0xx_hal_msp.c
+0x0800A990	hal_usart2_msp_init	high	calls GPIO/clock setup 0800D2F8, NVIC prio/enable IRQ 28 (USART2)	py32f0xx_hal_msp.c
+0x0800A9B0	hal_uart_transmit	high	HAL_UART_Transmit blocking (TXE/TC wait 0800D510, 9-bit path); used by uart send 0800DFD0	py32f0xx_hal_uart.c
+0x0800AB3C	radar_spi_if_init	high	registers radar_reg_read/write as callbacks (0800BE4C) then inits SPI2 0x40003800 (0800C514)	
+0x0800AE20	parabolic_peak_interp	high	idx + (E[+1]-E[-1])/(2(2E0-E[-1]-E[+1])); result*70 cm in copy_to_output_and_distance	
+0x0800AE90	radar_collect_chirp	medium	per-mode chirp count (1 or 4) at 0x200000D6, sequence check, unpack I/Q via 0800D230; 1=frame done	
+0x0800AF70	lptim1_irq_handler	medium	no BL callers (vector); handles ARRM flag on handle 0x20000BF8 = LPTIM 0x40007C00	
+0x0800B3F4	nvic_disable_irq	high	writes 1<<irq to NVIC ICER 0xE000E180	core_cm0plus.c
+0x0800B414	nvic_enable_irq	high	writes 1<<irq to NVIC ISER 0xE000E100	core_cm0plus.c
+0x0800B434	nvic_set_priority	high	NVIC IPR 0xE000E400 / SCB SHPR 0xE000ED1C, 2-bit priority <<6	core_cm0plus.c
+0x0800B6E8	gpio_pa12_init_low	medium	IOPENR GPIOA, PA12 push-pull output, BRR -> low; boot-time radar control pin (purpose unknown)	
+0x0800B738	flash_erase_page	high	128 B aligned addr, flash unlock 08007E00, erase type 2 via 08007AC4, lock; IAP/serial store	
+0x0800B79C	flash_program_words	high	addr+n*4 <= 0x08010000, 4-aligned, unlock, page program 08005A88, lock	
+0x0800B80C	coherent_average_4chirp	medium	chirp0 via k=3 filter; chirps 1-3 through k=3 and k=6 filters in parallel, averaged /3	
+0x0800BAD8	board_init	high	HAL init, clocks, PWR clk, 3 s delay, GPIO PA12/PA2, UART, TIM14, radar SPI init; first in 0800DEAC	
+0x0800BB38	signal_state_reset	medium	cmd 0xFE: clears avg/background/history buffers, frame counter; re-applies mode, resends radar init	
+0x0800BBA8	rcc_get_hsi_freq	high	table 0x0800EDC0 indexed by RCC_ICSCR (0x40021004) bits 15:13 (HSI_FS); used by RCC osc config	py32f0xx_hal_rcc.c
+0x0800BBCC	radar_dma_process_ready_halves	high	main loop: for each ping-pong half flag 0x200015C8[i] parse SPI1 DMA buffer 0x200014F8 via 08006294	
+0x0800BC38	radar_get_data_type	medium	radar reg dev 0x40 reg 0x01 bits -> data type 0..4; used by frame format setup 080076BC	
+0x0800BCBC	radar_get_frame_hdr_mode	low	if reg 0x32 check true read reg 0x0D ret 0 else read reg 0x33 ret 0x21; stored in frame format	
+0x0800BD0E	radar_reg32_flags_clear	low	reads radar reg 0x32, returns (val & 0x32)==0	
+0x0800BD50	radar_get_bin_count_type0	medium	radar reg 0x05 value; frame length = val*4+8 for data type 0	
+0x0800BD74	radar_get_bin_count_type3	medium	radar reg 0x04 bits10:8 -> table 0x0800F114 (default 0x40); frame length for data type 3	
+0x0800BDD0	radar_reg_write_hook_stub	medium	empty; called by cmd 0x01 after each write to radar dev 0x40	
+0x0800BDEC	serial_flash_read_word0	high	returns first word at flash 0x0800FB80 (serial store); -1 => blank, triggers default "ICL_PL"	
+0x0800BE00	serial_flash_read	high	copies N words from flash 0x0800FB80 to RAM (serial number 0x200016CC, 9 words)	
+0x0800BE38	set_uart_send_fn	high	stores fn ptr in 0x20001268; config_init passes uart send 0800DFD0, used to send ACKs	
+0x0800BE4C	radar_set_reg_fns	high	stores read/write callback pair into g_radar_reg_fns/0x20001644	
+0x0800BE68	out_pin_init	medium	IOPENR GPIOA, PA2 push-pull output, low; PA2 driven by report state (OT1 presence pin?)	
+0x0800BEB8	out_pin_low	medium	GPIOA BRR PA2; build_report_frame when state&0xF is 0 or 1 (no target)	
+0x0800BEC8	out_pin_high	medium	GPIOA BSRR PA2; build_report_frame when state indicates presence	
+0x0800BED8	apply_radar_mode_config	medium	builds g_cfg (mode 0x0X/0x11-0x13, chirps, gate range 0x200014DE/DF), resets state, restarts radar	
+0x0800C04C	detect_state_reset	high	Clears raw chirps, avg bins, energy, autothr history, output; reloads hold counter; caller bed8	
+0x0800C128	tenths_to_float	medium	u2f(x)/10.0; converts config hold time (DAT_200014e8) for hold-frame count	
+0x0800C1A2	SPI_DMAError	high	HAL: clear CR2 DMA enables, ErrorCode|=0x10 (DMA), State=READY, ErrorCallback	py32f0xx_hal_spi.c
+0x0800C1D6	SPI_DMAHalfReceiveCplt	high	HAL DMA half-cplt callback set by Receive_DMA and TransmitReceive_DMA	py32f0xx_hal_spi.c
+0x0800C1EC	SPI_DMAHalfTransmitReceiveCplt	high	HAL DMA half-cplt callback set only by TransmitReceive_DMA (0800a0ac)	py32f0xx_hal_spi.c
+0x0800C202	SPI_DMAReceiveCplt	high	HAL: DMA CCR CIRC check, clear ERRIE/DMAEN, EndRxTransaction, RxXferCount=0, State READY	py32f0xx_hal_spi.c
+0x0800C2AA	SPI_DMATransmitReceiveCplt	high	HAL: EndRxTxTransaction, clear TX/RXDMAEN, both XferCounts=0, State READY	py32f0xx_hal_spi.c
+0x0800C334	spi1_deinit	high	HAL_SPI_DeInit(&hspi1 @0x20000cd8, SPI1 0x40013000); called by cmd_00FF_enable_config	
+0x0800C340	SPI_EndRxTransaction	high	HAL: wait BSY(0x80) clear, then FRLVL(0x600) empty for 1-line/RXONLY master	py32f0xx_hal_spi.c
+0x0800C410	SPI_EndRxTxTransaction	high	HAL: wait FTLVL(0x1800), BSY(0x80), FRLVL(0x600) empty; timeout sets ErrorCode FLAG	py32f0xx_hal_spi.c
+0x0800C4A8	spi1_slave_init_start_dma	high	SPI1 0x40013000 slave 8-bit, HAL_SPI_Init, then Receive_DMA into 0x200014f8 (radar data)	
+0x0800C514	spi2_master_init	high	g_spi_ctx = SPI2 0x40003800, mode 0x104 master, 8-bit, NSS hard out, prescaler 0x18	
+0x0800C554	SPI_WaitFifoStateUntilTimeout	high	HAL: polls SR(+8)&mask==state with HAL_GetTick timeout, returns 3 (TIMEOUT)	py32f0xx_hal_spi.c
+0x0800C678	SPI_WaitFlagStateUntilTimeout	high	HAL: polls SR flag set/clear with HAL_GetTick timeout, returns 3 (TIMEOUT)	py32f0xx_hal_spi.c
+0x0800C784	set_frame_done_flag	low	Only writes DAT_200015cc; called with 1 after frame processed in 08006294	
+0x0800C798	set_report_type	high	Writes DAT_20000cd4 read by select_report_type; caller load_default_thresholds(0)	
+0x0800C81E	gpio_pa12_reset	medium	GPIO write 0x50000000 pin 0x1000 = 0 (counterpart of on_radar_frame which sets it)	
+0x0800C830	detect_state_apply_params	high	On g_cfg state change (vs 0x200000e2) loads thresholds/gates/hold per state 0..3; caller main	
+0x0800C9DC	detect_state_machine_step	high	switch on g_cfg state 0..3 with hold counters; "Error State" printf on bad state; main	
+0x0800CBB8	SystemClock_Config	high	RCC_ClkInit{ClockType=7,HSI,div1} passed to HAL_RCC_ClockConfig(08008758), hang on fail	
+0x0800CBEC	SysTick_Config	high	CMSIS: LOAD(0xE000E014)=n-1, prio, VAL=0, CTRL=7; caller HAL_InitTick-like 0800a3f4	core_cm0plus.c
+0x0800CC4C	SystemInit	high	RCC ICSCR(0x40021004) |= HSI trim from 0x1FFF0F04, VTOR=0x08002C00; caller Reset_Handler	system_py32f0xx.c
+0x0800CC80	serial_number_get	high	Returns &DAT_200016cc (len + bytes); caller cmd_0011_read_serial	
+0x0800CC84	serial_number_set	high	len+memcpy into 0x200016cc/0x200016d0; callers cmd_0010_write_serial, flash load 080051e4	
+0x0800CCD4	TIM_Base_SetConfig	high	HAL: CR1 CMS/DIR/CKD/ARPE per TIM1/3/14/16/17 bases, ARR, PSC, RCR, EGR=UG	py32f0xx_hal_tim.c
+0x0800D1B8	tim14_init	high	htim @0x20000d4c = TIM14 0x40002000, PSC 4799, ARR 29999, HAL_TIM_Base_Init; config timeout	
+0x0800D1F0	config_timeout_restart	high	TIM14 CNT(+0x24)=0; called by every cmd_* handler while in config mode	
+0x0800D1FC	config_timeout_start	high	HAL_TIM_Base_Start_IT(&htim14); called by cmd_00FF_enable_config	
+0x0800D210	config_timeout_stop	high	HAL_TIM_Base_Stop_IT(&htim14) + CNT=0; cmd_00FE_end_config, timeout handler 0800a7ce	
+0x0800D230	unpack_chirp_iq_be	high	Copies 16 big-endian int16 I/Q pairs from SPI frame (+4) into g_raw_chirps row n	
+0x0800D29C	UART_AdvFeatureConfig	medium	If AdvFeatureInit bit6 set: CR3 ABREN(bit12) and ABRMOD(bits13-14); from HAL_UART_Init	py32f0xx_hal_uart.c
+0x0800D2EC	uart2_deinit	high	HAL_UART_DeInit(&huart @0x20000d8c); caller 0800752c reconfigures PA3 as EXTI	
+0x0800D2F8	HAL_UART_MspInit	high	RCC IOPENR GPIOA, APBENR1 bit17 USART2; PA4 AF9 and PA3 AF4 via HAL_GPIO_Init	py32f0xx_hal_msp.c
+0x0800D374	uart2_init	high	huart = USART 0x40004400, 115200 8N1, mode 0xC, HAL_UART_Init, CR1|=RXNEIE	
+0x0800D3AC	uart_rx_idle_tick	high	SysTick: after 10 ms without RX byte sets g_rx_idle_flag (frame end)	
+0x0800D3DC	UART_SetConfig	high	HAL: CR2 STOP, CR1 M/PCE/PS/TE/RE, CR3, BRR from PCLK (OVER8 0x800 branch)	py32f0xx_hal_uart.c
+0x0800D510	UART_WaitOnFlagUntilTimeout	high	HAL: polls SR flag with tick timeout, disables IT, gState/RxState=READY, returns 3	py32f0xx_hal_uart.c
+0x0800D69C	config_mode_clear	high	DAT_200010e0 (config mode flag) = 0; called by timeout handler 0800a7ce	
+0x0800D6A8	uart_rx_block_clear	medium	g_rx_err_flag=0; while set USART IRQ discards RX bytes; callers timeout handler, uart_rx_poll	
+0x0800D6B4	mti_clutter_removal_k3	high	Same IIR, state 0x2000105c, k=3, out 0x20000e9c; runs in parallel with _k6 on chirps 1-3	
+0x0800DA9C	mti_clutter_removal_k6	high	Same IIR, state 0x20000f5c, k=6, out 0x20000e1c; same input chirp as _k3, not in series	
+0x0800DC8C	mti_clutter_removal_chirp0	high	Same IIR, state 0x20000fdc, chirp 0, k=3, no output on first call; caller 0800b80c	
+0x0800DE80	fputc	high	HAL_UART_Transmit(&huart, &ch, 1, 0xffff), returns ch; passed to printf core	
+0x0800DEA4	uart_rx_block_get	medium	Returns g_rx_err_flag; USART_IRQHandler reads DR and drops byte when set	
+0x0800DEAC	app_main	high	Called after vector copy to RAM: init, config_init, radar reg load, forever poll loop	
+0x0800DEE0	uart_rx_copy_to_work_buf	high	memcpy to g_rx_work_buf, store length DAT_20001264 (cmd_parse input)	
+0x0800DF7C	config_mode_set	high	DAT_200010e0 (config mode flag) = 1; caller 080065d4 (enable config)	
+0x0800DF88	uart_rx_block_set	medium	g_rx_err_flag=1 (RX bytes then dropped by USART IRQ); caller 08007f88	
+0x0800DF94	uart_rx_take_frame	high	If g_rx_idle_flag: uart_rx_swap_buffer, copy frame to work buf, clear flag	
+0x0800DFD0	uart_send	high	HAL_UART_Transmit(&huart, buf, len, 1000); callers config_init, ack/report senders	
+0x0800E000	load_active_thresholds_for_mode	high	Copies one of 4 threshold rows to g_active_thresholds, near gates -6/-5 dB if 0x200014de<3	
+0x0800E154	seconds_to_frames	medium	n*float -> int, 0 stays 0, minimum 1; used with tenths_to_float for hold counter	
+0x0800E1B0	radar_write_init_regs	high	HAL_SPI_Transmit(&g_spi_ctx, 0x200006cc, count*3, 5000): {reg,hi,lo} table to ICL1112	
+0x0800E1E0	printf	high	Varargs -> _printf_core(fmt, ap, stdout 0x200000c4, fputc); prints "Error State" etc.	stdio.c
+0x0800E200	__ARM_clz	high	Binary-search count leading zeros of u32; called by soft-float 08003400	rt_aeabi.c
+0x0800E22E	__mathlib_flt_divzero	high	Returns 1.0f/0.0f; log10f(0) path after errno=ERANGE(2)	math.c
+0x0800E23C	__mathlib_flt_infnan	high	Returns x scaled by 2 (x+x) for NaN input; log10f NaN path	math.c
+0x0800E246	__mathlib_flt_invalid	high	Returns 0.0f/0.0f (NaN); log10f(negative) path after errno=EDOM(1)	math.c
+0x0800E270	__set_errno	high	Stores to DAT_200000c8 (errno); called with 1/2 from log10f and sqrtf	math.c
+0x0800E27C	_fp_digits	high	ARM microlib: double to decimal digit string with exponent (x0.30103 via 0x4d10), for %f/%e	stdio.c
+0x0800E3F0	_printf_core	high	Format parser: flags, width '*', precision, l/h/j/z/t, calls _fp_digits and padding	stdio.c
+0x0800EADC	_printf_post_padding	high	Emits spaces if '-' flag (bit 13) set; called by _printf_core	stdio.c
+0x0800EAFC	_printf_pre_padding	high	Emits '0' or ' ' padding unless '-' flag; called 5x by _printf_core	stdio.c

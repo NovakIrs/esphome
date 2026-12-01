@@ -1,0 +1,4 @@
+# Vendor images and documents: never convert line endings.
+*.bin binary
+*.pdf binary
+*.doc binary

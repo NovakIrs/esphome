@@ -4,7 +4,7 @@
 Usage: ha-dashboard-gates.py [--apply] [--columns N]
 Adds a full-width section with one column per gate, N gates per row (default 16), and these rows:
   distance the gate covers; trigger threshold with +1/-1 buttons; hold threshold shown relative to the trigger
-  threshold (hold - trigger) with +1/-1 buttons; highest energy, only while standard output is on.
+  threshold (hold - trigger) with +1/-1 buttons; highest energy of the last second, energy max and energy min (v8), only while standard output is on.
 The buttons run script.ld2410s_threshold_step (copy in tools/ha-scripts.yaml); the relative hold values are the
 template sensors of tools/ha-package-ld2410s-gates.yaml. Both have to be in Home Assistant first.
 It also removes the v2 threshold cards and the card of the old energy_values text sensor, and makes the
@@ -31,7 +31,10 @@ PREFIX = "829d5c_ld2410s"
 THRESHOLD = f"number.{PREFIX}_gate_{{gate}}_{{kind}}"
 HOLD_OFFSET = f"sensor.{PREFIX}_gate_{{gate}}_hold_offset"
 ENERGY = f"sensor.{PREFIX}_gate_{{gate}}_energy"
+ENERGY_MAX = f"sensor.{PREFIX}_gate_{{gate}}_energy_max"
+ENERGY_MIN = f"sensor.{PREFIX}_gate_{{gate}}_energy_min"
 STANDARD_OUTPUT = f"switch.{PREFIX}_standard_output"
+CALIBRATION_PROGRESS = f"sensor.{PREFIX}_calibration_progress"
 # Cards that use any of these IDs are the v2 threshold cards or the old energy text sensor
 OLD_IDS = re.compile(r"esp32_829d5c_(threshold_|trigththresholdresholdger_selected_gate|tthreshold_snr)|"
                      rf"{PREFIX}_energy_values")
@@ -91,13 +94,17 @@ def gate_rows(gates: range, titles: bool) -> list[dict]:
     trigger = [stepped(THRESHOLD.format(gate=g, kind="trigger"), THRESHOLD.format(gate=g, kind="trigger")) for g in gates]
     hold = [stepped(HOLD_OFFSET.format(gate=g), THRESHOLD.format(gate=g, kind="hold")) for g in gates]
     energy = [value(ENERGY.format(gate=g)) for g in gates]
+    energy_max = [value(ENERGY_MAX.format(gate=g)) for g in gates]
+    energy_min = [value(ENERGY_MIN.format(gate=g)) for g in gates]
     only_standard = [{"condition": "state", "entity": STANDARD_OUTPUT, "state": "on"}]
     return [
         row([distance(g) for g in gates], "Gate distance (m)" if titles else None),
         row(trigger, "Trigger threshold (dB)" if titles else None),
         row(hold, "Hold threshold relative to trigger (dB)" if titles else None),
-        row(energy, "Highest energy since standard output was turned on (dB)" if titles else None,
+        row(energy, "Energy, highest of the last second (dB)" if titles else None, visibility=only_standard),
+        row(energy_max, "Energy max: strongest level held for 10 frames (dB)" if titles else None,
             visibility=only_standard),
+        row(energy_min, "Energy min: quietest peak of 10 frames (dB)" if titles else None, visibility=only_standard),
     ]
 
 
@@ -119,6 +126,31 @@ def load_env() -> dict[str, str]:
     return dict(line.split("=", 1) for line in out.splitlines() if "=" in line)
 
 
+def move_after(sections: list[dict], entity: str, anchor: str, changes: list[str]) -> None:
+    """Move the tile of entity right after the tile of anchor, also inside stacks, with the anchor's size."""
+    def find(target: str, cards: list[dict] | None = None) -> tuple[list[dict], int] | None:
+        for card_list in [cards] if cards is not None else [s.get("cards", []) for s in sections]:
+            for index, card in enumerate(card_list):
+                if card.get("type") == "tile" and card.get("entity") == target:
+                    return card_list, index
+                if "cards" in card and (found := find(target, card["cards"])):
+                    return found
+        return None
+
+    if (moved := find(entity)) is None or (place := find(anchor)) is None:
+        return
+    cards, index = moved
+    if cards is place[0] and index == place[1] + 1:
+        return
+    card = cards.pop(index)
+    cards, index = find(anchor)
+    card.pop("grid_options", None)
+    if "grid_options" in cards[index]:
+        card["grid_options"] = dict(cards[index]["grid_options"])
+    cards.insert(index + 1, card)
+    changes.append(f"move {entity} after {anchor}")
+
+
 def rework(config: dict, columns: int) -> tuple[dict, list[str]]:
     config = json.loads(json.dumps(config))
     view = next(v for v in config["views"] if v.get("path") == VIEW_PATH)
@@ -137,6 +169,7 @@ def rework(config: dict, columns: int) -> tuple[dict, list[str]]:
             if card.get("entity") == STANDARD_OUTPUT and card.pop("visibility", None) is not None:
                 changes.append("show the standard output switch always")
         sections.append(section)
+    move_after(sections, STANDARD_OUTPUT, CALIBRATION_PROGRESS, changes)
     # Before the logbook section, which is the last one
     sections.insert(len(sections) - 1 if sections and sections[-1]["cards"][:1] and
                     sections[-1]["cards"][0].get("type") == "logbook" else len(sections), gate_section(columns))
@@ -173,7 +206,7 @@ async def main() -> int:
 
         ids = {e["entity_id"] for e in await call({"type": "config/entity_registry/list"})}
         needed = [THRESHOLD.format(gate=g, kind=k) for k in ("trigger", "hold") for g in range(GATES)]
-        needed += [f.format(gate=g) for f in (HOLD_OFFSET, ENERGY) for g in range(GATES)] + [STEP_SCRIPT, STANDARD_OUTPUT]
+        needed += [f.format(gate=g) for f in (HOLD_OFFSET, ENERGY, ENERGY_MAX, ENERGY_MIN) for g in range(GATES)] + [STEP_SCRIPT, STANDARD_OUTPUT]
         if missing := [e for e in needed if e not in ids]:
             print(f"Entities missing in Home Assistant, stopping: {', '.join(missing)}", file=sys.stderr)
             return 1

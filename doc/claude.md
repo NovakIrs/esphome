@@ -45,11 +45,13 @@ Glavni checkout: `/home/novaki/Dev/git/github/NovakIRs/esphome` (na `ld2410s-doc
 | `ld2410s-v3-fw-check` | `1f77bbaaef` | isto | verzija firmvera se uvek čita, upozorenje < 1.1.1, `firmware_supported_()`; min `max_distance` 1 gejt, `no_delay` 10 s; VV log primljenih frame-ova |
 | `ld2410s-v4-factory-reset` | `123decdd26` | isto | dugme za fabrički reset |
 | `ld2410s-v5-auto-calibration` | `acab149f57` | isto | automatska kalibracija |
-| `ld2410s-v6-standard-mode` | `33f3778700` | isto | standardni mod, senzor energije za svaki gejt |
+| `ld2410s-v6-standard-mode` | `463e1ca47f` | isto | standardni mod, senzor energije za svaki gejt |
 | `ld2410s-v7-manual-calibration` | `964b783a7b` | isto | trigger/hold prag po gejtu |
-| `ld2410s-dev-2` | `6fae654c39` | isto | v3 + v4 + v6 + v7 + v5 (kalibracija sa ponovnim čitanjem pragova) |
+| `ld2410s-v8-limits` | `078711dfa4` (iznad v6) | isto | granice energije po gejtu ([ld2410s/min-max.md](ld2410s/min-max.md)) |
+| `ld2410s-dev-2` | `1470fef2a1` | isto | v3 + v4 + v6 + v7 + v5 (kalibracija sa ponovnim čitanjem pragova) + v8 |
 
-Istorija v4–v7 i dev-2 je 1. 12. 2026. napravljena iznova na v3 `1f77bbaaef` i force-push-ovana (uz odobrenje
+v8-limits (1. 12. 2026) je nova grana iznad v6; zbog tabele gejt senzora u `sensor.py` v6 i dev-2 su ponovo
+force-push-ovani, v4, v5 i v7 su ostali isti. Istorija v4–v7 i dev-2 je 1. 12. 2026. napravljena iznova na v3 `1f77bbaaef` i force-push-ovana (uz odobrenje
 korisnika): energija po gejtu umesto `energy_values`, maksimum poslednje sekunde. Dok PR-ovi ne postoje, izmena
 funkcionalnosti ide u njen commit (ponovo `split.py` + `--force-with-lease`); posle otvaranja PR-ova samo novi commit-i.
 
@@ -83,6 +85,7 @@ Svi su na upstream `dev` `6d7f2ab92c`. PR-ovi prema `esphome/esphome` **nisu otv
 | `sensor: calibration_progress`, `binary_sensor: calibration_running` | napredak (%) i stanje |
 | `switch: standard_output` | standardni/minimalni izlaz (`0x7A`) |
 | `sensor: gate_0 … gate_15: energy` | najveća energija gejta u poslednjoj sekundi, ceo dB; `unknown` kad je standardni izlaz isključen (ranije jedan `text_sensor: energy_values` sa maksimumom od uključenja) |
+| `sensor: gate_0 … gate_15: energy_min / energy_max` (v8) | najmirniji vrh i najjači održan nivo 10 frame-ova zaredom, od uključenja standardnog izlaza ([min-max.md](ld2410s/min-max.md)) |
 | `number: gate_0 … gate_15: trigger_threshold / hold_threshold` | pragovi 10–100 dB, upis cele tabele |
 
 Fabrički reset, kalibracija i pragovi rade samo na firmveru ≥ 1.1.1 (`firmware_supported_()`).
@@ -123,7 +126,7 @@ Fabrički reset, kalibracija i pragovi rade samo na firmveru ≥ 1.1.1 (`firmwar
 - HA na `homeassistant.ka11` (Samba `//homeassistant.ka11/config`, API `http://homeassistant.ka11:8123`, token u
   `local.env`). ESPHome add-on je **2026.11.1** i ne može da build-uje dev-2 (nedostaje core `frame_reader.h`); build
   lokalno (`tools/.venv`, 2026.12.0-dev) i OTA, ili dev add-on.
-- `ds-esp32-829d5c.yaml` uključuje `radar/ld2410s-dev-2.yaml` (`github://NovakIrs/esphome@ld2410s-dev-2`, svi
+- `ds-esp32-829d5c.yaml` uključuje `wifi/wifi-diag.yaml`, `mcu/esp32-debug.yaml` i `radar/ld2410s-dev-2.yaml` (`github://NovakIrs/esphome@ld2410s-dev-2`, svi
   entiteti) i ima `esp32: framework: log_level: WARN` (bez WiFi šuma; `mcu/esp32-idf.yaml` je zajednički, ne dirati).
 - Uređaj u HA: ime „esp32 829d5c", soba DnevnaSoba. ID-jevi entiteta su 30. 11. 2026. preimenovani u
   `829d5c_esp32_*`, `829d5c_ld2410s_*`, `829d5c_bmp280_*` (`ha-rename-entities.py`). HA pravi ID novih entiteta od
@@ -139,8 +142,9 @@ Fabrički reset, kalibracija i pragovi rade samo na firmveru ≥ 1.1.1 (`firmwar
   `standard_output` uključen). Tasteri pokreću `script.ld2410s_threshold_step` (HA `scripts.yaml`, kopija
   `tools/ha-scripts.yaml`); relativni hold su template senzori `sensor.829d5c_ld2410s_gate_N_hold_offset` (HA
   `packages/sensors/ld2410s_829d5c_gates.yaml`, kopija `tools/ha-package-ld2410s-gates.yaml`). Prekidač
-  `standard_output` je uvek vidljiv. Namerno ostavljeno: WiFi/`device_info` kartice na prikazu „ESP32 829d5c" (tih senzora nema u
-  konfiguraciji). Dashboard „Baćevac" i stavke drugih uređaja nisu dirane.
+  `standard_output` je uvek vidljiv. Od 1. 12. 2026. konfiguracija uređaja uključuje `wifi/wifi-diag.yaml` i `mcu/esp32-debug.yaml`, pa i
+  WiFi/`device_info` kartice na prikazu „ESP32 829d5c" rade (`829d5c_esp32_*`). „Standard output" je na prikazu
+  „DS ESP32 LD2410S" odmah iza firmvera. Dashboard „Baćevac" i stavke drugih uređaja nisu dirane.
 - 66 automatizacija `unavailable` su stare stavke registra („restored"), nisu posledica ovih izmena.
 
 ## 8. Otvoreni poslovi
@@ -153,6 +157,8 @@ Fabrički reset, kalibracija i pragovi rade samo na firmveru ≥ 1.1.1 (`firmwar
    korisnika ostalo otvoreno).
 4. Uzrok povremenog ćutanja modula (§5).
 5. BMP280 NA na test uređaju (nije ld2410s).
+6. `standard_output` je dva puta posle OTA bio isključen iako je pre bio uključen (`RESTORE_DEFAULT_OFF`), jednom je
+   ostao uključen; uzrok nije utvrđen (možda upis preferenci posle promene, `flash_write_interval`).
 
 ## 9. Zamke koje su već koštale vremena
 

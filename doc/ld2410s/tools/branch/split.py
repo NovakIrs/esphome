@@ -18,6 +18,7 @@ UNIFDEF = os.environ.get("UNIFDEF", str(pathlib.Path(__file__).resolve().parents
 ALL = {
     "USE_LD2410S_FACTORY_RESET",
     "USE_LD2410S_CALIBRATION",
+    "USE_LD2410S_ENERGY_LIMITS",
     "USE_LD2410S_STANDARD_OUTPUT",
     "USE_LD2410S_THRESHOLD_NUMBERS",
     "USE_LD2410S_THRESHOLDS",
@@ -27,6 +28,7 @@ KEEP = {
     "v5": {"USE_LD2410S_CALIBRATION"},
     "v6": {"USE_LD2410S_STANDARD_OUTPUT"},
     "v7": {"USE_LD2410S_THRESHOLD_NUMBERS", "USE_LD2410S_THRESHOLDS"},
+    "v8": {"USE_LD2410S_ENERGY_LIMITS"},  # needs v6: generate with v6,v8
 }
 COMP = "esphome/components/ld2410s"
 TESTS = "tests/components/ld2410s"
@@ -79,9 +81,9 @@ def main() -> None:
     parts = ["version"]
     if features & {"v4", "v7"}:
         parts.append("threshold")
-    parts += [n for f, n in (("v4", "factory reset"), ("v5", "calibration"), ("v6", "standard output")) if f in features]
+    parts += [n for f, n in (("v4", "factory reset"), ("v5", "calibration"), ("v6", "standard output"), ("v8", "energy limits")) if f in features]
     names = "parameter,\n    # " + (", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0])
-    stub = stub.replace("parameter,\n    # version, threshold, factory reset, calibration and standard output", names)
+    stub = stub.replace("parameter,\n    # version, threshold, factory reset, calibration, standard output and energy limits", names)
     if "v6" not in features:  # only the energy sensors need the sensor platform in the unit test build
         stub = stub.replace('        CORE.testing_ensure_platform_registered("sensor")\n', "")
         stub = stub.replace('["text_sensor", "sensor"]', '["text_sensor"]')
@@ -95,6 +97,7 @@ def main() -> None:
                 "v5": {"button.py", "sensor.py", "binary_sensor.py"},
                 "v6": {"switch.py", "sensor.py"},
                 "v7": {"number.py", "__init__.py"},
+                "v8": {"sensor.py"},
             }[f]
             for f in features
         )
@@ -106,18 +109,23 @@ def main() -> None:
             write(f"{COMP}/{name}", (src / COMP / name).read_text())
     write(f"{COMP}/switch.py", (src / COMP / "switch.py").read_text() if "switch.py" in touched else None)
 
-    # sensor.py carries calibration progress (v5) and the energy of each gate (v6); ruff drops the unused imports
-    if "sensor.py" in touched and not {"v5", "v6"} <= features:
+    # sensor.py carries calibration progress (v5), the gate energy (v6) and its limits (v8); ruff drops unused imports
+    if "sensor.py" in touched:
         text = (src / COMP / "sensor.py").read_text()
-        if "v6" in features:
-            text = cut(text, 'CONF_CALIBRATION_PROGRESS = "calibration_progress"\n\n', "GATE_COUNT", keep_end=True)
-            text = cut(text, "    cv.Optional(CONF_CALIBRATION_PROGRESS)", "    # Highest energy", keep_end=True)
+        if "v8" not in features:
+            text = "".join(
+                line for line in text.splitlines(keepends=True)
+                if "CONF_ENERGY_MIN" not in line and "CONF_ENERGY_MAX" not in line and "# Lowest peak" not in line
+            )
+        if "v6" not in features:
+            text = cut(text, "\nGATE_COUNT = 16\n", ")\n")
+            text = cut(text, "    **{\n", "    },\n")
+            text = cut(text, "    for gate in range(GATE_COUNT):\n", "await sensor.new_sensor(conf)))\n")
+        if "v5" not in features:
+            text = text.replace('CONF_CALIBRATION_PROGRESS = "calibration_progress"\n', "")
+            text = cut(text, "    cv.Optional(CONF_CALIBRATION_PROGRESS)", "    **{", keep_end=True)
             text = cut(text, "    if CONF_CALIBRATION_PROGRESS in config:", "hub.set_calibration_progress_sensor)\n")
-        else:
-            text = cut(text, "GATE_COUNT = 16\n", "\n")
-            text = cut(text, "    # Highest energy", "    },\n")
-            text = cut(text, "    gates = [", "await sensor.new_sensor(conf)))\n")
-        write(f"{COMP}/sensor.py", text)
+        write(f"{COMP}/sensor.py", re.sub(r"\n{3,}(?=\w)", "\n\n", text))
 
     if "button.py" in touched:
         text = (src / COMP / "button.py").read_text()
@@ -138,9 +146,10 @@ def main() -> None:
     # The YAML build test keeps the base entities plus this feature's
     yaml = (src / TESTS / "common.yaml").read_text()
     blocks = {
+        "v8": ["      energy_min:\n        name: Gate 0 Energy Min\n      energy_max:\n        name: Gate 0 Energy Max\n"],
         "v5": ["    calibration_running:\n      name: Calibration Running\n",
                "    calibration_progress:\n      name: Calibration Progress\n"],
-        "v6": ["    gate_0:\n      energy:\n        name: Gate 0 Energy\n"
+        "v6": ["    gate_0:\n      energy:\n        name: Gate 0 Energy\n",
                "    gate_15:\n      energy:\n        name: Gate 15 Energy\n"],
         "v7": ["    gate_0:\n      trigger_threshold:\n        name: Gate 0 Trigger Threshold\n"
                "      hold_threshold:\n        name: Gate 0 Hold Threshold\n"

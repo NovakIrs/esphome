@@ -46,6 +46,11 @@ def group_and_name(entity: dict) -> tuple[str, str] | None:
         return "bmp280", base
     if base in ("uptime", "restart", "restart_safe_mode", "shutdown", "restart_with_factory_default_settings"):
         return "esp32", base
+    # wifi-diag.yaml (names "ESP IP Address", "WiFi Signal dB", ...) and esp32-debug.yaml
+    if base.startswith(("esp_", "wifi_")) or base in (
+        "heap_free", "heap_max_block", "loop_time", "cpu_frequency", "device_info", "reset_reason",
+    ):
+        return "esp32", base.removeprefix("esp_")
     if name.lower() in ("presence",):
         return "ld2410s", "presence"
     return "ld2410s", base

@@ -5,7 +5,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 R="$(cd "$HERE/../../../../.." && pwd)"
 LOG="$HERE/../work/logs"; mkdir -p "$LOG"
 source "$R/esphome-ld2410s-dev-2/venv/bin/activate"
-for d in ${@:-v4-factory-reset v5-auto-calibration v6-standard-mode v7-manual-calibration}; do
+for d in ${@:-v4-factory-reset v5-auto-calibration v6-standard-mode v7-manual-calibration v8-limits}; do
   cd "$R/esphome-ld2410s-$d" || continue
   export PYTHONPATH=$PWD
   u=$(script/cpp_unit_test.py ld2410s 2>&1 | grep -aE 'PASSED|FAILED|error:' | tr '\n' ' ')

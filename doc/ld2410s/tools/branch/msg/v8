@@ -1,0 +1,14 @@
+[ld2410s] Add energy limits for each gate
+
+Optional energy_min and energy_max sensors of gate_0 to gate_15 collect
+the range a gate's energy moves in, as a frame for choosing the trigger
+and hold thresholds. The component keeps the last 10 standard frames of
+each gate in whole dB. Once the history is full, every frame takes the
+highest and the lowest value of those 10: energy_min is the lowest such
+peak (the quietest window), energy_max the highest such low (the
+strongest level held for all 10 frames), so a short spike moves neither.
+
+A measurement starts when the standard_output switch is turned on and the
+sensors are unknown while it is off. They are published only when a
+limit moves. The gate sensors of sensor.py now come from one table, so
+energy, energy_min and energy_max share their schema.

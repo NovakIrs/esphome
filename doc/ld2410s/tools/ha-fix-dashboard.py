@@ -27,7 +27,6 @@ RENAME = {
     "sensor.ds_moving_distance2": "sensor.829d5c_ld2410s_target_distance",
     "sensor.ds_2_pressure": "sensor.829d5c_bmp280_pressure",
     "sensor.ds_temperature_2": "sensor.829d5c_bmp280_temperature",
-    "sensor.esp32_829d5c_energy_values": "sensor.829d5c_ld2410s_energy_values",
     "sensor.esp32_829d5c_uptime": "sensor.829d5c_esp32_uptime",
     "switch.esp32_829d5c_restart": "switch.829d5c_esp32_restart",
     "switch.esp32_829d5c_restart_safe_mode": "switch.829d5c_esp32_restart_safe_mode",
@@ -44,6 +43,14 @@ RENAME = {
     "number.esp32_829d5c_status_reporting_frequency": "number.829d5c_ld2410s_status_reporting_frequency",
     "number.esp32_829d5c_distance_reporting_frequency": "number.829d5c_ld2410s_distance_reporting_frequency",
     "select.esp32_829d5c_response_speed": "select.829d5c_ld2410s_response_speed",
+    # wifi-diag.yaml and esp32-debug.yaml, back in the device config since 1. 12. 2026
+    **{
+        f"sensor.esp32_829d5c_{name}": f"sensor.829d5c_esp32_{name}"
+        for name in (
+            "mac_wifi_address", "ip_address", "dns_address", "connected_ssid", "connected_bssid",
+            "wifi_signal_percent", "wifi_signal_db", "latest_scan_results", "device_info",
+        )
+    },
 }
 # Old switch -> new switch with the opposite meaning: state conditions on it are flipped and the card name follows
 INVERTED = {

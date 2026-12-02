@@ -1,0 +1,56 @@
+2024/04/26 09:53:42.935 => CloseSerial: mSerialFile=0xffffffff
+2024/04/26 09:53:42.935 => Prepare Open Serial: Com=\\.\COM8 BaudRate=115200
+2024/04/26 09:53:42.938 => OpenSerial: Com=\\.\COM8 BaudRate=115200, Success=1, mSerialFile=0x000008a8
+2024/04/26 09:53:42.944 => protocol version = 3, send_recv buffer size = 128
+2024/04/26 09:53:43.099 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/04/26 09:53:43.099 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/04/26 09:53:43.105 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/04/26 09:53:43.105 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/04/26 09:53:43.105 => Cancel Read Data
+2024/04/26 09:53:43.105 => CloseSerial: mSerialFile=0x000008a8
+2024/04/26 09:53:49.703 => CloseSerial: mSerialFile=0xffffffff
+2024/04/26 09:53:49.703 => Prepare Open Serial: Com=\\.\COM8 BaudRate=115200
+2024/04/26 09:53:49.706 => OpenSerial: Com=\\.\COM8 BaudRate=115200, Success=1, mSerialFile=0x0000089c
+2024/04/26 09:53:49.707 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/04/26 09:53:49.863 => protocol version = 3, send_recv buffer size = 128
+2024/04/26 09:53:49.879 => ReadVersion Return: v1.0.1_32768.0
+2024/04/26 09:53:49.894 => ReadSerialNumber Return: 12345678
+2024/04/26 09:53:49.913 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/04/26 09:53:51.232 => Start Realtime data show.
+2024/04/26 09:53:51.233 => thread create success, thread handle=0x000008a8, id=8784, name=ReadData
+2024/04/26 09:53:51.233 => thread information, name=ReadData, tid=8784(0x00002250)
+2024/04/26 09:53:53.592 => Cancel Read Data
+2024/04/26 09:53:53.592 => prepare exit thread..., name=ReadData, tid=8784(0x00002250)
+2024/04/26 09:53:53.599 => thread exit, name=ReadData, tid=8784(0x00002250)
+2024/04/26 09:53:53.599 => thread exit over, name=ReadData, tid=8784(0x00002250)
+2024/04/26 09:53:53.611 => Stop Realtime data show.
+2024/04/26 09:55:57.768 => Cancel Read Data
+2024/04/26 09:55:57.768 => CloseSerial: mSerialFile=0x0000089c
+2024/04/26 09:56:00.040 => thread create success, thread handle=0x000008a8, id=15744, name=Download
+2024/04/26 09:56:00.040 => thread information, name=Download, tid=15744(0x00003d80)
+2024/04/26 09:56:00.040 => CloseSerial: mSerialFile=0xffffffff
+2024/04/26 09:56:00.040 => Prepare Open Serial: Com=\\.\COM8 BaudRate=115200
+2024/04/26 09:56:00.042 => OpenSerial: Com=\\.\COM8 BaudRate=115200, Success=1, mSerialFile=0x00000844
+2024/04/26 09:56:00.062 => protocol version = 3, send_recv buffer size = 128
+2024/04/26 09:56:00.127 => protocol version = 3, send_recv buffer size = 128
+2024/04/26 09:56:00.303 => Cancel Read Data
+2024/04/26 09:56:00.303 => CloseSerial: mSerialFile=0x00000844
+2024/04/26 09:56:00.304 => thread exit, name=Download, tid=15744(0x00003d80)
+2024/04/26 09:56:05.319 => thread create success, thread handle=0x000008a8, id=21708, name=Download
+2024/04/26 09:56:05.319 => thread information, name=Download, tid=21708(0x000054cc)
+2024/04/26 09:56:05.320 => CloseSerial: mSerialFile=0xffffffff
+2024/04/26 09:56:05.320 => Prepare Open Serial: Com=\\.\COM8 BaudRate=115200
+2024/04/26 09:56:05.322 => OpenSerial: Com=\\.\COM8 BaudRate=115200, Success=1, mSerialFile=0x0000139c
+2024/04/26 09:56:05.328 => protocol version = 3, send_recv buffer size = 128
+2024/04/26 09:56:05.397 => protocol version = 3, send_recv buffer size = 128
+2024/04/26 09:56:07.397 => CloseSerial: mSerialFile=0x0000139c
+2024/04/26 09:56:07.397 => Prepare Open Serial: Com=\\.\COM8 BaudRate=115200
+2024/04/26 09:56:07.399 => OpenSerial: Com=\\.\COM8 BaudRate=115200, Success=1, mSerialFile=0x00000ed4
+2024/04/26 09:56:20.376 => Cancel Read Data
+2024/04/26 09:56:20.376 => CloseSerial: mSerialFile=0x00000ed4
+2024/04/26 09:56:20.377 => thread exit, name=Download, tid=21708(0x000054cc)
+2024/04/26 09:56:34.963 => Cancel Read Data
+2024/04/26 09:56:34.969 => Stop Realtime data show.
+2024/04/26 09:56:34.975 => Cancel Read Data
+2024/04/26 09:56:34.975 => CloseSerial: mSerialFile=0xffffffff
+2024/04/26 09:56:34.975 => CloseSerial: mSerialFile=0xffffffff

@@ -1,0 +1,40 @@
+2024/08/02 15:54:49.156 [I]=> thread create success, thread handle=0x00000ae0, id=29996, name=Download
+2024/08/02 15:54:49.156 [I]=> thread information, name=Download, tid=29996(0x0000752c)
+2024/08/02 15:54:49.161 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/02 15:54:49.161 [I]=> Prepare Open Serial: Com=\\.\COM27 BaudRate=115200
+2024/08/02 15:54:49.165 [I]=> OpenSerial: Com=\\.\COM27 BaudRate=115200, Success=1, mSerialFile=0x00000aec
+2024/08/02 15:54:49.192 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/02 15:54:49.271 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/02 15:54:49.461 [I]=> Cancel Read Data
+2024/08/02 15:54:49.461 [I]=> CloseSerial: mSerialFile=0x00000aec
+2024/08/02 15:54:49.466 [I]=> thread exit, name=Download, tid=29996(0x0000752c)
+2024/08/02 15:54:59.934 [I]=> thread create success, thread handle=0x00000ae0, id=29232, name=Download
+2024/08/02 15:54:59.935 [I]=> thread information, name=Download, tid=29232(0x00007230)
+2024/08/02 15:54:59.937 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/02 15:54:59.937 [I]=> Prepare Open Serial: Com=\\.\COM27 BaudRate=115200
+2024/08/02 15:54:59.938 [I]=> OpenSerial: Com=\\.\COM27 BaudRate=115200, Success=1, mSerialFile=0x000012b0
+2024/08/02 15:54:59.945 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/02 15:55:00.026 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/02 15:55:02.035 [I]=> CloseSerial: mSerialFile=0x000012b0
+2024/08/02 15:55:02.035 [I]=> Prepare Open Serial: Com=\\.\COM27 BaudRate=115200
+2024/08/02 15:55:02.037 [I]=> OpenSerial: Com=\\.\COM27 BaudRate=115200, Success=1, mSerialFile=0x00000e10
+2024/08/02 15:55:15.002 [I]=> Cancel Read Data
+2024/08/02 15:55:15.002 [I]=> CloseSerial: mSerialFile=0x00000e10
+2024/08/02 15:55:15.005 [I]=> thread exit, name=Download, tid=29232(0x00007230)
+2024/08/02 16:47:24.056 [I]=> Cancel Read Data
+2024/08/02 16:47:24.063 [I]=> Stop Realtime data show.
+2024/08/02 16:47:30.560 [I]=> thread create success, thread handle=0x00000ae0, id=23356, name=Download
+2024/08/02 16:47:30.561 [I]=> thread information, name=Download, tid=23356(0x00005b3c)
+2024/08/02 16:47:30.562 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/02 16:47:30.562 [I]=> Prepare Open Serial: Com=\\.\COM27 BaudRate=115200
+2024/08/02 16:47:30.564 [I]=> OpenSerial: Com=\\.\COM27 BaudRate=115200, Success=1, mSerialFile=0x0000106c
+2024/08/02 16:47:30.572 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/02 16:47:30.652 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/02 16:47:31.175 [I]=> Cancel Read Data
+2024/08/02 16:47:31.175 [I]=> CloseSerial: mSerialFile=0x0000106c
+2024/08/02 16:47:31.180 [I]=> thread exit, name=Download, tid=23356(0x00005b3c)
+2024/08/05 14:38:06.559 [I]=> Cancel Read Data
+2024/08/05 14:38:06.566 [I]=> Stop Realtime data show.
+2024/08/05 14:38:06.572 [I]=> Cancel Read Data
+2024/08/05 14:38:06.572 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/05 14:38:06.572 [I]=> CloseSerial: mSerialFile=0xffffffff

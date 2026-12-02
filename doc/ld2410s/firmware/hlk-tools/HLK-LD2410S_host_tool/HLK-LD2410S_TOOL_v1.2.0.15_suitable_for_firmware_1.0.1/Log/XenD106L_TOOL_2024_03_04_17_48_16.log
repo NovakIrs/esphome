@@ -1,0 +1,14 @@
+2024/03/04 17:48:19.515 => CloseSerial: mSerialFile=0xffffffff
+2024/03/04 17:48:19.515 => Prepare Open Serial: Com=\\.\COM6 BaudRate=115200
+2024/03/04 17:48:19.552 => OpenSerial: Com=\\.\COM6 BaudRate=115200, Success=1, mSerialFile=0x00000960
+2024/03/04 17:48:21.559 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/03/04 17:48:23.715 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/03/04 17:48:23.721 => protocol version = 3, send_recv buffer size = 128
+2024/03/04 17:48:25.732 => CRadarProtocolDevice::ReadVersion: CMDID(0x0000) failed with:A001
+2024/03/04 17:48:25.732 => Cancel Read Data
+2024/03/04 17:48:25.732 => CloseSerial: mSerialFile=0x00000960
+2024/03/04 17:48:27.410 => Cancel Read Data
+2024/03/04 17:48:27.413 => Stop Realtime data show.
+2024/03/04 17:48:27.426 => Cancel Read Data
+2024/03/04 17:48:27.426 => CloseSerial: mSerialFile=0xffffffff
+2024/03/04 17:48:27.426 => CloseSerial: mSerialFile=0xffffffff

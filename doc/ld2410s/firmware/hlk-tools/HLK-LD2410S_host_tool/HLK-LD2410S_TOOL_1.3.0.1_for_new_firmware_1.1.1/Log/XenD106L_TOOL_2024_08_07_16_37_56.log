@@ -1,0 +1,41 @@
+2024/08/07 16:37:59.222 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 16:37:59.222 [I]=> Prepare Open Serial: Com=\\.\COM27 BaudRate=115200
+2024/08/07 16:37:59.226 [I]=> OpenSerial: Com=\\.\COM27 BaudRate=115200, Success=1, mSerialFile=0x00000af8
+2024/08/07 16:37:59.229 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/08/07 16:37:59.393 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:37:59.408 [I]=> ReadVersion Return: v1.1.1_32768.0
+2024/08/07 16:37:59.511 [I]=> ReadSerialNumber Return: 12345678
+2024/08/07 16:37:59.615 [I]=> RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/08/07 16:37:59.723 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/08/07 16:37:59.832 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/08/07 16:38:21.687 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 16:38:21.838 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 16:38:21.838 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 16:38:21.838 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 16:38:21.838 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 16:38:21.838 [I]=> WriteOnePacket write 0 bytes, total need write 48, has write 0
+2024/08/07 16:38:21.838 [I]=> RadarOperatorConfig_WriteDetectSetting, result: Failed
+2024/08/07 16:38:21.838 [I]=> WriteOnePacket write 0 bytes, total need write 12, has write 0
+2024/08/07 16:38:26.814 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 16:38:26.972 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 16:38:26.972 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 16:38:26.972 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 16:38:26.972 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 16:38:26.972 [I]=> WriteOnePacket write 0 bytes, total need write 48, has write 0
+2024/08/07 16:38:26.972 [I]=> RadarOperatorConfig_WriteDetectSetting, result: Failed
+2024/08/07 16:38:26.972 [I]=> WriteOnePacket write 0 bytes, total need write 12, has write 0
+2024/08/07 16:38:35.831 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 16:38:35.981 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 16:38:35.981 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 16:38:35.981 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 16:38:35.981 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 16:38:35.981 [I]=> WriteOnePacket write 0 bytes, total need write 48, has write 0
+2024/08/07 16:38:35.981 [I]=> RadarOperatorConfig_WriteDetectSetting, result: Failed
+2024/08/07 16:38:35.981 [I]=> WriteOnePacket write 0 bytes, total need write 12, has write 0
+2024/08/07 16:38:38.038 [I]=> Cancel Read Data
+2024/08/07 16:38:38.045 [I]=> Stop Realtime data show.
+2024/08/07 16:38:38.051 [I]=> Cancel Read Data
+2024/08/07 16:38:38.051 [I]=> CloseSerial: mSerialFile=0x00000af8
+2024/08/07 16:38:38.051 [I]=> Cancel Read Data
+2024/08/07 16:38:38.051 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 16:38:38.051 [I]=> CloseSerial: mSerialFile=0xffffffff

@@ -1,0 +1,10 @@
+2024/08/07 17:11:03.816 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 17:11:03.816 [I]=> Prepare Open Serial: Com=\\.\COM27 BaudRate=115200
+2024/08/07 17:11:03.816 [I]=> Open \\.\COM27 failed:5
+2024/08/07 17:11:03.816 [I]=> OpenSerial: Com=\\.\COM27 BaudRate=115200, Success=0, mSerialFile=0xffffffff
+2024/08/07 17:11:03.816 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 17:11:05.563 [I]=> Cancel Read Data
+2024/08/07 17:11:05.569 [I]=> Stop Realtime data show.
+2024/08/07 17:11:05.574 [I]=> Cancel Read Data
+2024/08/07 17:11:05.574 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 17:11:05.574 [I]=> CloseSerial: mSerialFile=0xffffffff

@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<AppConfig
+	ReplayInterval="500"
+	LANGUAGE="ENG"
+	SaveData="0"
+	BaudRate="115200"
+	LastReplayFile="E:\雷达模块资料\2410S\HLK-LD2410S_TOOL(v1.2.0.15)\HLK-LD2410S_TOOL\SaveData\RadarData.dat"
+	SaveDataPath="E:\雷达模块资料\2410S\HLK-LD2410S_TOOL(v1.2.0.15)\HLK-LD2410S_TOOL\SaveData">
+	<ParamSetting
+		RangeResolution="0.70"
+		DetectRangeMin="0.00"
+		DetectRangeMax="0.70"
+		ResponseFreq="1.0"
+		StateReportFreq="8.0"
+		RangeReportFreq="8.0"
+		ObjectDisappearReportTime="10"
+		Gate0TriggerSensing="50"
+		Gate8TriggerSNR="11"
+		Gate1TriggerSensing="46"
+		Gate9TriggerSNR="11"
+		Gate2TriggerSensing="34"
+		Gate10TriggerSNR="11"
+		Gate3TriggerSensing="32"
+		Gate11TriggerSNR="11"
+		Gate4TriggerSensing="32"
+		Gate12TriggerSNR="11"
+		Gate5TriggerSensing="31"
+		Gate13TriggerSNR="11"
+		Gate6TriggerSensing="31"
+		Gate14TriggerSNR="11"
+		Gate7TriggerSensing="31"
+		Gate15TriggerSNR="11"
+		Gate0HoldSensing="50"
+		Gate8HoldSNR="10"
+		Gate1HoldSensing="41"
+		Gate9HoldSNR="10"
+		Gate2HoldSensing="31"
+		Gate10HoldSNR="10"
+		Gate3HoldSensing="29"
+		Gate11HoldSNR="10"
+		Gate4HoldSensing="29"
+		Gate12HoldSNR="10"
+		Gate5HoldSensing="28"
+		Gate13HoldSNR="10"
+		Gate6HoldSensing="28"
+		Gate14HoldSNR="10"
+		Gate7HoldSensing="28"
+		Gate15HoldSNR="10" />
+	<ObjectInfo
+		WaveWnd_StateHeight="50"
+		WaveWnd_NobodyColor="0xff15bc59"
+		WaveWnd_MotionColor="0xfffc5d45"
+		WaveWnd_MotionlessColor="0xff3478ff"
+		DistanceWaveWnd_WaveLineWidth="5" />
+	<Download
+		DownloadFilePath="E:\HLK资料汇总\雷达模块资料\2410S\HLK-LD2410S_(1.1.1) (2)\HLK-LD2410S_(1.1.1)\2410S新固件（V1.1.1）\HLK-LD2410S_APP_v1.1.1.bin" />
+</AppConfig>

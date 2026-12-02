@@ -1,0 +1,5 @@
+2023/11/29 18:24:16.890 => Cancel Read Data
+2023/11/29 18:24:16.892 => Stop Realtime data show.
+2023/11/29 18:24:16.892 => Cancel Read Data
+2023/11/29 18:24:16.892 => CloseSerial: mSerialFile=0xffffffff
+2023/11/29 18:24:16.892 => CloseSerial: mSerialFile=0xffffffff

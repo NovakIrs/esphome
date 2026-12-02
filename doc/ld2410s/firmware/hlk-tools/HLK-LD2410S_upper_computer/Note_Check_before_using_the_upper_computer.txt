@@ -1,0 +1,8 @@
+For the method to check the version number, please refer to the 2410S User Manual.For instructions on viewing the version number, please refer to the 2410S User Manual.
+
+HLK-LD2410S_TOOL_v1.2.0.15 (Suitable for Firmware Version 1.0.1)HLK-LD2410S_TOOL_v1.2.0.15 (Compatible with Firmware 1.0.1)
+This version of the host computer is only compatible with firmware versions 1.1.0 and 1.0.1.This version of the host computer is only compatible with firmware versions 1.1.0 and 1.0.1.
+
+
+HLK-LD2410S_TOOL_1.3.0.1 (for use with new firmware version 1.1.1)HLK-LD2410S_TOOL_1.3.0.1 (for use with new firmware version 1.1.1)
+This version of the host computer is only compatible with firmware versions 1.1.1 and later. Currently, all modules sold are running firmware version 1.1.1, so you can directly download and use this version of the host computer.

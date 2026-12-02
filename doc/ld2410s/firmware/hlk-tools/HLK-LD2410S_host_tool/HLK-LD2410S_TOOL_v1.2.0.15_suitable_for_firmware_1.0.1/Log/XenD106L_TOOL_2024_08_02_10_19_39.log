@@ -1,0 +1,28 @@
+2024/08/02 10:19:44.147 => CloseSerial: mSerialFile=0xffffffff
+2024/08/02 10:19:44.147 => Prepare Open Serial: Com=\\.\COM25 BaudRate=115200
+2024/08/02 10:19:44.149 => OpenSerial: Com=\\.\COM25 BaudRate=115200, Success=1, mSerialFile=0x00000afc
+2024/08/02 10:19:44.155 => protocol version = 3, send_recv buffer size = 128
+2024/08/02 10:19:44.318 => protocol version = 3, send_recv buffer size = 128
+2024/08/02 10:19:44.333 => ReadVersion Return: v1.0.1_32768.0
+2024/08/02 10:19:44.348 => ReadSerialNumber Return: 12345678
+2024/08/02 10:19:44.369 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/08/02 10:19:46.940 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/08/02 10:19:47.110 => protocol version = 3, send_recv buffer size = 128
+2024/08/02 10:19:47.128 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/08/02 10:19:47.146 => RadarOperatorConfig_ReadTriggerSensing, result: Success
+2024/08/02 10:19:47.165 => RadarOperatorConfig_ReadTriggerSNR, result: Success
+2024/08/02 10:19:47.184 => RadarOperatorConfig_ReadHoldSensing, result: Success
+2024/08/02 10:19:47.203 => RadarOperatorConfig_ReadHoldSNR, result: Success
+2024/08/02 10:19:48.676 => Start Realtime data show.
+2024/08/02 10:19:48.677 => thread create success, thread handle=0x00000a0c, id=25256, name=ReadData
+2024/08/02 10:19:48.678 => thread information, name=ReadData, tid=25256(0x000062a8)
+2024/08/02 10:23:46.416 => Cancel Read Data
+2024/08/02 10:23:46.416 => prepare exit thread..., name=ReadData, tid=25256(0x000062a8)
+2024/08/02 10:23:46.417 => thread exit, name=ReadData, tid=25256(0x000062a8)
+2024/08/02 10:23:46.421 => thread exit over, name=ReadData, tid=25256(0x000062a8)
+2024/08/02 10:23:46.432 => Stop Realtime data show.
+2024/08/02 10:23:46.433 => Cancel Read Data
+2024/08/02 10:23:46.445 => Stop Realtime data show.
+2024/08/02 10:23:46.450 => Cancel Read Data
+2024/08/02 10:23:46.450 => CloseSerial: mSerialFile=0xffffffff
+2024/08/02 10:23:46.450 => CloseSerial: mSerialFile=0xffffffff

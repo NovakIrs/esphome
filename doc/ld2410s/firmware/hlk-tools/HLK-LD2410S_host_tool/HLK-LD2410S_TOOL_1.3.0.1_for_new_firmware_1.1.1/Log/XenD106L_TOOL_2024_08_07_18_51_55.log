@@ -1,0 +1,105 @@
+2024/08/07 18:52:07.837 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 18:52:07.837 [I]=> Prepare Open Serial: Com=\\.\COM27 BaudRate=115200
+2024/08/07 18:52:07.839 [I]=> OpenSerial: Com=\\.\COM27 BaudRate=115200, Success=1, mSerialFile=0x00000a00
+2024/08/07 18:52:07.846 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:52:08.005 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:52:08.021 [I]=> ReadVersion Return: v1.1.1_32768.0
+2024/08/07 18:52:08.124 [I]=> ReadSerialNumber Return: 12345678
+2024/08/07 18:52:08.228 [I]=> RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/08/07 18:52:08.337 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/08/07 18:52:08.445 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/08/07 18:52:09.200 [I]=> Start Realtime data show.
+2024/08/07 18:52:09.200 [I]=> thread create success, thread handle=0x00000ae0, id=74516, name=ReadData
+2024/08/07 18:52:09.201 [I]=> thread information, name=ReadData, tid=74516(0x00012314)
+2024/08/07 18:52:09.207 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:52:09.369 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:52:10.174 [I]=> Cancel Read Data
+2024/08/07 18:52:10.174 [I]=> prepare exit thread..., name=ReadData, tid=74516(0x00012314)
+2024/08/07 18:52:10.181 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:52:10.360 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:52:10.673 [I]=> thread exit, name=ReadData, tid=74516(0x00012314)
+2024/08/07 18:52:10.673 [I]=> thread exit over, name=ReadData, tid=74516(0x00012314)
+2024/08/07 18:52:10.689 [I]=> Stop Realtime data show.
+2024/08/07 18:52:13.609 [I]=> Start Realtime data show.
+2024/08/07 18:52:13.609 [I]=> thread create success, thread handle=0x00000b18, id=72948, name=ReadData
+2024/08/07 18:52:13.610 [I]=> thread information, name=ReadData, tid=72948(0x00011cf4)
+2024/08/07 18:52:13.615 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:52:13.774 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:52:14.561 [I]=> Cancel Read Data
+2024/08/07 18:52:14.561 [I]=> prepare exit thread..., name=ReadData, tid=72948(0x00011cf4)
+2024/08/07 18:52:14.575 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:52:14.754 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:52:15.065 [I]=> thread exit, name=ReadData, tid=72948(0x00011cf4)
+2024/08/07 18:52:15.066 [I]=> thread exit over, name=ReadData, tid=72948(0x00011cf4)
+2024/08/07 18:52:15.075 [I]=> Stop Realtime data show.
+2024/08/07 18:52:23.495 [I]=> Start Realtime data show.
+2024/08/07 18:52:23.495 [I]=> thread create success, thread handle=0x00000b08, id=72660, name=ReadData
+2024/08/07 18:52:23.495 [I]=> thread information, name=ReadData, tid=72660(0x00011bd4)
+2024/08/07 18:52:23.501 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:52:23.665 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:52:26.399 [I]=> Cancel Read Data
+2024/08/07 18:52:26.399 [I]=> prepare exit thread..., name=ReadData, tid=72660(0x00011bd4)
+2024/08/07 18:52:26.411 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:52:26.573 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:52:26.887 [I]=> thread exit, name=ReadData, tid=72660(0x00011bd4)
+2024/08/07 18:52:26.888 [I]=> thread exit over, name=ReadData, tid=72660(0x00011bd4)
+2024/08/07 18:52:26.896 [I]=> Stop Realtime data show.
+2024/08/07 18:52:33.862 [I]=> Start Realtime data show.
+2024/08/07 18:52:33.863 [I]=> thread create success, thread handle=0x00000b94, id=69720, name=ReadData
+2024/08/07 18:52:33.863 [I]=> thread information, name=ReadData, tid=69720(0x00011058)
+2024/08/07 18:52:33.863 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:34.009 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:34.009 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:34.010 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:34.010 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:34.010 [I]=> WriteOnePacket write 0 bytes, total need write 18, has write 0
+2024/08/07 18:52:34.010 [I]=> WriteOnePacket write 0 bytes, total need write 12, has write 0
+2024/08/07 18:52:38.525 [I]=> Cancel Read Data
+2024/08/07 18:52:38.525 [I]=> prepare exit thread..., name=ReadData, tid=69720(0x00011058)
+2024/08/07 18:52:38.525 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:38.686 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:38.686 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:38.686 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:38.686 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:38.686 [I]=> WriteOnePacket write 0 bytes, total need write 18, has write 0
+2024/08/07 18:52:38.686 [I]=> WriteOnePacket write 0 bytes, total need write 12, has write 0
+2024/08/07 18:52:38.794 [I]=> thread exit, name=ReadData, tid=69720(0x00011058)
+2024/08/07 18:52:38.794 [I]=> thread exit over, name=ReadData, tid=69720(0x00011058)
+2024/08/07 18:52:38.803 [I]=> Stop Realtime data show.
+2024/08/07 18:52:39.542 [I]=> Start Realtime data show.
+2024/08/07 18:52:39.542 [I]=> thread create success, thread handle=0x00000b14, id=74596, name=ReadData
+2024/08/07 18:52:39.542 [I]=> thread information, name=ReadData, tid=74596(0x00012364)
+2024/08/07 18:52:39.542 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:39.704 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:39.704 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:39.704 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:39.704 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:39.704 [I]=> WriteOnePacket write 0 bytes, total need write 18, has write 0
+2024/08/07 18:52:39.704 [I]=> WriteOnePacket write 0 bytes, total need write 12, has write 0
+2024/08/07 18:52:41.286 [I]=> Cancel Read Data
+2024/08/07 18:52:41.286 [I]=> prepare exit thread..., name=ReadData, tid=74596(0x00012364)
+2024/08/07 18:52:41.286 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:41.435 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:41.435 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:41.435 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:41.435 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:41.435 [I]=> WriteOnePacket write 0 bytes, total need write 18, has write 0
+2024/08/07 18:52:41.435 [I]=> WriteOnePacket write 0 bytes, total need write 12, has write 0
+2024/08/07 18:52:41.541 [I]=> thread exit, name=ReadData, tid=74596(0x00012364)
+2024/08/07 18:52:41.541 [I]=> thread exit over, name=ReadData, tid=74596(0x00012364)
+2024/08/07 18:52:41.550 [I]=> Stop Realtime data show.
+2024/08/07 18:52:42.542 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:42.694 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:42.694 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:42.694 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:42.694 [I]=> WriteOnePacket write 0 bytes, total need write 14, has write 0
+2024/08/07 18:52:42.694 [I]=> WriteOnePacket write 0 bytes, total need write 48, has write 0
+2024/08/07 18:52:42.694 [I]=> RadarOperatorConfig_WriteDetectSetting, result: Failed
+2024/08/07 18:52:42.694 [I]=> WriteOnePacket write 0 bytes, total need write 12, has write 0
+2024/08/07 18:53:08.703 [I]=> Cancel Read Data
+2024/08/07 18:53:08.708 [I]=> Stop Realtime data show.
+2024/08/07 18:53:08.712 [I]=> Cancel Read Data
+2024/08/07 18:53:08.712 [I]=> CloseSerial: mSerialFile=0x00000a00
+2024/08/07 18:53:08.714 [I]=> Cancel Read Data
+2024/08/07 18:53:08.714 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 18:53:08.714 [I]=> CloseSerial: mSerialFile=0xffffffff

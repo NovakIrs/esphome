@@ -1,0 +1,21 @@
+2024/03/06 19:59:39.682 => CloseSerial: mSerialFile=0xffffffff
+2024/03/06 19:59:39.683 => Prepare Open Serial: Com=\\.\COM18 BaudRate=115200
+2024/03/06 19:59:39.684 => OpenSerial: Com=\\.\COM18 BaudRate=115200, Success=1, mSerialFile=0x00000ab8
+2024/03/06 19:59:39.692 => protocol version = 2, send_recv buffer size = 32
+2024/03/06 19:59:39.857 => protocol version = 2, send_recv buffer size = 32
+2024/03/06 19:59:39.866 => ReadVersion Return: v1.5.9_0.0
+2024/03/06 19:59:39.874 => ReadSerialNumber Return: FFFFFFFF
+2024/03/06 19:59:39.884 => CRadarProtocolDevice::GetParameter: CMDID(0x0071) failed with:A004
+2024/03/06 19:59:39.884 => RadarOperatorConfig_ReadDetectSetting, result: Failed.
+2024/03/06 19:59:47.722 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/03/06 19:59:47.884 => protocol version = 2, send_recv buffer size = 32
+2024/03/06 19:59:47.896 => RadarOperatorConfig_WriteDetectSetting, result: Success
+2024/03/06 19:59:49.899 => CRadarProtocolDevice::SetParameter: CMDID(0x0072) failed with:A001
+2024/03/06 19:59:49.899 => RadarOperatorConfig_WriteTriggerSensing, result: Failed
+2024/03/06 20:02:15.369 => Cancel Read Data
+2024/03/06 20:02:15.371 => Stop Realtime data show.
+2024/03/06 20:02:15.374 => Cancel Read Data
+2024/03/06 20:02:15.375 => CloseSerial: mSerialFile=0x00000ab8
+2024/03/06 20:02:15.376 => Cancel Read Data
+2024/03/06 20:02:15.376 => CloseSerial: mSerialFile=0xffffffff
+2024/03/06 20:02:15.376 => CloseSerial: mSerialFile=0xffffffff

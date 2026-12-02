@@ -32,10 +32,11 @@ firmware/
 │   │          tool notice .txt (zh); names: <title>-<lang>-<version>, lang = en|zh
 │   └── md/    Markdown conversions, figures in md/img/; Chinese editions are a translation or a list of
 │              differences from the English one
-├── hlk-tools/                    ← downloaded tools and archives, byte-for-byte: HLK tool 1.3.0.1 English
-│                                   (unpacked), upper computer.zip, hlktech.com archives (tool, reference
-│                                   code, firmware, older versions), 3D model, SHA256SUMS-hlktech.com-2026-11-29
-│                                   (local paths); file names are English, original names in doc/md/
+├── hlk-tools/                    ← downloaded tools, archives extracted (zips not kept; each file byte-for-byte):
+│                                   HLK tool 1.3.0.1 English, upper computer (Drive), hlktech.com host tool,
+│                                   reference code, firmware, older versions, 3D model; identical tool folders
+│                                   kept once (host_tool/); SHA256SUMS-hlktech.com-2026-11-29 = hashes of the
+│                                   downloaded zips; file names are English, original names in doc/md/
 ├── decompiled/
 │   ├── fw_disasm_functions.txt           annotated disassembly of all identified functions
 │   ├── rw_section_0x20000000.bin         decompressed RW data image (0x20000000..+0x288)

@@ -1,0 +1,10 @@
+2024/02/27 09:19:13.756 => CloseSerial: mSerialFile=0xffffffff
+2024/02/27 09:19:13.756 => Prepare Open Serial: Com=\\.\COM4 BaudRate=115200
+2024/02/27 09:19:13.757 => Open \\.\COM4 failed:2
+2024/02/27 09:19:13.757 => OpenSerial: Com=\\.\COM4 BaudRate=115200, Success=0, mSerialFile=0xffffffff
+2024/02/27 09:19:13.757 => CloseSerial: mSerialFile=0xffffffff
+2024/02/27 09:19:17.044 => Cancel Read Data
+2024/02/27 09:19:17.046 => Stop Realtime data show.
+2024/02/27 09:19:17.056 => Cancel Read Data
+2024/02/27 09:19:17.056 => CloseSerial: mSerialFile=0xffffffff
+2024/02/27 09:19:17.056 => CloseSerial: mSerialFile=0xffffffff

@@ -1,0 +1,35 @@
+2024/08/02 15:01:50.603 => CloseSerial: mSerialFile=0xffffffff
+2024/08/02 15:01:50.604 => Prepare Open Serial: Com=\\.\COM25 BaudRate=115200
+2024/08/02 15:01:50.607 => OpenSerial: Com=\\.\COM25 BaudRate=115200, Success=1, mSerialFile=0x00000aec
+2024/08/02 15:01:52.611 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/08/02 15:01:54.769 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/08/02 15:01:56.770 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/08/02 15:01:58.772 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/08/02 15:02:00.774 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/08/02 15:02:00.774 => Cancel Read Data
+2024/08/02 15:02:00.774 => CloseSerial: mSerialFile=0x00000aec
+2024/08/02 15:02:04.026 => CloseSerial: mSerialFile=0xffffffff
+2024/08/02 15:02:04.026 => Prepare Open Serial: Com=\\.\COM24 BaudRate=115200
+2024/08/02 15:02:04.029 => OpenSerial: Com=\\.\COM24 BaudRate=115200, Success=1, mSerialFile=0x00000af4
+2024/08/02 15:02:04.036 => protocol version = 3, send_recv buffer size = 128
+2024/08/02 15:02:04.191 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/08/02 15:02:04.191 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/08/02 15:02:04.197 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/08/02 15:02:04.197 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/08/02 15:02:04.197 => Cancel Read Data
+2024/08/02 15:02:04.197 => CloseSerial: mSerialFile=0x00000af4
+2024/08/02 15:02:07.305 => CloseSerial: mSerialFile=0xffffffff
+2024/08/02 15:02:07.305 => Prepare Open Serial: Com=\\.\COM5 BaudRate=115200
+2024/08/02 15:02:07.368 => OpenSerial: Com=\\.\COM5 BaudRate=115200, Success=1, mSerialFile=0x00000af0
+2024/08/02 15:02:07.406 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/08/02 15:02:07.591 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/08/02 15:02:07.591 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/08/02 15:02:07.592 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/08/02 15:02:07.592 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/08/02 15:02:07.592 => Cancel Read Data
+2024/08/02 15:02:07.592 => CloseSerial: mSerialFile=0x00000af0
+2024/08/02 15:02:09.528 => Cancel Read Data
+2024/08/02 15:02:09.532 => Stop Realtime data show.
+2024/08/02 15:02:09.543 => Cancel Read Data
+2024/08/02 15:02:09.543 => CloseSerial: mSerialFile=0xffffffff
+2024/08/02 15:02:09.543 => CloseSerial: mSerialFile=0xffffffff

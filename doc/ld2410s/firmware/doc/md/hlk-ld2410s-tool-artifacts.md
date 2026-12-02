@@ -1,7 +1,8 @@
 # HLK-LD2410S host tool — what its config and log files reveal
 
 - **Source:** public Google Drive folder <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg>,
-  archive `HLK-LD2410S upper computer.zip` ([local copy](<../../hlk-tools/HLK-LD2410S upper computer.zip>)), folder
+  archive `HLK-LD2410S upper computer.zip` (extracted to [HLK-LD2410S_upper_computer/](../../hlk-tools/HLK-LD2410S_upper_computer/); its tool folders are
+  identical to those in [HLK-LD2410S_host_tool/](../../hlk-tools/HLK-LD2410S_host_tool/) and are kept only there), folder
   `HLK-LD2410S上位机工具/HLK-LD2410S_TOOL_1.3.0.1（suitable to 1.1.1 firmware）/`
   ("HLK-LD2410S host computer tool" [translated]). An extracted copy of this v1.3.0.1 tool
   (same `HLK-LD2410S_TOOL.exe`) is in

@@ -1,0 +1,75 @@
+2024/08/07 16:40:29.742 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 16:40:29.742 [I]=> Prepare Open Serial: Com=\\.\COM27 BaudRate=115200
+2024/08/07 16:40:29.745 [I]=> OpenSerial: Com=\\.\COM27 BaudRate=115200, Success=1, mSerialFile=0x00000ae0
+2024/08/07 16:40:29.752 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:40:29.905 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:40:29.920 [I]=> ReadVersion Return: v1.1.1_32768.0
+2024/08/07 16:40:30.024 [I]=> ReadSerialNumber Return: 12345678
+2024/08/07 16:40:30.129 [I]=> RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/08/07 16:40:30.237 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/08/07 16:40:30.345 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/08/07 16:40:31.595 [I]=> Start Realtime data show.
+2024/08/07 16:40:31.595 [I]=> thread create success, thread handle=0x00000adc, id=42084, name=ReadData
+2024/08/07 16:40:31.596 [I]=> thread information, name=ReadData, tid=42084(0x0000a464)
+2024/08/07 16:40:31.602 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:40:31.782 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:40:33.383 [I]=> Cancel Read Data
+2024/08/07 16:40:33.383 [I]=> prepare exit thread..., name=ReadData, tid=42084(0x0000a464)
+2024/08/07 16:40:33.418 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:40:33.596 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:40:33.908 [I]=> thread exit, name=ReadData, tid=42084(0x0000a464)
+2024/08/07 16:40:33.909 [I]=> thread exit over, name=ReadData, tid=42084(0x0000a464)
+2024/08/07 16:40:33.918 [I]=> Stop Realtime data show.
+2024/08/07 16:40:35.395 [I]=> Start Realtime data show.
+2024/08/07 16:40:35.395 [I]=> thread create success, thread handle=0x00000b2c, id=45976, name=ReadData
+2024/08/07 16:40:35.395 [I]=> thread information, name=ReadData, tid=45976(0x0000b398)
+2024/08/07 16:40:35.400 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:40:35.575 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:41:33.940 [I]=> Cancel Read Data
+2024/08/07 16:41:33.940 [I]=> prepare exit thread..., name=ReadData, tid=45976(0x0000b398)
+2024/08/07 16:41:33.951 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:41:34.116 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:41:34.432 [I]=> thread exit, name=ReadData, tid=45976(0x0000b398)
+2024/08/07 16:41:34.433 [I]=> thread exit over, name=ReadData, tid=45976(0x0000b398)
+2024/08/07 16:41:34.441 [I]=> Stop Realtime data show.
+2024/08/07 16:41:40.420 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:41:40.594 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:41:40.726 [I]=> RadarOperatorConfig_WriteDetectSetting, result: Success
+2024/08/07 16:41:40.858 [I]=> RadarOperatorConfig_WriteTriggerThreshold, result: Success
+2024/08/07 16:41:40.991 [I]=> RadarOperatorConfig_WriteHoldThreshold, result: Success
+2024/08/07 16:41:42.864 [I]=> Start Realtime data show.
+2024/08/07 16:41:42.864 [I]=> thread create success, thread handle=0x00000b1c, id=45148, name=ReadData
+2024/08/07 16:41:42.864 [I]=> thread information, name=ReadData, tid=45148(0x0000b05c)
+2024/08/07 16:41:42.870 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:41:43.039 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:43:53.376 [I]=> Cancel Read Data
+2024/08/07 16:43:53.377 [I]=> prepare exit thread..., name=ReadData, tid=45148(0x0000b05c)
+2024/08/07 16:43:53.385 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:43:53.565 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:43:53.877 [I]=> thread exit, name=ReadData, tid=45148(0x0000b05c)
+2024/08/07 16:43:53.877 [I]=> thread exit over, name=ReadData, tid=45148(0x0000b05c)
+2024/08/07 16:43:53.888 [I]=> Stop Realtime data show.
+2024/08/07 16:43:58.365 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:43:58.533 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:43:58.664 [I]=> RadarOperatorConfig_WriteDetectSetting, result: Success
+2024/08/07 16:43:58.798 [I]=> RadarOperatorConfig_WriteTriggerThreshold, result: Success
+2024/08/07 16:43:58.930 [I]=> RadarOperatorConfig_WriteHoldThreshold, result: Success
+2024/08/07 16:44:01.105 [I]=> Start Realtime data show.
+2024/08/07 16:44:01.105 [I]=> thread create success, thread handle=0x00000bf0, id=13028, name=ReadData
+2024/08/07 16:44:01.105 [I]=> thread information, name=ReadData, tid=13028(0x000032e4)
+2024/08/07 16:44:01.111 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:44:01.277 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:50:43.269 [I]=> Cancel Read Data
+2024/08/07 16:50:43.269 [I]=> prepare exit thread..., name=ReadData, tid=13028(0x000032e4)
+2024/08/07 16:50:43.282 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:50:43.447 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:50:43.763 [I]=> thread exit, name=ReadData, tid=13028(0x000032e4)
+2024/08/07 16:50:43.763 [I]=> thread exit over, name=ReadData, tid=13028(0x000032e4)
+2024/08/07 16:50:43.769 [I]=> Stop Realtime data show.
+2024/08/07 16:50:43.769 [I]=> Cancel Read Data
+2024/08/07 16:50:43.774 [I]=> Stop Realtime data show.
+2024/08/07 16:50:43.778 [I]=> Cancel Read Data
+2024/08/07 16:50:43.778 [I]=> CloseSerial: mSerialFile=0x00000ae0
+2024/08/07 16:50:43.779 [I]=> Cancel Read Data
+2024/08/07 16:50:43.779 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 16:50:43.779 [I]=> CloseSerial: mSerialFile=0xffffffff

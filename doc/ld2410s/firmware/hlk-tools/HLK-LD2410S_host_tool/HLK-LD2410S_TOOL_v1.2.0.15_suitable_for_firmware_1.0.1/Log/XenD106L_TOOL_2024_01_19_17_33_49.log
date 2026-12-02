@@ -1,0 +1,45 @@
+2024/01/19 18:01:37.156 => CloseSerial: mSerialFile=0xffffffff
+2024/01/19 18:01:37.156 => Prepare Open Serial: Com=\\.\COM18 BaudRate=115200
+2024/01/19 18:01:37.159 => OpenSerial: Com=\\.\COM18 BaudRate=115200, Success=1, mSerialFile=0x00000990
+2024/01/19 18:01:37.165 => protocol version = 3, send_recv buffer size = 128
+2024/01/19 18:01:37.334 => protocol version = 3, send_recv buffer size = 128
+2024/01/19 18:01:37.350 => ReadVersion Return: v1.0.1_32768.0
+2024/01/19 18:01:37.365 => ReadSerialNumber Return: 12345678
+2024/01/19 18:01:37.385 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/01/19 18:01:38.495 => Start Realtime data show.
+2024/01/19 18:01:38.495 => thread create success, thread handle=0x0000099c, id=29732, name=ReadData
+2024/01/19 18:01:38.495 => thread information, name=ReadData, tid=29732(0x00007424)
+2024/01/19 18:01:55.192 => Cancel Read Data
+2024/01/19 18:01:55.192 => prepare exit thread..., name=ReadData, tid=29732(0x00007424)
+2024/01/19 18:01:55.194 => thread exit, name=ReadData, tid=29732(0x00007424)
+2024/01/19 18:01:55.194 => thread exit over, name=ReadData, tid=29732(0x00007424)
+2024/01/19 18:01:55.199 => Stop Realtime data show.
+2024/01/19 18:01:55.199 => Cancel Read Data
+2024/01/19 18:01:55.199 => CloseSerial: mSerialFile=0x00000990
+2024/01/19 18:02:20.229 => CloseSerial: mSerialFile=0xffffffff
+2024/01/19 18:02:20.229 => Prepare Open Serial: Com=\\.\COM18 BaudRate=115200
+2024/01/19 18:02:20.230 => OpenSerial: Com=\\.\COM18 BaudRate=115200, Success=1, mSerialFile=0x0000099c
+2024/01/19 18:02:20.237 => protocol version = 3, send_recv buffer size = 128
+2024/01/19 18:02:20.402 => protocol version = 3, send_recv buffer size = 128
+2024/01/19 18:02:20.419 => ReadVersion Return: v1.0.1_32768.0
+2024/01/19 18:02:20.434 => ReadSerialNumber Return: 12345678
+2024/01/19 18:02:20.456 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/01/19 18:02:25.005 => Cancel Read Data
+2024/01/19 18:02:25.009 => Stop Realtime data show.
+2024/01/19 18:02:27.310 => Start Realtime data show.
+2024/01/19 18:02:27.310 => thread create success, thread handle=0x00000998, id=28928, name=ReadData
+2024/01/19 18:02:27.310 => thread information, name=ReadData, tid=28928(0x00007100)
+2024/01/19 18:02:42.557 => Cancel Read Data
+2024/01/19 18:02:42.557 => prepare exit thread..., name=ReadData, tid=28928(0x00007100)
+2024/01/19 18:02:42.564 => thread exit, name=ReadData, tid=28928(0x00007100)
+2024/01/19 18:02:42.565 => thread exit over, name=ReadData, tid=28928(0x00007100)
+2024/01/19 18:02:42.569 => Stop Realtime data show.
+2024/01/19 18:03:56.833 => Cancel Read Data
+2024/01/19 18:03:56.836 => Stop Realtime data show.
+2024/01/19 18:03:56.836 => Cancel Read Data
+2024/01/19 18:03:56.840 => Stop Realtime data show.
+2024/01/19 18:03:56.842 => Cancel Read Data
+2024/01/19 18:03:56.842 => CloseSerial: mSerialFile=0x0000099c
+2024/01/19 18:03:56.842 => Cancel Read Data
+2024/01/19 18:03:56.842 => CloseSerial: mSerialFile=0xffffffff
+2024/01/19 18:03:56.842 => CloseSerial: mSerialFile=0xffffffff

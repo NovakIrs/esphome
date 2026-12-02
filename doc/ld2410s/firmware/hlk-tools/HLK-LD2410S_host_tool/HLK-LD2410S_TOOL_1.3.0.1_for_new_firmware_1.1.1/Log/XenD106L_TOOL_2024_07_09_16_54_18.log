@@ -1,0 +1,54 @@
+2024/07/09 16:54:23.098 [I]=> thread create success, thread handle=0x0000088c, id=26240, name=Download
+2024/07/09 16:54:23.098 [I]=> thread information, name=Download, tid=26240(0x00006680)
+2024/07/09 16:54:23.098 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/07/09 16:54:23.100 [I]=> Prepare Open Serial: Com=\\.\COM18 BaudRate=115200
+2024/07/09 16:54:23.105 [I]=> OpenSerial: Com=\\.\COM18 BaudRate=115200, Success=1, mSerialFile=0x0000087c
+2024/07/09 16:54:23.124 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/07/09 16:54:23.194 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/07/09 16:54:23.375 [I]=> Cancel Read Data
+2024/07/09 16:54:23.375 [I]=> CloseSerial: mSerialFile=0x0000087c
+2024/07/09 16:54:23.376 [I]=> thread exit, name=Download, tid=26240(0x00006680)
+2024/07/09 16:54:31.955 [I]=> thread create success, thread handle=0x0000088c, id=14820, name=Download
+2024/07/09 16:54:31.956 [I]=> thread information, name=Download, tid=14820(0x000039e4)
+2024/07/09 16:54:31.956 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/07/09 16:54:31.956 [I]=> Prepare Open Serial: Com=\\.\COM18 BaudRate=115200
+2024/07/09 16:54:31.958 [I]=> OpenSerial: Com=\\.\COM18 BaudRate=115200, Success=1, mSerialFile=0x00000a78
+2024/07/09 16:54:31.965 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/07/09 16:54:32.037 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/07/09 16:54:34.051 [I]=> CloseSerial: mSerialFile=0x00000a78
+2024/07/09 16:54:34.051 [I]=> Prepare Open Serial: Com=\\.\COM18 BaudRate=115200
+2024/07/09 16:54:34.053 [I]=> OpenSerial: Com=\\.\COM18 BaudRate=115200, Success=1, mSerialFile=0x00000a74
+2024/07/09 16:54:46.976 [I]=> Cancel Read Data
+2024/07/09 16:54:46.976 [I]=> CloseSerial: mSerialFile=0x00000a74
+2024/07/09 16:54:46.978 [I]=> thread exit, name=Download, tid=14820(0x000039e4)
+2024/07/09 16:54:53.235 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/07/09 16:54:53.235 [I]=> Prepare Open Serial: Com=\\.\COM18 BaudRate=115200
+2024/07/09 16:54:53.237 [I]=> OpenSerial: Com=\\.\COM18 BaudRate=115200, Success=1, mSerialFile=0x00000e40
+2024/07/09 16:54:53.243 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/07/09 16:54:53.403 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/07/09 16:54:53.419 [I]=> ReadVersion Return: v1.1.1_32768.0
+2024/07/09 16:54:53.522 [I]=> ReadSerialNumber Return: 12345678
+2024/07/09 16:54:53.627 [I]=> RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/07/09 16:54:53.735 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/07/09 16:54:53.843 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/07/09 16:54:54.980 [I]=> Start Realtime data show.
+2024/07/09 16:54:54.980 [I]=> thread create success, thread handle=0x00000df0, id=25060, name=ReadData
+2024/07/09 16:54:54.980 [I]=> thread information, name=ReadData, tid=25060(0x000061e4)
+2024/07/09 16:54:54.986 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/07/09 16:54:55.158 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/07/09 16:54:56.987 [I]=> Cancel Read Data
+2024/07/09 16:54:56.987 [I]=> prepare exit thread..., name=ReadData, tid=25060(0x000061e4)
+2024/07/09 16:54:57.006 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/07/09 16:54:57.169 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/07/09 16:54:57.486 [I]=> thread exit, name=ReadData, tid=25060(0x000061e4)
+2024/07/09 16:54:57.487 [I]=> thread exit over, name=ReadData, tid=25060(0x000061e4)
+2024/07/09 16:54:57.497 [I]=> Stop Realtime data show.
+2024/07/09 16:54:57.963 [I]=> Cancel Read Data
+2024/07/09 16:54:57.967 [I]=> Stop Realtime data show.
+2024/07/09 16:54:57.967 [I]=> Cancel Read Data
+2024/07/09 16:54:57.967 [I]=> CloseSerial: mSerialFile=0x00000e40
+2024/07/09 16:54:59.249 [I]=> Cancel Read Data
+2024/07/09 16:54:59.257 [I]=> Stop Realtime data show.
+2024/07/09 16:54:59.259 [I]=> Cancel Read Data
+2024/07/09 16:54:59.259 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/07/09 16:54:59.259 [I]=> CloseSerial: mSerialFile=0xffffffff

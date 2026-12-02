@@ -1,0 +1,34 @@
+2024/08/20 14:14:02.680 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/20 14:14:02.680 [I]=> Prepare Open Serial: Com=\\.\COM17 BaudRate=115200
+2024/08/20 14:14:02.681 [I]=> OpenSerial: Com=\\.\COM17 BaudRate=115200, Success=1, mSerialFile=0x00000b08
+2024/08/20 14:14:02.687 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/20 14:14:02.857 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/20 14:14:02.871 [I]=> ReadVersion Return: v0.0.1_32768.0
+2024/08/20 14:14:02.975 [I]=> ReadSerialNumber Return: 12345678
+2024/08/20 14:14:03.080 [I]=> RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/08/20 14:14:03.187 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/08/20 14:14:03.296 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/08/20 14:14:06.219 [I]=> Start Realtime data show.
+2024/08/20 14:14:06.219 [I]=> thread create success, thread handle=0x0000089c, id=5488, name=ReadData
+2024/08/20 14:14:06.219 [I]=> thread information, name=ReadData, tid=5488(0x00001570)
+2024/08/20 14:14:06.225 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/20 14:14:06.386 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/20 14:14:06.801 [I]=> Cancel Read Data
+2024/08/20 14:14:06.801 [I]=> prepare exit thread..., name=ReadData, tid=5488(0x00001570)
+2024/08/20 14:14:06.816 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/20 14:14:06.980 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/20 14:14:07.293 [I]=> thread exit, name=ReadData, tid=5488(0x00001570)
+2024/08/20 14:14:07.294 [I]=> thread exit over, name=ReadData, tid=5488(0x00001570)
+2024/08/20 14:14:07.304 [I]=> Stop Realtime data show.
+2024/08/20 14:14:08.621 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/20 14:14:08.793 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/20 14:14:08.897 [I]=> RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/08/20 14:14:09.005 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/08/20 14:14:09.113 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/08/20 14:14:16.008 [I]=> Cancel Read Data
+2024/08/20 14:14:16.013 [I]=> Stop Realtime data show.
+2024/08/20 14:14:16.023 [I]=> Cancel Read Data
+2024/08/20 14:14:16.023 [I]=> CloseSerial: mSerialFile=0x00000b08
+2024/08/20 14:14:16.024 [I]=> Cancel Read Data
+2024/08/20 14:14:16.024 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/20 14:14:16.024 [I]=> CloseSerial: mSerialFile=0xffffffff

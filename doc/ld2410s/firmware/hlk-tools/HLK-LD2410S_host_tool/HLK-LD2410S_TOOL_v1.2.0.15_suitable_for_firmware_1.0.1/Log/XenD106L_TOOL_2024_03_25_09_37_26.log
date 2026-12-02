@@ -1,0 +1,28 @@
+2024/03/25 09:37:32.224 => thread create success, thread handle=0x00000a58, id=17700, name=Download
+2024/03/25 09:37:32.225 => thread information, name=Download, tid=17700(0x00004524)
+2024/03/25 09:37:32.225 => CloseSerial: mSerialFile=0xffffffff
+2024/03/25 09:37:32.225 => Prepare Open Serial: Com=\\.\COM18 BaudRate=115200
+2024/03/25 09:37:32.227 => OpenSerial: Com=\\.\COM18 BaudRate=115200, Success=1, mSerialFile=0x00000a60
+2024/03/25 09:37:32.250 => protocol version = 3, send_recv buffer size = 128
+2024/03/25 09:37:32.309 => protocol version = 3, send_recv buffer size = 128
+2024/03/25 09:37:32.480 => Cancel Read Data
+2024/03/25 09:37:32.480 => CloseSerial: mSerialFile=0x00000a60
+2024/03/25 09:37:32.480 => thread exit, name=Download, tid=17700(0x00004524)
+2024/03/25 09:38:56.465 => thread create success, thread handle=0x00000a58, id=28408, name=Download
+2024/03/25 09:38:56.465 => thread information, name=Download, tid=28408(0x00006ef8)
+2024/03/25 09:38:56.466 => CloseSerial: mSerialFile=0xffffffff
+2024/03/25 09:38:56.466 => Prepare Open Serial: Com=\\.\COM18 BaudRate=115200
+2024/03/25 09:38:56.467 => OpenSerial: Com=\\.\COM18 BaudRate=115200, Success=1, mSerialFile=0x00000b94
+2024/03/25 09:38:56.473 => protocol version = 3, send_recv buffer size = 128
+2024/03/25 09:38:56.540 => protocol version = 3, send_recv buffer size = 128
+2024/03/25 09:38:58.540 => CloseSerial: mSerialFile=0x00000b94
+2024/03/25 09:38:58.540 => Prepare Open Serial: Com=\\.\COM18 BaudRate=115200
+2024/03/25 09:38:58.542 => OpenSerial: Com=\\.\COM18 BaudRate=115200, Success=1, mSerialFile=0x00001240
+2024/03/25 09:39:11.499 => Cancel Read Data
+2024/03/25 09:39:11.499 => CloseSerial: mSerialFile=0x00001240
+2024/03/25 09:39:11.501 => thread exit, name=Download, tid=28408(0x00006ef8)
+2024/03/25 09:45:27.621 => Cancel Read Data
+2024/03/25 09:45:27.624 => Stop Realtime data show.
+2024/03/25 09:45:27.625 => Cancel Read Data
+2024/03/25 09:45:27.625 => CloseSerial: mSerialFile=0xffffffff
+2024/03/25 09:45:27.625 => CloseSerial: mSerialFile=0xffffffff

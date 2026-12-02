@@ -1,0 +1,79 @@
+2024/08/15 10:34:52.224 [I]=> thread create success, thread handle=0x00000914, id=25648, name=Download
+2024/08/15 10:34:52.224 [I]=> thread information, name=Download, tid=25648(0x00006430)
+2024/08/15 10:34:52.225 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/15 10:34:52.225 [I]=> Prepare Open Serial: Com=\\.\COM8 BaudRate=115200
+2024/08/15 10:34:52.227 [I]=> OpenSerial: Com=\\.\COM8 BaudRate=115200, Success=1, mSerialFile=0x000009f8
+2024/08/15 10:34:52.255 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:34:52.335 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:34:52.772 [I]=> Cancel Read Data
+2024/08/15 10:34:52.772 [I]=> CloseSerial: mSerialFile=0x000009f8
+2024/08/15 10:34:52.773 [I]=> thread exit, name=Download, tid=25648(0x00006430)
+2024/08/15 10:34:58.721 [I]=> thread create success, thread handle=0x00000914, id=43156, name=Download
+2024/08/15 10:34:58.721 [I]=> thread information, name=Download, tid=43156(0x0000a894)
+2024/08/15 10:34:58.722 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/15 10:34:58.722 [I]=> Prepare Open Serial: Com=\\.\COM8 BaudRate=115200
+2024/08/15 10:34:58.723 [I]=> OpenSerial: Com=\\.\COM8 BaudRate=115200, Success=1, mSerialFile=0x00000b40
+2024/08/15 10:34:58.730 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:34:58.807 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:35:00.822 [I]=> CloseSerial: mSerialFile=0x00000b40
+2024/08/15 10:35:00.822 [I]=> Prepare Open Serial: Com=\\.\COM8 BaudRate=115200
+2024/08/15 10:35:00.823 [I]=> OpenSerial: Com=\\.\COM8 BaudRate=115200, Success=1, mSerialFile=0x00001258
+2024/08/15 10:35:08.702 [I]=> Cancel Read Data
+2024/08/15 10:35:08.702 [I]=> CloseSerial: mSerialFile=0x00001258
+2024/08/15 10:35:08.704 [I]=> thread exit, name=Download, tid=43156(0x0000a894)
+2024/08/15 10:35:15.202 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/15 10:35:15.202 [I]=> Prepare Open Serial: Com=\\.\COM8 BaudRate=115200
+2024/08/15 10:35:15.203 [I]=> OpenSerial: Com=\\.\COM8 BaudRate=115200, Success=1, mSerialFile=0x0000124c
+2024/08/15 10:35:15.209 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:35:15.370 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:35:15.386 [I]=> ReadVersion Return: v1.1.1_32768.0
+2024/08/15 10:35:15.489 [I]=> ReadSerialNumber Return: 12345678
+2024/08/15 10:35:15.594 [I]=> RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/08/15 10:35:15.702 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/08/15 10:35:15.810 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/08/15 10:35:40.766 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:35:40.931 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:35:41.064 [I]=> RadarOperatorConfig_WriteDetectSetting, result: Success
+2024/08/15 10:35:41.196 [I]=> RadarOperatorConfig_WriteTriggerThreshold, result: Success
+2024/08/15 10:35:41.329 [I]=> RadarOperatorConfig_WriteHoldThreshold, result: Success
+2024/08/15 10:35:47.535 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:35:47.717 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:35:47.822 [I]=> RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/08/15 10:35:47.929 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/08/15 10:35:48.038 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/08/15 10:35:54.488 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:35:54.665 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:35:54.797 [I]=> RadarOperatorConfig_WriteDetectSetting, result: Success
+2024/08/15 10:35:54.930 [I]=> RadarOperatorConfig_WriteTriggerThreshold, result: Success
+2024/08/15 10:35:55.062 [I]=> RadarOperatorConfig_WriteHoldThreshold, result: Success
+2024/08/15 10:35:57.049 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/08/15 10:35:57.204 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:35:57.222 [I]=> RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/08/15 10:35:57.331 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/08/15 10:35:57.439 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/08/15 10:35:59.710 [I]=> Start Realtime data show.
+2024/08/15 10:35:59.710 [I]=> thread create success, thread handle=0x0000120c, id=35708, name=ReadData
+2024/08/15 10:35:59.711 [I]=> thread information, name=ReadData, tid=35708(0x00008b7c)
+2024/08/15 10:35:59.717 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:35:59.881 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:36:02.049 [I]=> Cancel Read Data
+2024/08/15 10:36:02.049 [I]=> prepare exit thread..., name=ReadData, tid=35708(0x00008b7c)
+2024/08/15 10:36:02.056 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:36:02.222 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:36:02.535 [I]=> thread exit, name=ReadData, tid=35708(0x00008b7c)
+2024/08/15 10:36:02.538 [I]=> thread exit over, name=ReadData, tid=35708(0x00008b7c)
+2024/08/15 10:36:02.553 [I]=> Stop Realtime data show.
+2024/08/15 10:36:20.878 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:36:21.059 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/15 10:36:21.190 [I]=> RadarOperatorConfig_WriteDetectSetting, result: Success
+2024/08/15 10:36:21.323 [I]=> RadarOperatorConfig_WriteTriggerThreshold, result: Success
+2024/08/15 10:36:21.456 [I]=> RadarOperatorConfig_WriteHoldThreshold, result: Success
+2024/08/15 10:36:23.506 [I]=> Cancel Read Data
+2024/08/15 10:36:23.510 [I]=> Stop Realtime data show.
+2024/08/15 10:36:23.510 [I]=> Cancel Read Data
+2024/08/15 10:36:23.510 [I]=> CloseSerial: mSerialFile=0x0000124c
+2024/08/15 10:39:23.170 [I]=> Cancel Read Data
+2024/08/15 10:39:23.175 [I]=> Stop Realtime data show.
+2024/08/15 10:39:23.206 [I]=> Cancel Read Data
+2024/08/15 10:39:23.206 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/15 10:39:23.206 [I]=> CloseSerial: mSerialFile=0xffffffff

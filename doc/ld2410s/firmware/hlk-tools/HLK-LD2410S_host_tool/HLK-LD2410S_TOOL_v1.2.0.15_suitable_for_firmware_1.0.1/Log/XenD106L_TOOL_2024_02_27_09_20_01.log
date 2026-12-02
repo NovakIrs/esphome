@@ -1,0 +1,160 @@
+2024/02/27 09:20:04.870 => CloseSerial: mSerialFile=0xffffffff
+2024/02/27 09:20:04.870 => Prepare Open Serial: Com=\\.\COM3 BaudRate=115200
+2024/02/27 09:20:04.871 => OpenSerial: Com=\\.\COM3 BaudRate=115200, Success=1, mSerialFile=0x0000096c
+2024/02/27 09:20:04.878 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:20:05.045 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:20:05.061 => ReadVersion Return: v1.0.1_32768.0
+2024/02/27 09:20:05.076 => ReadSerialNumber Return: 12345678
+2024/02/27 09:20:05.096 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/02/27 09:20:07.238 => Cancel Read Data
+2024/02/27 09:20:07.242 => Stop Realtime data show.
+2024/02/27 09:20:07.242 => Cancel Read Data
+2024/02/27 09:20:07.242 => CloseSerial: mSerialFile=0x0000096c
+2024/02/27 09:20:38.422 => thread create success, thread handle=0x00000874, id=29376, name=Download
+2024/02/27 09:20:38.422 => thread information, name=Download, tid=29376(0x000072c0)
+2024/02/27 09:20:38.423 => CloseSerial: mSerialFile=0xffffffff
+2024/02/27 09:20:38.423 => Prepare Open Serial: Com=\\.\COM3 BaudRate=115200
+2024/02/27 09:20:38.424 => OpenSerial: Com=\\.\COM3 BaudRate=115200, Success=1, mSerialFile=0x00000970
+2024/02/27 09:20:38.449 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/02/27 09:20:38.514 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:20:38.690 => Cancel Read Data
+2024/02/27 09:20:38.690 => CloseSerial: mSerialFile=0x00000970
+2024/02/27 09:20:38.690 => thread exit, name=Download, tid=29376(0x000072c0)
+2024/02/27 09:20:54.268 => thread create success, thread handle=0x00000874, id=30652, name=Download
+2024/02/27 09:20:54.269 => thread information, name=Download, tid=30652(0x000077bc)
+2024/02/27 09:20:54.269 => CloseSerial: mSerialFile=0xffffffff
+2024/02/27 09:20:54.269 => Prepare Open Serial: Com=\\.\COM3 BaudRate=115200
+2024/02/27 09:20:54.270 => OpenSerial: Com=\\.\COM3 BaudRate=115200, Success=1, mSerialFile=0x00001104
+2024/02/27 09:20:54.277 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:20:54.344 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:20:56.344 => CloseSerial: mSerialFile=0x00001104
+2024/02/27 09:20:56.344 => Prepare Open Serial: Com=\\.\COM3 BaudRate=115200
+2024/02/27 09:20:56.345 => OpenSerial: Com=\\.\COM3 BaudRate=115200, Success=1, mSerialFile=0x00000ebc
+2024/02/27 09:21:04.202 => Cancel Read Data
+2024/02/27 09:21:04.202 => CloseSerial: mSerialFile=0x00000ebc
+2024/02/27 09:21:04.202 => thread exit, name=Download, tid=30652(0x000077bc)
+2024/02/27 09:21:42.205 => CloseSerial: mSerialFile=0xffffffff
+2024/02/27 09:21:42.205 => Prepare Open Serial: Com=\\.\COM3 BaudRate=115200
+2024/02/27 09:21:42.206 => OpenSerial: Com=\\.\COM3 BaudRate=115200, Success=1, mSerialFile=0x000011e0
+2024/02/27 09:21:42.212 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:21:42.370 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:21:42.386 => ReadVersion Return: v0.0.3_32768.0
+2024/02/27 09:21:42.490 => ReadSerialNumber Return: 12345678
+2024/02/27 09:21:42.594 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/02/27 09:21:45.629 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/02/27 09:21:45.797 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:21:45.901 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/02/27 09:21:46.006 => RadarOperatorConfig_ReadTriggerSensing, result: Success
+2024/02/27 09:21:46.111 => RadarOperatorConfig_ReadTriggerSNR, result: Success
+2024/02/27 09:21:46.217 => RadarOperatorConfig_ReadHoldSensing, result: Success
+2024/02/27 09:21:46.323 => RadarOperatorConfig_ReadHoldSNR, result: Success
+2024/02/27 09:21:49.172 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/02/27 09:21:49.339 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:21:49.443 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/02/27 09:21:49.548 => RadarOperatorConfig_ReadTriggerSensing, result: Success
+2024/02/27 09:21:49.654 => RadarOperatorConfig_ReadTriggerSNR, result: Success
+2024/02/27 09:21:49.759 => RadarOperatorConfig_ReadHoldSensing, result: Success
+2024/02/27 09:21:49.865 => RadarOperatorConfig_ReadHoldSNR, result: Success
+2024/02/27 09:22:14.500 => Cancel Read Data
+2024/02/27 09:22:14.502 => Stop Realtime data show.
+2024/02/27 09:22:14.502 => Cancel Read Data
+2024/02/27 09:22:14.502 => CloseSerial: mSerialFile=0x000011e0
+2024/02/27 09:22:34.484 => thread create success, thread handle=0x00000874, id=34920, name=Download
+2024/02/27 09:22:34.484 => thread information, name=Download, tid=34920(0x00008868)
+2024/02/27 09:22:34.485 => CloseSerial: mSerialFile=0xffffffff
+2024/02/27 09:22:34.485 => Prepare Open Serial: Com=\\.\COM3 BaudRate=115200
+2024/02/27 09:22:34.486 => OpenSerial: Com=\\.\COM3 BaudRate=115200, Success=1, mSerialFile=0x00000964
+2024/02/27 09:22:34.494 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:22:34.551 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:22:34.717 => Cancel Read Data
+2024/02/27 09:22:34.717 => CloseSerial: mSerialFile=0x00000964
+2024/02/27 09:22:34.718 => thread exit, name=Download, tid=34920(0x00008868)
+2024/02/27 09:22:38.317 => thread create success, thread handle=0x00000874, id=25972, name=Download
+2024/02/27 09:22:38.317 => thread information, name=Download, tid=25972(0x00006574)
+2024/02/27 09:22:38.318 => CloseSerial: mSerialFile=0xffffffff
+2024/02/27 09:22:38.318 => Prepare Open Serial: Com=\\.\COM3 BaudRate=115200
+2024/02/27 09:22:38.319 => OpenSerial: Com=\\.\COM3 BaudRate=115200, Success=1, mSerialFile=0x00000bbc
+2024/02/27 09:22:38.325 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:22:38.391 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:22:40.392 => CloseSerial: mSerialFile=0x00000bbc
+2024/02/27 09:22:40.392 => Prepare Open Serial: Com=\\.\COM3 BaudRate=115200
+2024/02/27 09:22:40.392 => OpenSerial: Com=\\.\COM3 BaudRate=115200, Success=1, mSerialFile=0x00001170
+2024/02/27 09:22:48.224 => Cancel Read Data
+2024/02/27 09:22:48.224 => CloseSerial: mSerialFile=0x00001170
+2024/02/27 09:22:48.225 => thread exit, name=Download, tid=25972(0x00006574)
+2024/02/27 09:22:53.476 => CloseSerial: mSerialFile=0xffffffff
+2024/02/27 09:22:53.476 => Prepare Open Serial: Com=\\.\COM3 BaudRate=115200
+2024/02/27 09:22:53.477 => OpenSerial: Com=\\.\COM3 BaudRate=115200, Success=1, mSerialFile=0x00001034
+2024/02/27 09:22:53.484 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:22:53.643 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:22:53.659 => ReadVersion Return: v0.0.3_32768.0
+2024/02/27 09:22:53.763 => ReadSerialNumber Return: 12345678
+2024/02/27 09:22:53.868 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/02/27 09:22:55.548 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/02/27 09:22:55.716 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:22:55.821 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/02/27 09:22:55.926 => RadarOperatorConfig_ReadTriggerSensing, result: Success
+2024/02/27 09:22:56.031 => RadarOperatorConfig_ReadTriggerSNR, result: Success
+2024/02/27 09:22:56.136 => RadarOperatorConfig_ReadHoldSensing, result: Success
+2024/02/27 09:22:56.242 => RadarOperatorConfig_ReadHoldSNR, result: Success
+2024/02/27 09:22:58.149 => Start Realtime data show.
+2024/02/27 09:22:58.150 => thread create success, thread handle=0x000011dc, id=11140, name=ReadData
+2024/02/27 09:22:58.150 => thread information, name=ReadData, tid=11140(0x00002b84)
+2024/02/27 09:23:02.716 => Cancel Read Data
+2024/02/27 09:23:02.716 => prepare exit thread..., name=ReadData, tid=11140(0x00002b84)
+2024/02/27 09:23:02.721 => thread exit, name=ReadData, tid=11140(0x00002b84)
+2024/02/27 09:23:02.721 => thread exit over, name=ReadData, tid=11140(0x00002b84)
+2024/02/27 09:23:02.729 => Stop Realtime data show.
+2024/02/27 09:23:03.316 => Start Realtime data show.
+2024/02/27 09:23:03.317 => thread create success, thread handle=0x000011dc, id=15752, name=ReadData
+2024/02/27 09:23:03.317 => thread information, name=ReadData, tid=15752(0x00003d88)
+2024/02/27 09:23:06.756 => Cancel Read Data
+2024/02/27 09:23:06.756 => prepare exit thread..., name=ReadData, tid=15752(0x00003d88)
+2024/02/27 09:23:06.756 => thread exit, name=ReadData, tid=15752(0x00003d88)
+2024/02/27 09:23:06.757 => thread exit over, name=ReadData, tid=15752(0x00003d88)
+2024/02/27 09:23:06.762 => Stop Realtime data show.
+2024/02/27 09:23:14.740 => CloseSerial: mSerialFile=0xffffffff
+2024/02/27 09:23:14.740 => Prepare Open Serial: Com=\\.\COM3 BaudRate=115200
+2024/02/27 09:23:14.742 => OpenSerial: Com=\\.\COM3 BaudRate=115200, Success=1, mSerialFile=0x00000a40
+2024/02/27 09:23:14.748 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:23:14.907 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:23:14.922 => ReadVersion Return: v0.0.3_32768.0
+2024/02/27 09:23:15.025 => ReadSerialNumber Return: 12345678
+2024/02/27 09:23:15.130 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/02/27 09:23:17.700 => Cancel Read Data
+2024/02/27 09:23:17.705 => Stop Realtime data show.
+2024/02/27 09:23:17.705 => Cancel Read Data
+2024/02/27 09:23:17.705 => CloseSerial: mSerialFile=0x00000a40
+2024/02/27 09:23:58.148 => Cancel Read Data
+2024/02/27 09:23:58.154 => Stop Realtime data show.
+2024/02/27 09:24:08.740 => CloseSerial: mSerialFile=0xffffffff
+2024/02/27 09:24:08.740 => Prepare Open Serial: Com=\\.\COM3 BaudRate=115200
+2024/02/27 09:24:08.741 => OpenSerial: Com=\\.\COM3 BaudRate=115200, Success=1, mSerialFile=0x000010c0
+2024/02/27 09:24:08.747 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:24:08.910 => protocol version = 3, send_recv buffer size = 128
+2024/02/27 09:24:08.925 => ReadVersion Return: v0.0.3_32768.0
+2024/02/27 09:24:09.029 => ReadSerialNumber Return: 12345678
+2024/02/27 09:24:09.133 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/02/27 09:24:10.909 => Start Realtime data show.
+2024/02/27 09:24:10.910 => thread create success, thread handle=0x000010fc, id=23072, name=ReadData
+2024/02/27 09:24:10.910 => thread information, name=ReadData, tid=23072(0x00005a20)
+2024/02/27 09:24:12.701 => Cancel Read Data
+2024/02/27 09:24:12.701 => prepare exit thread..., name=ReadData, tid=23072(0x00005a20)
+2024/02/27 09:24:12.706 => thread exit, name=ReadData, tid=23072(0x00005a20)
+2024/02/27 09:24:12.706 => thread exit over, name=ReadData, tid=23072(0x00005a20)
+2024/02/27 09:24:12.713 => Stop Realtime data show.
+2024/02/27 09:26:27.117 => Start Realtime data show.
+2024/02/27 09:26:27.118 => thread create success, thread handle=0x000010fc, id=34732, name=ReadData
+2024/02/27 09:26:27.118 => thread information, name=ReadData, tid=34732(0x000087ac)
+2024/02/27 09:26:29.532 => Cancel Read Data
+2024/02/27 09:26:29.532 => prepare exit thread..., name=ReadData, tid=34732(0x000087ac)
+2024/02/27 09:26:29.539 => thread exit, name=ReadData, tid=34732(0x000087ac)
+2024/02/27 09:26:29.539 => thread exit over, name=ReadData, tid=34732(0x000087ac)
+2024/02/27 09:26:29.543 => Stop Realtime data show.
+2024/02/27 09:26:29.543 => Cancel Read Data
+2024/02/27 09:26:29.545 => Stop Realtime data show.
+2024/02/27 09:26:29.548 => Cancel Read Data
+2024/02/27 09:26:29.548 => CloseSerial: mSerialFile=0x000010c0
+2024/02/27 09:26:29.549 => Cancel Read Data
+2024/02/27 09:26:29.549 => CloseSerial: mSerialFile=0xffffffff
+2024/02/27 09:26:29.549 => CloseSerial: mSerialFile=0xffffffff

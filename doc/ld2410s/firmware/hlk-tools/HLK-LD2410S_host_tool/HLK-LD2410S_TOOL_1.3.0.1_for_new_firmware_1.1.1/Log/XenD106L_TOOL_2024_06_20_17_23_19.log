@@ -1,0 +1,29 @@
+2024/06/20 17:23:22.005 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/06/20 17:23:22.005 [I]=> Prepare Open Serial: Com=\\.\COM11 BaudRate=115200
+2024/06/20 17:23:22.006 [I]=> OpenSerial: Com=\\.\COM11 BaudRate=115200, Success=1, mSerialFile=0x00000a38
+2024/06/20 17:23:22.021 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/06/20 17:23:22.192 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/06/20 17:23:22.295 [I]=> ReadVersion Return: v1.1.1_32768.0
+2024/06/20 17:23:22.398 [I]=> ReadSerialNumber Return: 12345678
+2024/06/20 17:23:22.502 [I]=> RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/06/20 17:23:22.611 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/06/20 17:23:22.718 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/06/20 17:23:23.750 [I]=> Start Realtime data show.
+2024/06/20 17:23:23.750 [I]=> thread create success, thread handle=0x00000a48, id=34360, name=ReadData
+2024/06/20 17:23:23.750 [I]=> thread information, name=ReadData, tid=34360(0x00008638)
+2024/06/20 17:23:23.757 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/06/20 17:23:23.926 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/06/20 17:23:27.030 [I]=> Cancel Read Data
+2024/06/20 17:23:27.030 [I]=> prepare exit thread..., name=ReadData, tid=34360(0x00008638)
+2024/06/20 17:23:27.040 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/06/20 17:23:27.205 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/06/20 17:23:27.518 [I]=> thread exit, name=ReadData, tid=34360(0x00008638)
+2024/06/20 17:23:27.518 [I]=> thread exit over, name=ReadData, tid=34360(0x00008638)
+2024/06/20 17:23:27.527 [I]=> Stop Realtime data show.
+2024/06/20 17:23:29.321 [I]=> Cancel Read Data
+2024/06/20 17:23:29.327 [I]=> Stop Realtime data show.
+2024/06/20 17:23:29.337 [I]=> Cancel Read Data
+2024/06/20 17:23:29.337 [I]=> CloseSerial: mSerialFile=0x00000a38
+2024/06/20 17:23:29.338 [I]=> Cancel Read Data
+2024/06/20 17:23:29.338 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/06/20 17:23:29.338 [I]=> CloseSerial: mSerialFile=0xffffffff

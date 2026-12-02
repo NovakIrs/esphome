@@ -1,0 +1,61 @@
+2024/08/20 14:12:21.137 [I]=> thread create success, thread handle=0x00000b24, id=5412, name=Download
+2024/08/20 14:12:21.137 [I]=> thread information, name=Download, tid=5412(0x00001524)
+2024/08/20 14:12:21.139 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/20 14:12:21.139 [I]=> Prepare Open Serial: Com=\\.\COM17 BaudRate=115200
+2024/08/20 14:12:21.140 [I]=> OpenSerial: Com=\\.\COM17 BaudRate=115200, Success=1, mSerialFile=0x00000b18
+2024/08/20 14:12:23.177 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/08/20 14:12:23.616 [I]=> GetOverlappedResult(wait mode) Failed, dwBytesRead=0, last error = 5
+2024/08/20 14:12:23.616 [I]=> ReadData Failed, Serial Port(COM17) NOT found, CloseSerial: mSerialFile=0x00000b18
+2024/08/20 14:12:25.228 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/08/20 14:12:25.378 [I]=> Cancel Read Data
+2024/08/20 14:12:25.378 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/20 14:12:25.378 [I]=> thread exit, name=Download, tid=5412(0x00001524)
+2024/08/20 14:12:32.488 [I]=> thread create success, thread handle=0x00000b24, id=15204, name=Download
+2024/08/20 14:12:32.488 [I]=> thread information, name=Download, tid=15204(0x00003b64)
+2024/08/20 14:12:32.489 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/20 14:12:32.489 [I]=> Prepare Open Serial: Com=\\.\COM17 BaudRate=115200
+2024/08/20 14:12:32.490 [I]=> OpenSerial: Com=\\.\COM17 BaudRate=115200, Success=1, mSerialFile=0x00000b20
+2024/08/20 14:12:34.493 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/08/20 14:12:36.564 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/08/20 14:12:38.392 [I]=> GetOverlappedResult(wait mode) Failed, dwBytesRead=0, last error = 5
+2024/08/20 14:12:38.392 [I]=> ReadData Failed, Serial Port(COM17) NOT found, CloseSerial: mSerialFile=0x00000b20
+2024/08/20 14:12:38.556 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/08/20 14:12:38.661 [I]=> Cancel Read Data
+2024/08/20 14:12:38.661 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/20 14:12:38.663 [I]=> thread exit, name=Download, tid=15204(0x00003b64)
+2024/08/20 14:13:25.345 [I]=> thread create success, thread handle=0x00000b24, id=20572, name=Download
+2024/08/20 14:13:25.345 [I]=> thread information, name=Download, tid=20572(0x0000505c)
+2024/08/20 14:13:25.346 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/20 14:13:25.346 [I]=> Prepare Open Serial: Com=\\.\COM17 BaudRate=115200
+2024/08/20 14:13:25.347 [I]=> OpenSerial: Com=\\.\COM17 BaudRate=115200, Success=1, mSerialFile=0x00000b48
+2024/08/20 14:13:25.356 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/20 14:13:25.430 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/20 14:13:25.866 [I]=> Cancel Read Data
+2024/08/20 14:13:25.866 [I]=> CloseSerial: mSerialFile=0x00000b48
+2024/08/20 14:13:25.868 [I]=> thread exit, name=Download, tid=20572(0x0000505c)
+2024/08/20 14:13:32.976 [I]=> thread create success, thread handle=0x00000b24, id=6624, name=Download
+2024/08/20 14:13:32.977 [I]=> thread information, name=Download, tid=6624(0x000019e0)
+2024/08/20 14:13:32.977 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/20 14:13:32.977 [I]=> Prepare Open Serial: Com=\\.\COM17 BaudRate=115200
+2024/08/20 14:13:32.978 [I]=> OpenSerial: Com=\\.\COM17 BaudRate=115200, Success=1, mSerialFile=0x00001224
+2024/08/20 14:13:32.984 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/20 14:13:33.058 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/20 14:13:35.065 [I]=> CloseSerial: mSerialFile=0x00001224
+2024/08/20 14:13:35.065 [I]=> Prepare Open Serial: Com=\\.\COM17 BaudRate=115200
+2024/08/20 14:13:35.066 [I]=> OpenSerial: Com=\\.\COM17 BaudRate=115200, Success=1, mSerialFile=0x00000b1c
+2024/08/20 14:13:42.949 [I]=> Cancel Read Data
+2024/08/20 14:13:42.949 [I]=> CloseSerial: mSerialFile=0x00000b1c
+2024/08/20 14:13:42.968 [I]=> thread exit, name=Download, tid=6624(0x000019e0)
+2024/08/20 14:13:45.927 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/20 14:13:45.928 [I]=> Prepare Open Serial: Com=\\.\COM17 BaudRate=115200
+2024/08/20 14:13:45.929 [I]=> OpenSerial: Com=\\.\COM17 BaudRate=115200, Success=1, mSerialFile=0x00000c90
+2024/08/20 14:13:47.050 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/08/20 14:13:47.203 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/20 14:13:47.459 [W]=> CRadarProtocolDevice::ReadVersion: CMDID(0x0000) failed with:A002
+2024/08/20 14:13:47.459 [I]=> Cancel Read Data
+2024/08/20 14:13:47.459 [I]=> CloseSerial: mSerialFile=0x00000c90
+2024/08/20 14:13:50.267 [I]=> Cancel Read Data
+2024/08/20 14:13:50.273 [I]=> Stop Realtime data show.
+2024/08/20 14:13:50.284 [I]=> Cancel Read Data
+2024/08/20 14:13:50.284 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/20 14:13:50.284 [I]=> CloseSerial: mSerialFile=0xffffffff

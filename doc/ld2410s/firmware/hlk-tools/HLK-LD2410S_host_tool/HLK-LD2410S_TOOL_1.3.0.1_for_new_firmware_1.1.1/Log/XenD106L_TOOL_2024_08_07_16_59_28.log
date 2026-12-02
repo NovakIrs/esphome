@@ -1,0 +1,32 @@
+2024/08/07 16:59:32.071 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 16:59:32.071 [I]=> Prepare Open Serial: Com=\\.\COM27 BaudRate=115200
+2024/08/07 16:59:32.074 [I]=> OpenSerial: Com=\\.\COM27 BaudRate=115200, Success=1, mSerialFile=0x000009dc
+2024/08/07 16:59:32.079 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:59:32.242 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:59:32.258 [I]=> ReadVersion Return: v1.1.1_32768.0
+2024/08/07 16:59:32.362 [I]=> ReadSerialNumber Return: 12345678
+2024/08/07 16:59:32.467 [I]=> RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/08/07 16:59:32.575 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/08/07 16:59:32.683 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/08/07 16:59:33.585 [I]=> Start Realtime data show.
+2024/08/07 16:59:33.585 [I]=> thread create success, thread handle=0x00000ac8, id=18872, name=ReadData
+2024/08/07 16:59:33.585 [I]=> thread information, name=ReadData, tid=18872(0x000049b8)
+2024/08/07 16:59:33.592 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:59:33.761 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 16:59:34.729 [I]=> GetOverlappedResult(wait mode) Failed, dwBytesRead=0, last error = 5
+2024/08/07 16:59:34.729 [I]=> ReadData Failed, Serial Port(COM27) NOT found, CloseSerial: mSerialFile=0x000009dc
+2024/08/07 17:00:10.040 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 17:00:10.040 [I]=> Prepare Open Serial: Com=\\.\COM27 BaudRate=115200
+2024/08/07 17:00:10.040 [I]=> Open \\.\COM27 failed:5
+2024/08/07 17:00:10.040 [I]=> OpenSerial: Com=\\.\COM27 BaudRate=115200, Success=0, mSerialFile=0xffffffff
+2024/08/07 17:00:10.040 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 17:00:11.851 [I]=> Cancel Read Data
+2024/08/07 17:00:11.851 [I]=> prepare exit thread..., name=ReadData, tid=18872(0x000049b8)
+2024/08/07 17:00:11.952 [I]=> thread exit, name=ReadData, tid=18872(0x000049b8)
+2024/08/07 17:00:11.953 [I]=> thread exit over, name=ReadData, tid=18872(0x000049b8)
+2024/08/07 17:00:11.959 [I]=> Stop Realtime data show.
+2024/08/07 17:00:11.959 [I]=> Cancel Read Data
+2024/08/07 17:00:11.964 [I]=> Stop Realtime data show.
+2024/08/07 17:00:11.966 [I]=> Cancel Read Data
+2024/08/07 17:00:11.966 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 17:00:11.966 [I]=> CloseSerial: mSerialFile=0xffffffff

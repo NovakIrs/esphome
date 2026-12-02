@@ -1,0 +1,140 @@
+2024/08/14 16:02:05.391 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/14 16:02:05.391 [I]=> Prepare Open Serial: Com=\\.\COM8 BaudRate=115200
+2024/08/14 16:02:05.393 [I]=> OpenSerial: Com=\\.\COM8 BaudRate=115200, Success=1, mSerialFile=0x00000ae0
+2024/08/14 16:02:05.399 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/14 16:02:05.575 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/14 16:02:05.677 [I]=> ReadVersion Return: v1.1.1_32768.0
+2024/08/14 16:02:05.781 [I]=> ReadSerialNumber Return: 12345678
+2024/08/14 16:02:05.885 [I]=> RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/08/14 16:02:05.994 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/08/14 16:02:06.102 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/08/14 16:02:14.190 [I]=> Cancel Read Data
+2024/08/14 16:02:14.199 [I]=> Stop Realtime data show.
+2024/08/14 16:02:14.199 [I]=> Cancel Read Data
+2024/08/14 16:02:14.199 [I]=> CloseSerial: mSerialFile=0x00000ae0
+2024/08/14 16:02:25.078 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/14 16:02:25.078 [I]=> Prepare Open Serial: Com=\\.\COM8 BaudRate=256000
+2024/08/14 16:02:25.079 [I]=> OpenSerial: Com=\\.\COM8 BaudRate=256000, Success=1, mSerialFile=0x00000aec
+2024/08/14 16:02:25.085 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/08/14 16:02:27.258 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/08/14 16:02:28.101 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/08/14 16:02:28.107 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/08/14 16:02:30.112 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/08/14 16:02:30.112 [I]=> Cancel Read Data
+2024/08/14 16:02:30.112 [I]=> CloseSerial: mSerialFile=0x00000aec
+2024/08/14 16:03:34.350 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/14 16:03:34.351 [I]=> Prepare Open Serial: Com=\\.\COM8 BaudRate=115200
+2024/08/14 16:03:34.352 [I]=> OpenSerial: Com=\\.\COM8 BaudRate=115200, Success=1, mSerialFile=0x00000af4
+2024/08/14 16:03:34.358 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/14 16:03:34.519 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/14 16:03:34.622 [I]=> ReadVersion Return: v1.1.1_32768.0
+2024/08/14 16:03:34.725 [I]=> ReadSerialNumber Return: 12345678
+2024/08/14 16:03:34.830 [I]=> RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/08/14 16:03:34.937 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/08/14 16:03:35.046 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/08/14 16:03:37.513 [I]=> Start Realtime data show.
+2024/08/14 16:03:37.513 [I]=> thread create success, thread handle=0x00000ae0, id=33648, name=ReadData
+2024/08/14 16:03:37.513 [I]=> thread information, name=ReadData, tid=33648(0x00008370)
+2024/08/14 16:03:37.519 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/14 16:03:37.692 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/14 16:04:06.406 [I]=> Cancel Read Data
+2024/08/14 16:04:06.406 [I]=> prepare exit thread..., name=ReadData, tid=33648(0x00008370)
+2024/08/14 16:04:06.428 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/14 16:04:06.608 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/14 16:04:06.921 [I]=> thread exit, name=ReadData, tid=33648(0x00008370)
+2024/08/14 16:04:06.924 [I]=> thread exit over, name=ReadData, tid=33648(0x00008370)
+2024/08/14 16:04:06.937 [I]=> Stop Realtime data show.
+2024/08/14 16:04:06.937 [I]=> Cancel Read Data
+2024/08/14 16:04:06.937 [I]=> CloseSerial: mSerialFile=0x00000af4
+2024/08/14 16:05:44.920 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/14 16:05:44.920 [I]=> Prepare Open Serial: Com=\\.\COM8 BaudRate=115200
+2024/08/14 16:05:44.921 [I]=> OpenSerial: Com=\\.\COM8 BaudRate=115200, Success=1, mSerialFile=0x00000b78
+2024/08/14 16:05:44.927 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/14 16:05:45.107 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/14 16:05:45.209 [I]=> ReadVersion Return: v1.1.1_32768.0
+2024/08/14 16:05:45.312 [I]=> ReadSerialNumber Return: 12345678
+2024/08/14 16:05:45.417 [I]=> RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/08/14 16:05:45.525 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/08/14 16:05:45.633 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/08/14 16:05:46.392 [I]=> Cancel Read Data
+2024/08/14 16:05:46.399 [I]=> Stop Realtime data show.
+2024/08/14 16:07:27.058 [I]=> thread create success, thread handle=0x00000b2c, id=27212, name=SensingGenerate
+2024/08/14 16:07:27.058 [I]=> thread information, name=SensingGenerate, tid=27212(0x00006a4c)
+2024/08/14 16:07:27.064 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/14 16:07:27.221 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/14 16:07:27.567 [I]=> process=0
+2024/08/14 16:07:27.815 [I]=> process=0
+2024/08/14 16:07:28.081 [I]=> process=0
+2024/08/14 16:07:28.332 [I]=> process=0
+2024/08/14 16:07:28.595 [I]=> process=1
+2024/08/14 16:07:28.861 [I]=> process=1
+2024/08/14 16:07:29.111 [I]=> process=1
+2024/08/14 16:07:29.379 [I]=> process=1
+2024/08/14 16:07:29.630 [I]=> process=1
+2024/08/14 16:07:29.893 [I]=> process=2
+2024/08/14 16:07:30.156 [I]=> process=2
+2024/08/14 16:07:30.408 [I]=> process=2
+2024/08/14 16:07:30.670 [I]=> process=2
+2024/08/14 16:07:30.937 [I]=> process=2
+2024/08/14 16:07:31.187 [I]=> process=3
+2024/08/14 16:07:31.455 [I]=> process=3
+2024/08/14 16:07:31.705 [I]=> process=3
+2024/08/14 16:07:31.971 [I]=> process=3
+2024/08/14 16:07:32.233 [I]=> process=3
+2024/08/14 16:07:32.498 [I]=> process=4
+2024/08/14 16:07:32.749 [I]=> process=4
+2024/08/14 16:07:33.015 [I]=> process=4
+2024/08/14 16:07:33.279 [I]=> process=4
+2024/08/14 16:07:33.545 [I]=> process=5
+2024/08/14 16:07:33.794 [I]=> process=5
+2024/08/14 16:07:34.058 [I]=> process=5
+2024/08/14 16:07:34.324 [I]=> process=5
+2024/08/14 16:07:34.573 [I]=> process=5
+2024/08/14 16:07:34.839 [I]=> process=6
+2024/08/14 16:07:35.103 [I]=> process=6
+2024/08/14 16:07:35.354 [I]=> process=6
+2024/08/14 16:07:35.618 [I]=> process=6
+2024/08/14 16:07:35.868 [I]=> process=6
+2024/08/14 16:07:36.134 [I]=> process=7
+2024/08/14 16:07:36.384 [I]=> process=7
+2024/08/14 16:07:36.650 [I]=> process=7
+2024/08/14 16:07:36.914 [I]=> process=7
+2024/08/14 16:07:37.164 [I]=> process=7
+2024/08/14 16:07:37.428 [I]=> process=8
+2024/08/14 16:07:37.694 [I]=> process=8
+2024/08/14 16:07:37.944 [I]=> process=8
+2024/08/14 16:07:38.209 [I]=> process=8
+2024/08/14 16:07:38.475 [I]=> process=8
+2024/08/14 16:07:38.738 [I]=> process=9
+2024/08/14 16:07:39.002 [I]=> process=9
+2024/08/14 16:07:39.252 [I]=> process=9
+2024/08/14 16:07:39.518 [I]=> process=9
+2024/08/14 16:07:39.784 [I]=> process=10
+2024/08/14 16:07:40.033 [I]=> process=10
+2024/08/14 16:07:40.295 [I]=> process=10
+2024/08/14 16:07:40.560 [I]=> process=10
+2024/08/14 16:07:40.811 [I]=> process=10
+2024/08/14 16:07:41.077 [I]=> process=11
+2024/08/14 16:07:41.342 [I]=> process=11
+2024/08/14 16:07:41.592 [I]=> process=11
+2024/08/14 16:07:41.857 [I]=> process=11
+2024/08/14 16:07:42.119 [I]=> process=11
+2024/08/14 16:07:42.370 [I]=> process=12
+2024/08/14 16:07:42.633 [I]=> process=12
+2024/08/14 16:07:42.897 [I]=> process=12
+2024/08/14 16:07:43.149 [I]=> process=12
+2024/08/14 16:07:43.414 [I]=> process=12
+2024/08/14 16:07:43.664 [I]=> process=13
+2024/08/14 16:07:43.931 [I]=> process=13
+2024/08/14 16:07:44.197 [I]=> process=13
+2024/08/14 16:07:44.448 [I]=> process=13
+2024/08/14 16:07:44.709 [I]=> prepare exit thread..., name=SensingGenerate, tid=27212(0x00006a4c)
+2024/08/14 16:07:44.711 [I]=> thread exit, name=SensingGenerate, tid=27212(0x00006a4c)
+2024/08/14 16:07:44.712 [I]=> thread exit over, name=SensingGenerate, tid=27212(0x00006a4c)
+2024/08/14 16:07:47.272 [I]=> Cancel Read Data
+2024/08/14 16:07:47.278 [I]=> Stop Realtime data show.
+2024/08/14 16:07:47.279 [I]=> Cancel Read Data
+2024/08/14 16:07:47.279 [I]=> CloseSerial: mSerialFile=0x00000b78
+2024/08/14 16:07:47.280 [I]=> Cancel Read Data
+2024/08/14 16:07:47.280 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/14 16:07:47.280 [I]=> CloseSerial: mSerialFile=0xffffffff

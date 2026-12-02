@@ -1,0 +1,65 @@
+2023/10/23 10:35:54.464 => CloseSerial: mSerialFile=0xffffffff
+2023/10/23 10:35:54.464 => Prepare Open Serial: Com=\\.\COM13 BaudRate=921600
+2023/10/23 10:35:54.465 => OpenSerial: Com=\\.\COM13 BaudRate=921600, Success=1, mSerialFile=0x00000728
+2023/10/23 10:35:54.471 => protocol version = 3, send_recv buffer size = 128
+2023/10/23 10:35:54.628 => protocol version = 3, send_recv buffer size = 128
+2023/10/23 10:35:54.641 => ReadVersion Return: v0.9.3_32768.0
+2023/10/23 10:35:54.654 => ReadSerialNumber Return: 12345678
+2023/10/23 10:35:54.670 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2023/10/23 10:36:00.913 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2023/10/23 10:36:01.079 => protocol version = 3, send_recv buffer size = 128
+2023/10/23 10:36:01.092 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2023/10/23 10:36:01.105 => RadarOperatorConfig_ReadTriggerSensing, result: Success
+2023/10/23 10:36:01.118 => RadarOperatorConfig_ReadTriggerSNR, result: Success
+2023/10/23 10:36:01.131 => RadarOperatorConfig_ReadHoldSensing, result: Success
+2023/10/23 10:36:01.144 => RadarOperatorConfig_ReadHoldSNR, result: Success
+2023/10/23 10:36:03.697 => Start Realtime data show.
+2023/10/23 10:36:03.697 => thread create success, thread handle=0x00000964, id=9552, name=ReadData
+2023/10/23 10:36:03.697 => thread information, name=ReadData, tid=9552(0x00002550)
+2023/10/23 10:38:04.032 => Cancel Read Data
+2023/10/23 10:38:04.032 => prepare exit thread..., name=ReadData, tid=9552(0x00002550)
+2023/10/23 10:38:04.033 => thread exit, name=ReadData, tid=9552(0x00002550)
+2023/10/23 10:38:04.033 => thread exit over, name=ReadData, tid=9552(0x00002550)
+2023/10/23 10:38:04.039 => Stop Realtime data show.
+2023/10/23 10:40:02.680 => Start Realtime data show.
+2023/10/23 10:40:02.681 => thread create success, thread handle=0x00000a1c, id=24836, name=ReadData
+2023/10/23 10:40:02.681 => thread information, name=ReadData, tid=24836(0x00006104)
+2023/10/23 10:40:04.872 => Cancel Read Data
+2023/10/23 10:40:04.872 => prepare exit thread..., name=ReadData, tid=24836(0x00006104)
+2023/10/23 10:40:04.872 => thread exit, name=ReadData, tid=24836(0x00006104)
+2023/10/23 10:40:04.873 => thread exit over, name=ReadData, tid=24836(0x00006104)
+2023/10/23 10:40:04.879 => Stop Realtime data show.
+2023/10/23 10:40:05.511 => Start Realtime data show.
+2023/10/23 10:40:05.512 => thread create success, thread handle=0x00000a1c, id=27396, name=ReadData
+2023/10/23 10:40:05.512 => thread information, name=ReadData, tid=27396(0x00006b04)
+2023/10/23 10:40:12.272 => Cancel Read Data
+2023/10/23 10:40:12.272 => prepare exit thread..., name=ReadData, tid=27396(0x00006b04)
+2023/10/23 10:40:12.275 => thread exit, name=ReadData, tid=27396(0x00006b04)
+2023/10/23 10:40:12.276 => thread exit over, name=ReadData, tid=27396(0x00006b04)
+2023/10/23 10:40:12.281 => Stop Realtime data show.
+2023/10/23 10:40:13.808 => Start Realtime data show.
+2023/10/23 10:40:13.808 => thread create success, thread handle=0x00000a1c, id=3348, name=ReadData
+2023/10/23 10:40:13.808 => thread information, name=ReadData, tid=3348(0x00000d14)
+2023/10/23 11:49:25.163 => Tailer TAG Invalid!
+2023/10/23 11:49:36.062 => Tailer TAG Invalid!
+2023/10/23 11:49:37.312 => Tailer TAG Invalid!
+2023/10/23 11:49:48.878 => Tailer TAG Invalid!
+2023/10/23 11:49:49.466 => Tailer TAG Invalid!
+2023/10/23 11:49:55.542 => Tailer TAG Invalid!
+2023/10/23 11:50:08.197 => Tailer TAG Invalid!
+2023/10/23 11:50:09.720 => Tailer TAG Invalid!
+2023/10/23 11:50:17.812 => Tailer TAG Invalid!
+2023/10/23 20:22:09.984 => Cancel Read Data
+2023/10/23 20:22:09.984 => prepare exit thread..., name=ReadData, tid=3348(0x00000d14)
+2023/10/23 20:22:09.984 => thread exit, name=ReadData, tid=3348(0x00000d14)
+2023/10/23 20:22:09.990 => thread exit over, name=ReadData, tid=3348(0x00000d14)
+2023/10/23 20:22:09.994 => Stop Realtime data show.
+2023/10/23 20:22:36.649 => Cancel Read Data
+2023/10/23 20:22:36.653 => Stop Realtime data show.
+2023/10/23 20:22:43.552 => Cancel Read Data
+2023/10/23 20:22:43.557 => Stop Realtime data show.
+2023/10/25 18:27:55.760 => Cancel Read Data
+2023/10/25 18:27:55.763 => Stop Realtime data show.
+2023/10/25 18:27:55.765 => Cancel Read Data
+2023/10/25 18:27:55.765 => CloseSerial: mSerialFile=0xffffffff
+2023/10/25 18:27:55.765 => CloseSerial: mSerialFile=0xffffffff

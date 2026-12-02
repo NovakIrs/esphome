@@ -1,0 +1,687 @@
+2024/08/07 18:54:46.653 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 18:54:46.653 [I]=> Prepare Open Serial: Com=\\.\COM27 BaudRate=115200
+2024/08/07 18:54:46.656 [I]=> OpenSerial: Com=\\.\COM27 BaudRate=115200, Success=1, mSerialFile=0x00000af4
+2024/08/07 18:54:46.662 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:54:46.825 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:54:46.842 [I]=> ReadVersion Return: v1.1.1_32768.0
+2024/08/07 18:54:46.945 [I]=> ReadSerialNumber Return: 12345678
+2024/08/07 18:54:47.050 [I]=> RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/08/07 18:54:47.157 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/08/07 18:54:47.266 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/08/07 18:54:48.773 [I]=> Start Realtime data show.
+2024/08/07 18:54:48.773 [I]=> thread create success, thread handle=0x00000afc, id=72560, name=ReadData
+2024/08/07 18:54:48.773 [I]=> thread information, name=ReadData, tid=72560(0x00011b70)
+2024/08/07 18:54:48.779 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:54:48.950 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:54:51.350 [I]=> Cancel Read Data
+2024/08/07 18:54:51.350 [I]=> prepare exit thread..., name=ReadData, tid=72560(0x00011b70)
+2024/08/07 18:54:51.373 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:54:51.538 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:54:51.850 [I]=> thread exit, name=ReadData, tid=72560(0x00011b70)
+2024/08/07 18:54:51.851 [I]=> thread exit over, name=ReadData, tid=72560(0x00011b70)
+2024/08/07 18:54:51.859 [I]=> Stop Realtime data show.
+2024/08/07 18:54:55.811 [I]=> Start Realtime data show.
+2024/08/07 18:54:55.811 [I]=> thread create success, thread handle=0x00000b6c, id=74340, name=ReadData
+2024/08/07 18:54:55.812 [I]=> thread information, name=ReadData, tid=74340(0x00012264)
+2024/08/07 18:54:55.818 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 18:54:55.976 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:02:01.311 [I]=> Cancel Read Data
+2024/08/07 19:02:01.311 [I]=> prepare exit thread..., name=ReadData, tid=74340(0x00012264)
+2024/08/07 19:02:01.327 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:02:01.504 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:02:01.813 [I]=> thread exit, name=ReadData, tid=74340(0x00012264)
+2024/08/07 19:02:01.814 [I]=> thread exit over, name=ReadData, tid=74340(0x00012264)
+2024/08/07 19:02:01.826 [I]=> Stop Realtime data show.
+2024/08/07 19:02:07.548 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:02:07.720 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:02:07.851 [I]=> RadarOperatorConfig_WriteDetectSetting, result: Success
+2024/08/07 19:02:07.984 [I]=> RadarOperatorConfig_WriteTriggerThreshold, result: Success
+2024/08/07 19:02:08.117 [I]=> RadarOperatorConfig_WriteHoldThreshold, result: Success
+2024/08/07 19:02:10.471 [I]=> Start Realtime data show.
+2024/08/07 19:02:10.471 [I]=> thread create success, thread handle=0x00000b28, id=74340, name=ReadData
+2024/08/07 19:02:10.471 [I]=> thread information, name=ReadData, tid=74340(0x00012264)
+2024/08/07 19:02:10.478 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:02:10.660 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:03:20.837 [I]=> Cancel Read Data
+2024/08/07 19:03:20.837 [I]=> prepare exit thread..., name=ReadData, tid=74340(0x00012264)
+2024/08/07 19:03:20.864 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:03:21.028 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:03:21.342 [I]=> thread exit, name=ReadData, tid=74340(0x00012264)
+2024/08/07 19:03:21.344 [I]=> thread exit over, name=ReadData, tid=74340(0x00012264)
+2024/08/07 19:03:21.357 [I]=> Stop Realtime data show.
+2024/08/07 19:03:32.812 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:03:32.978 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:03:33.110 [I]=> RadarOperatorConfig_WriteDetectSetting, result: Success
+2024/08/07 19:03:33.243 [I]=> RadarOperatorConfig_WriteTriggerThreshold, result: Success
+2024/08/07 19:03:33.375 [I]=> RadarOperatorConfig_WriteHoldThreshold, result: Success
+2024/08/07 19:03:35.416 [I]=> Start Realtime data show.
+2024/08/07 19:03:35.416 [I]=> thread create success, thread handle=0x00000bb0, id=77448, name=ReadData
+2024/08/07 19:03:35.416 [I]=> thread information, name=ReadData, tid=77448(0x00012e88)
+2024/08/07 19:03:35.422 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:03:35.591 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:07:00.062 [I]=> Cancel Read Data
+2024/08/07 19:07:00.062 [I]=> prepare exit thread..., name=ReadData, tid=77448(0x00012e88)
+2024/08/07 19:07:00.078 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:07:00.240 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:07:00.551 [I]=> thread exit, name=ReadData, tid=77448(0x00012e88)
+2024/08/07 19:07:00.551 [I]=> thread exit over, name=ReadData, tid=77448(0x00012e88)
+2024/08/07 19:07:00.562 [I]=> Stop Realtime data show.
+2024/08/07 19:07:02.456 [I]=> Start Realtime data show.
+2024/08/07 19:07:02.456 [I]=> thread create success, thread handle=0x00000930, id=75440, name=ReadData
+2024/08/07 19:07:02.456 [I]=> thread information, name=ReadData, tid=75440(0x000126b0)
+2024/08/07 19:07:02.462 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:07:02.634 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:07:06.806 [I]=> Cancel Read Data
+2024/08/07 19:07:06.806 [I]=> prepare exit thread..., name=ReadData, tid=75440(0x000126b0)
+2024/08/07 19:07:06.821 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:07:06.998 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:07:07.310 [I]=> thread exit, name=ReadData, tid=75440(0x000126b0)
+2024/08/07 19:07:07.311 [I]=> thread exit over, name=ReadData, tid=75440(0x000126b0)
+2024/08/07 19:07:07.322 [I]=> Stop Realtime data show.
+2024/08/07 19:07:18.376 [I]=> Start Realtime data show.
+2024/08/07 19:07:18.377 [I]=> thread create success, thread handle=0x00000b2c, id=63492, name=ReadData
+2024/08/07 19:07:18.377 [I]=> thread information, name=ReadData, tid=63492(0x0000f804)
+2024/08/07 19:07:18.383 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:07:18.562 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:07:20.518 [I]=> Cancel Read Data
+2024/08/07 19:07:20.518 [I]=> prepare exit thread..., name=ReadData, tid=63492(0x0000f804)
+2024/08/07 19:07:20.533 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:07:20.697 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:07:21.009 [I]=> thread exit, name=ReadData, tid=63492(0x0000f804)
+2024/08/07 19:07:21.011 [I]=> thread exit over, name=ReadData, tid=63492(0x0000f804)
+2024/08/07 19:07:21.020 [I]=> Stop Realtime data show.
+2024/08/07 19:07:25.256 [I]=> thread create success, thread handle=0x00000b88, id=76232, name=SensingGenerate
+2024/08/07 19:07:25.256 [I]=> thread information, name=SensingGenerate, tid=76232(0x000129c8)
+2024/08/07 19:07:25.263 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:07:25.433 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:07:25.775 [I]=> process=0
+2024/08/07 19:07:26.040 [I]=> process=0
+2024/08/07 19:07:26.286 [I]=> process=0
+2024/08/07 19:07:26.550 [I]=> process=0
+2024/08/07 19:07:26.815 [I]=> process=1
+2024/08/07 19:07:27.080 [I]=> process=1
+2024/08/07 19:07:27.340 [I]=> process=1
+2024/08/07 19:07:27.589 [I]=> process=1
+2024/08/07 19:07:27.852 [I]=> process=1
+2024/08/07 19:07:28.113 [I]=> process=2
+2024/08/07 19:07:28.382 [I]=> process=2
+2024/08/07 19:07:28.630 [I]=> process=2
+2024/08/07 19:07:28.896 [I]=> process=2
+2024/08/07 19:07:29.160 [I]=> process=2
+2024/08/07 19:07:29.423 [I]=> process=3
+2024/08/07 19:07:29.689 [I]=> process=3
+2024/08/07 19:07:29.939 [I]=> process=3
+2024/08/07 19:07:30.204 [I]=> process=3
+2024/08/07 19:07:30.468 [I]=> process=3
+2024/08/07 19:07:30.734 [I]=> process=4
+2024/08/07 19:07:30.999 [I]=> process=4
+2024/08/07 19:07:31.262 [I]=> process=4
+2024/08/07 19:07:31.528 [I]=> process=4
+2024/08/07 19:07:31.777 [I]=> process=5
+2024/08/07 19:07:32.042 [I]=> process=5
+2024/08/07 19:07:32.307 [I]=> process=5
+2024/08/07 19:07:32.572 [I]=> process=5
+2024/08/07 19:07:32.820 [I]=> process=5
+2024/08/07 19:07:33.085 [I]=> process=6
+2024/08/07 19:07:33.350 [I]=> process=6
+2024/08/07 19:07:33.613 [I]=> process=6
+2024/08/07 19:07:33.862 [I]=> process=6
+2024/08/07 19:07:34.129 [I]=> process=6
+2024/08/07 19:07:34.393 [I]=> process=7
+2024/08/07 19:07:34.644 [I]=> process=7
+2024/08/07 19:07:34.910 [I]=> process=7
+2024/08/07 19:07:35.174 [I]=> process=7
+2024/08/07 19:07:35.423 [I]=> process=7
+2024/08/07 19:07:35.689 [I]=> process=8
+2024/08/07 19:07:35.949 [I]=> process=8
+2024/08/07 19:07:36.198 [I]=> process=8
+2024/08/07 19:07:36.477 [I]=> process=8
+2024/08/07 19:07:36.744 [I]=> process=8
+2024/08/07 19:07:37.006 [I]=> process=9
+2024/08/07 19:07:37.271 [I]=> process=9
+2024/08/07 19:07:37.521 [I]=> process=9
+2024/08/07 19:07:37.788 [I]=> process=9
+2024/08/07 19:07:38.052 [I]=> process=10
+2024/08/07 19:07:38.316 [I]=> process=10
+2024/08/07 19:07:38.580 [I]=> process=10
+2024/08/07 19:07:38.842 [I]=> process=10
+2024/08/07 19:07:39.093 [I]=> process=10
+2024/08/07 19:07:39.356 [I]=> process=11
+2024/08/07 19:07:39.623 [I]=> process=11
+2024/08/07 19:07:39.873 [I]=> process=11
+2024/08/07 19:07:40.138 [I]=> process=11
+2024/08/07 19:07:40.404 [I]=> process=11
+2024/08/07 19:07:40.664 [I]=> process=12
+2024/08/07 19:07:40.911 [I]=> process=12
+2024/08/07 19:07:41.176 [I]=> process=12
+2024/08/07 19:07:41.441 [I]=> process=12
+2024/08/07 19:07:41.702 [I]=> process=12
+2024/08/07 19:07:41.966 [I]=> process=13
+2024/08/07 19:07:42.230 [I]=> process=13
+2024/08/07 19:07:42.494 [I]=> process=13
+2024/08/07 19:07:42.743 [I]=> process=13
+2024/08/07 19:07:43.009 [I]=> process=13
+2024/08/07 19:07:43.275 [I]=> process=14
+2024/08/07 19:07:43.536 [I]=> process=14
+2024/08/07 19:07:43.800 [I]=> process=14
+2024/08/07 19:07:44.064 [I]=> process=14
+2024/08/07 19:07:44.328 [I]=> process=15
+2024/08/07 19:07:44.591 [I]=> process=15
+2024/08/07 19:07:44.842 [I]=> process=15
+2024/08/07 19:07:45.103 [I]=> process=15
+2024/08/07 19:07:45.369 [I]=> process=15
+2024/08/07 19:07:45.632 [I]=> process=16
+2024/08/07 19:07:45.883 [I]=> process=16
+2024/08/07 19:07:46.147 [I]=> process=16
+2024/08/07 19:07:46.408 [I]=> process=16
+2024/08/07 19:07:46.672 [I]=> process=16
+2024/08/07 19:07:46.922 [I]=> process=17
+2024/08/07 19:07:47.184 [I]=> process=17
+2024/08/07 19:07:47.447 [I]=> process=17
+2024/08/07 19:07:47.710 [I]=> process=17
+2024/08/07 19:07:47.976 [I]=> process=17
+2024/08/07 19:07:48.238 [I]=> process=18
+2024/08/07 19:07:48.503 [I]=> process=18
+2024/08/07 19:07:48.752 [I]=> process=18
+2024/08/07 19:07:49.017 [I]=> process=18
+2024/08/07 19:07:49.285 [I]=> process=18
+2024/08/07 19:07:49.551 [I]=> process=19
+2024/08/07 19:07:49.817 [I]=> process=19
+2024/08/07 19:07:50.068 [I]=> process=19
+2024/08/07 19:07:50.333 [I]=> process=19
+2024/08/07 19:07:50.597 [I]=> process=20
+2024/08/07 19:07:50.859 [I]=> process=20
+2024/08/07 19:07:51.127 [I]=> process=20
+2024/08/07 19:07:51.376 [I]=> process=20
+2024/08/07 19:07:51.641 [I]=> process=20
+2024/08/07 19:07:51.903 [I]=> process=21
+2024/08/07 19:07:52.168 [I]=> process=21
+2024/08/07 19:07:52.416 [I]=> process=21
+2024/08/07 19:07:52.681 [I]=> process=21
+2024/08/07 19:07:52.947 [I]=> process=21
+2024/08/07 19:07:53.211 [I]=> process=22
+2024/08/07 19:07:53.460 [I]=> process=22
+2024/08/07 19:07:53.722 [I]=> process=22
+2024/08/07 19:07:53.989 [I]=> process=22
+2024/08/07 19:07:54.253 [I]=> process=22
+2024/08/07 19:07:54.505 [I]=> process=23
+2024/08/07 19:07:54.768 [I]=> process=23
+2024/08/07 19:07:55.034 [I]=> process=23
+2024/08/07 19:07:55.300 [I]=> process=23
+2024/08/07 19:07:55.564 [I]=> process=23
+2024/08/07 19:07:55.826 [I]=> process=24
+2024/08/07 19:07:56.077 [I]=> process=24
+2024/08/07 19:07:56.342 [I]=> process=24
+2024/08/07 19:07:56.607 [I]=> process=24
+2024/08/07 19:07:56.871 [I]=> process=25
+2024/08/07 19:07:57.136 [I]=> process=25
+2024/08/07 19:07:57.398 [I]=> process=25
+2024/08/07 19:07:57.649 [I]=> process=25
+2024/08/07 19:07:57.913 [I]=> process=25
+2024/08/07 19:07:58.178 [I]=> process=26
+2024/08/07 19:07:58.441 [I]=> process=26
+2024/08/07 19:07:58.691 [I]=> process=26
+2024/08/07 19:07:58.956 [I]=> process=26
+2024/08/07 19:07:59.224 [I]=> process=26
+2024/08/07 19:07:59.474 [I]=> process=27
+2024/08/07 19:07:59.736 [I]=> process=27
+2024/08/07 19:08:00.001 [I]=> process=27
+2024/08/07 19:08:00.267 [I]=> process=27
+2024/08/07 19:08:00.516 [I]=> process=27
+2024/08/07 19:08:00.776 [I]=> process=28
+2024/08/07 19:08:01.040 [I]=> process=28
+2024/08/07 19:08:01.304 [I]=> process=28
+2024/08/07 19:08:01.569 [I]=> process=28
+2024/08/07 19:08:01.833 [I]=> process=28
+2024/08/07 19:08:02.099 [I]=> process=29
+2024/08/07 19:08:02.364 [I]=> process=29
+2024/08/07 19:08:02.614 [I]=> process=29
+2024/08/07 19:08:02.891 [I]=> process=29
+2024/08/07 19:08:03.142 [I]=> process=30
+2024/08/07 19:08:03.409 [I]=> process=30
+2024/08/07 19:08:03.674 [I]=> process=30
+2024/08/07 19:08:03.921 [I]=> process=30
+2024/08/07 19:08:04.185 [I]=> process=30
+2024/08/07 19:08:04.450 [I]=> process=31
+2024/08/07 19:08:04.716 [I]=> process=31
+2024/08/07 19:08:04.964 [I]=> process=31
+2024/08/07 19:08:05.226 [I]=> process=31
+2024/08/07 19:08:05.487 [I]=> process=31
+2024/08/07 19:08:05.753 [I]=> process=32
+2024/08/07 19:08:06.018 [I]=> process=32
+2024/08/07 19:08:06.269 [I]=> process=32
+2024/08/07 19:08:06.532 [I]=> process=32
+2024/08/07 19:08:06.800 [I]=> process=32
+2024/08/07 19:08:07.064 [I]=> process=33
+2024/08/07 19:08:07.312 [I]=> process=33
+2024/08/07 19:08:07.578 [I]=> process=33
+2024/08/07 19:08:07.844 [I]=> process=33
+2024/08/07 19:08:08.108 [I]=> process=33
+2024/08/07 19:08:08.373 [I]=> process=34
+2024/08/07 19:08:08.637 [I]=> process=34
+2024/08/07 19:08:08.901 [I]=> process=34
+2024/08/07 19:08:09.152 [I]=> process=34
+2024/08/07 19:08:09.415 [I]=> process=35
+2024/08/07 19:08:09.680 [I]=> process=35
+2024/08/07 19:08:09.946 [I]=> process=35
+2024/08/07 19:08:10.196 [I]=> process=35
+2024/08/07 19:08:10.462 [I]=> process=35
+2024/08/07 19:08:10.729 [I]=> process=36
+2024/08/07 19:08:10.978 [I]=> process=36
+2024/08/07 19:08:11.244 [I]=> process=36
+2024/08/07 19:08:11.509 [I]=> process=36
+2024/08/07 19:08:11.758 [I]=> process=36
+2024/08/07 19:08:12.024 [I]=> process=37
+2024/08/07 19:08:12.291 [I]=> process=37
+2024/08/07 19:08:12.544 [I]=> process=37
+2024/08/07 19:08:12.808 [I]=> process=37
+2024/08/07 19:08:13.073 [I]=> process=37
+2024/08/07 19:08:13.338 [I]=> process=38
+2024/08/07 19:08:13.588 [I]=> process=38
+2024/08/07 19:08:13.852 [I]=> process=38
+2024/08/07 19:08:14.116 [I]=> process=38
+2024/08/07 19:08:14.381 [I]=> process=38
+2024/08/07 19:08:14.644 [I]=> process=39
+2024/08/07 19:08:14.909 [I]=> process=39
+2024/08/07 19:08:15.174 [I]=> process=39
+2024/08/07 19:08:15.438 [I]=> process=39
+2024/08/07 19:08:15.687 [I]=> process=40
+2024/08/07 19:08:15.950 [I]=> process=40
+2024/08/07 19:08:16.216 [I]=> process=40
+2024/08/07 19:08:16.481 [I]=> process=40
+2024/08/07 19:08:16.731 [I]=> process=40
+2024/08/07 19:08:16.996 [I]=> process=41
+2024/08/07 19:08:17.260 [I]=> process=41
+2024/08/07 19:08:17.526 [I]=> process=41
+2024/08/07 19:08:17.774 [I]=> process=41
+2024/08/07 19:08:18.038 [I]=> process=41
+2024/08/07 19:08:18.301 [I]=> process=42
+2024/08/07 19:08:18.564 [I]=> process=42
+2024/08/07 19:08:18.828 [I]=> process=42
+2024/08/07 19:08:19.090 [I]=> process=42
+2024/08/07 19:08:19.339 [I]=> process=42
+2024/08/07 19:08:19.603 [I]=> process=43
+2024/08/07 19:08:19.869 [I]=> process=43
+2024/08/07 19:08:20.136 [I]=> process=43
+2024/08/07 19:08:20.386 [I]=> process=43
+2024/08/07 19:08:20.650 [I]=> process=43
+2024/08/07 19:08:20.916 [I]=> process=44
+2024/08/07 19:08:21.180 [I]=> process=44
+2024/08/07 19:08:21.443 [I]=> process=44
+2024/08/07 19:08:21.709 [I]=> process=44
+2024/08/07 19:08:21.973 [I]=> process=45
+2024/08/07 19:08:22.239 [I]=> process=45
+2024/08/07 19:08:22.487 [I]=> process=45
+2024/08/07 19:08:22.753 [I]=> process=45
+2024/08/07 19:08:23.016 [I]=> process=45
+2024/08/07 19:08:23.266 [I]=> process=46
+2024/08/07 19:08:23.532 [I]=> process=46
+2024/08/07 19:08:23.797 [I]=> process=46
+2024/08/07 19:08:24.047 [I]=> process=46
+2024/08/07 19:08:24.311 [I]=> process=46
+2024/08/07 19:08:24.574 [I]=> process=47
+2024/08/07 19:08:24.837 [I]=> process=47
+2024/08/07 19:08:25.103 [I]=> process=47
+2024/08/07 19:08:25.352 [I]=> process=47
+2024/08/07 19:08:25.617 [I]=> process=47
+2024/08/07 19:08:25.880 [I]=> process=48
+2024/08/07 19:08:26.144 [I]=> process=48
+2024/08/07 19:08:26.409 [I]=> process=48
+2024/08/07 19:08:26.659 [I]=> process=48
+2024/08/07 19:08:26.923 [I]=> process=48
+2024/08/07 19:08:27.189 [I]=> process=49
+2024/08/07 19:08:27.454 [I]=> process=49
+2024/08/07 19:08:27.719 [I]=> process=49
+2024/08/07 19:08:27.984 [I]=> process=49
+2024/08/07 19:08:28.248 [I]=> process=50
+2024/08/07 19:08:28.498 [I]=> process=50
+2024/08/07 19:08:28.764 [I]=> process=50
+2024/08/07 19:08:29.028 [I]=> process=50
+2024/08/07 19:08:29.278 [I]=> process=50
+2024/08/07 19:08:29.544 [I]=> process=51
+2024/08/07 19:08:29.810 [I]=> process=51
+2024/08/07 19:08:30.074 [I]=> process=51
+2024/08/07 19:08:30.323 [I]=> process=51
+2024/08/07 19:08:30.586 [I]=> process=51
+2024/08/07 19:08:30.848 [I]=> process=52
+2024/08/07 19:08:31.114 [I]=> process=52
+2024/08/07 19:08:31.366 [I]=> process=52
+2024/08/07 19:08:31.631 [I]=> process=52
+2024/08/07 19:08:31.897 [I]=> process=52
+2024/08/07 19:08:32.162 [I]=> process=53
+2024/08/07 19:08:32.411 [I]=> process=53
+2024/08/07 19:08:32.672 [I]=> process=53
+2024/08/07 19:08:32.936 [I]=> process=53
+2024/08/07 19:08:33.203 [I]=> process=53
+2024/08/07 19:08:33.465 [I]=> process=54
+2024/08/07 19:08:33.729 [I]=> process=54
+2024/08/07 19:08:33.994 [I]=> process=54
+2024/08/07 19:08:34.257 [I]=> process=54
+2024/08/07 19:08:34.522 [I]=> process=55
+2024/08/07 19:08:34.771 [I]=> process=55
+2024/08/07 19:08:35.037 [I]=> process=55
+2024/08/07 19:08:35.303 [I]=> process=55
+2024/08/07 19:08:35.554 [I]=> process=55
+2024/08/07 19:08:35.821 [I]=> process=56
+2024/08/07 19:08:36.072 [I]=> process=56
+2024/08/07 19:08:36.338 [I]=> process=56
+2024/08/07 19:08:36.603 [I]=> process=56
+2024/08/07 19:08:36.867 [I]=> process=56
+2024/08/07 19:08:37.117 [I]=> process=57
+2024/08/07 19:08:37.380 [I]=> process=57
+2024/08/07 19:08:37.646 [I]=> process=57
+2024/08/07 19:08:37.911 [I]=> process=57
+2024/08/07 19:08:38.159 [I]=> process=57
+2024/08/07 19:08:38.421 [I]=> process=58
+2024/08/07 19:08:38.689 [I]=> process=58
+2024/08/07 19:08:38.954 [I]=> process=58
+2024/08/07 19:08:39.217 [I]=> process=58
+2024/08/07 19:08:39.481 [I]=> process=58
+2024/08/07 19:08:39.731 [I]=> process=59
+2024/08/07 19:08:39.996 [I]=> process=59
+2024/08/07 19:08:40.261 [I]=> process=59
+2024/08/07 19:08:40.523 [I]=> process=59
+2024/08/07 19:08:40.787 [I]=> process=60
+2024/08/07 19:08:41.052 [I]=> process=60
+2024/08/07 19:08:41.317 [I]=> process=60
+2024/08/07 19:08:41.566 [I]=> process=60
+2024/08/07 19:08:41.830 [I]=> process=60
+2024/08/07 19:08:42.094 [I]=> process=61
+2024/08/07 19:08:42.359 [I]=> process=61
+2024/08/07 19:08:42.611 [I]=> process=61
+2024/08/07 19:08:42.873 [I]=> process=61
+2024/08/07 19:08:43.136 [I]=> process=61
+2024/08/07 19:08:43.398 [I]=> process=62
+2024/08/07 19:08:43.649 [I]=> process=62
+2024/08/07 19:08:43.913 [I]=> process=62
+2024/08/07 19:08:44.177 [I]=> process=62
+2024/08/07 19:08:44.443 [I]=> process=62
+2024/08/07 19:08:44.707 [I]=> process=63
+2024/08/07 19:08:44.956 [I]=> process=63
+2024/08/07 19:08:45.222 [I]=> process=63
+2024/08/07 19:08:45.486 [I]=> process=63
+2024/08/07 19:08:45.753 [I]=> process=63
+2024/08/07 19:08:46.017 [I]=> process=64
+2024/08/07 19:08:46.283 [I]=> process=64
+2024/08/07 19:08:46.547 [I]=> process=64
+2024/08/07 19:08:46.796 [I]=> process=64
+2024/08/07 19:08:47.060 [I]=> process=65
+2024/08/07 19:08:47.327 [I]=> process=65
+2024/08/07 19:08:47.592 [I]=> process=65
+2024/08/07 19:08:47.842 [I]=> process=65
+2024/08/07 19:08:48.104 [I]=> process=65
+2024/08/07 19:08:48.366 [I]=> process=66
+2024/08/07 19:08:48.631 [I]=> process=66
+2024/08/07 19:08:48.880 [I]=> process=66
+2024/08/07 19:08:49.144 [I]=> process=66
+2024/08/07 19:08:49.406 [I]=> process=66
+2024/08/07 19:08:49.673 [I]=> process=67
+2024/08/07 19:08:49.925 [I]=> process=67
+2024/08/07 19:08:50.189 [I]=> process=67
+2024/08/07 19:08:50.452 [I]=> process=67
+2024/08/07 19:08:50.718 [I]=> process=67
+2024/08/07 19:08:50.982 [I]=> process=68
+2024/08/07 19:08:51.231 [I]=> process=68
+2024/08/07 19:08:51.494 [I]=> process=68
+2024/08/07 19:08:51.758 [I]=> process=68
+2024/08/07 19:08:52.026 [I]=> process=68
+2024/08/07 19:08:52.292 [I]=> process=69
+2024/08/07 19:08:52.557 [I]=> process=69
+2024/08/07 19:08:52.819 [I]=> process=69
+2024/08/07 19:08:53.083 [I]=> process=69
+2024/08/07 19:08:53.346 [I]=> process=70
+2024/08/07 19:08:53.593 [I]=> process=70
+2024/08/07 19:08:53.857 [I]=> process=70
+2024/08/07 19:08:54.121 [I]=> process=70
+2024/08/07 19:08:54.385 [I]=> process=70
+2024/08/07 19:08:54.637 [I]=> process=71
+2024/08/07 19:08:54.901 [I]=> process=71
+2024/08/07 19:08:55.164 [I]=> process=71
+2024/08/07 19:08:55.428 [I]=> process=71
+2024/08/07 19:08:55.676 [I]=> process=71
+2024/08/07 19:08:55.940 [I]=> process=72
+2024/08/07 19:08:56.204 [I]=> process=72
+2024/08/07 19:08:56.469 [I]=> process=72
+2024/08/07 19:08:56.732 [I]=> process=72
+2024/08/07 19:08:56.982 [I]=> process=72
+2024/08/07 19:08:57.247 [I]=> process=73
+2024/08/07 19:08:57.511 [I]=> process=73
+2024/08/07 19:08:57.776 [I]=> process=73
+2024/08/07 19:08:58.029 [I]=> process=73
+2024/08/07 19:08:58.291 [I]=> process=73
+2024/08/07 19:08:58.556 [I]=> process=74
+2024/08/07 19:08:58.822 [I]=> process=74
+2024/08/07 19:08:59.088 [I]=> process=74
+2024/08/07 19:08:59.352 [I]=> process=74
+2024/08/07 19:08:59.616 [I]=> process=75
+2024/08/07 19:08:59.866 [I]=> process=75
+2024/08/07 19:09:00.129 [I]=> process=75
+2024/08/07 19:09:00.391 [I]=> process=75
+2024/08/07 19:09:00.654 [I]=> process=75
+2024/08/07 19:09:00.916 [I]=> process=76
+2024/08/07 19:09:01.166 [I]=> process=76
+2024/08/07 19:09:01.432 [I]=> process=76
+2024/08/07 19:09:01.697 [I]=> process=76
+2024/08/07 19:09:01.960 [I]=> process=76
+2024/08/07 19:09:02.209 [I]=> process=77
+2024/08/07 19:09:02.473 [I]=> process=77
+2024/08/07 19:09:02.738 [I]=> process=77
+2024/08/07 19:09:03.003 [I]=> process=77
+2024/08/07 19:09:03.265 [I]=> process=77
+2024/08/07 19:09:03.529 [I]=> process=78
+2024/08/07 19:09:03.780 [I]=> process=78
+2024/08/07 19:09:04.048 [I]=> process=78
+2024/08/07 19:09:04.312 [I]=> process=78
+2024/08/07 19:09:04.564 [I]=> process=78
+2024/08/07 19:09:04.826 [I]=> process=79
+2024/08/07 19:09:05.090 [I]=> process=79
+2024/08/07 19:09:05.357 [I]=> process=79
+2024/08/07 19:09:05.620 [I]=> process=79
+2024/08/07 19:09:05.886 [I]=> process=80
+2024/08/07 19:09:06.152 [I]=> process=80
+2024/08/07 19:09:06.399 [I]=> process=80
+2024/08/07 19:09:06.665 [I]=> process=80
+2024/08/07 19:09:06.928 [I]=> process=80
+2024/08/07 19:09:07.191 [I]=> process=81
+2024/08/07 19:09:07.442 [I]=> process=81
+2024/08/07 19:09:07.708 [I]=> process=81
+2024/08/07 19:09:07.974 [I]=> process=81
+2024/08/07 19:09:08.221 [I]=> process=81
+2024/08/07 19:09:08.484 [I]=> process=82
+2024/08/07 19:09:08.750 [I]=> process=82
+2024/08/07 19:09:09.016 [I]=> process=82
+2024/08/07 19:09:09.266 [I]=> process=82
+2024/08/07 19:09:09.530 [I]=> process=82
+2024/08/07 19:09:09.796 [I]=> process=83
+2024/08/07 19:09:10.061 [I]=> process=83
+2024/08/07 19:09:10.311 [I]=> process=83
+2024/08/07 19:09:10.577 [I]=> process=83
+2024/08/07 19:09:10.842 [I]=> process=83
+2024/08/07 19:09:11.107 [I]=> process=84
+2024/08/07 19:09:11.372 [I]=> process=84
+2024/08/07 19:09:11.636 [I]=> process=84
+2024/08/07 19:09:11.886 [I]=> process=84
+2024/08/07 19:09:12.149 [I]=> process=85
+2024/08/07 19:09:12.413 [I]=> process=85
+2024/08/07 19:09:12.677 [I]=> process=85
+2024/08/07 19:09:12.943 [I]=> process=85
+2024/08/07 19:09:13.192 [I]=> process=85
+2024/08/07 19:09:13.457 [I]=> process=86
+2024/08/07 19:09:13.723 [I]=> process=86
+2024/08/07 19:09:13.970 [I]=> process=86
+2024/08/07 19:09:14.234 [I]=> process=86
+2024/08/07 19:09:14.501 [I]=> process=86
+2024/08/07 19:09:14.751 [I]=> process=87
+2024/08/07 19:09:15.016 [I]=> process=87
+2024/08/07 19:09:15.278 [I]=> process=87
+2024/08/07 19:09:15.541 [I]=> process=87
+2024/08/07 19:09:15.806 [I]=> process=87
+2024/08/07 19:09:16.071 [I]=> process=88
+2024/08/07 19:09:16.321 [I]=> process=88
+2024/08/07 19:09:16.588 [I]=> process=88
+2024/08/07 19:09:16.853 [I]=> process=88
+2024/08/07 19:09:17.119 [I]=> process=88
+2024/08/07 19:09:17.383 [I]=> process=89
+2024/08/07 19:09:17.632 [I]=> process=89
+2024/08/07 19:09:17.896 [I]=> process=89
+2024/08/07 19:09:18.163 [I]=> process=89
+2024/08/07 19:09:18.427 [I]=> process=90
+2024/08/07 19:09:18.692 [I]=> process=90
+2024/08/07 19:09:18.955 [I]=> process=90
+2024/08/07 19:09:19.204 [I]=> process=90
+2024/08/07 19:09:19.470 [I]=> process=90
+2024/08/07 19:09:19.735 [I]=> process=91
+2024/08/07 19:09:19.982 [I]=> process=91
+2024/08/07 19:09:20.246 [I]=> process=91
+2024/08/07 19:09:20.509 [I]=> process=91
+2024/08/07 19:09:20.773 [I]=> process=91
+2024/08/07 19:09:21.023 [I]=> process=92
+2024/08/07 19:09:21.288 [I]=> process=92
+2024/08/07 19:09:21.552 [I]=> process=92
+2024/08/07 19:09:21.818 [I]=> process=92
+2024/08/07 19:09:22.082 [I]=> process=92
+2024/08/07 19:09:22.333 [I]=> process=93
+2024/08/07 19:09:22.599 [I]=> process=93
+2024/08/07 19:09:22.866 [I]=> process=93
+2024/08/07 19:09:23.115 [I]=> process=93
+2024/08/07 19:09:23.377 [I]=> process=93
+2024/08/07 19:09:23.642 [I]=> process=94
+2024/08/07 19:09:23.910 [I]=> process=94
+2024/08/07 19:09:24.176 [I]=> process=94
+2024/08/07 19:09:24.440 [I]=> process=94
+2024/08/07 19:09:24.706 [I]=> process=95
+2024/08/07 19:09:24.956 [I]=> process=95
+2024/08/07 19:09:25.219 [I]=> process=95
+2024/08/07 19:09:25.485 [I]=> process=95
+2024/08/07 19:09:25.734 [I]=> process=95
+2024/08/07 19:09:25.999 [I]=> process=96
+2024/08/07 19:09:26.264 [I]=> process=96
+2024/08/07 19:09:26.529 [I]=> process=96
+2024/08/07 19:09:26.779 [I]=> process=96
+2024/08/07 19:09:27.043 [I]=> process=96
+2024/08/07 19:09:27.308 [I]=> process=97
+2024/08/07 19:09:27.559 [I]=> process=97
+2024/08/07 19:09:27.825 [I]=> process=97
+2024/08/07 19:09:28.092 [I]=> process=97
+2024/08/07 19:09:28.341 [I]=> process=97
+2024/08/07 19:09:28.604 [I]=> process=98
+2024/08/07 19:09:28.870 [I]=> process=98
+2024/08/07 19:09:29.133 [I]=> process=98
+2024/08/07 19:09:29.396 [I]=> process=98
+2024/08/07 19:09:29.662 [I]=> process=98
+2024/08/07 19:09:29.927 [I]=> process=99
+2024/08/07 19:09:30.177 [I]=> process=99
+2024/08/07 19:09:30.441 [I]=> process=99
+2024/08/07 19:09:30.706 [I]=> process=99
+2024/08/07 19:09:30.972 [I]=> process=100
+2024/08/07 19:09:30.973 [I]=> thread exit, name=SensingGenerate, tid=76232(0x000129c8)
+2024/08/07 19:09:30.983 [I]=> prepare exit thread..., name=SensingGenerate, tid=76232(0x000129c8)
+2024/08/07 19:09:30.983 [I]=> thread exit over, name=SensingGenerate, tid=76232(0x000129c8)
+2024/08/07 19:09:37.729 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:09:37.900 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:09:37.923 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/08/07 19:09:38.031 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/08/07 19:09:40.736 [I]=> Start Realtime data show.
+2024/08/07 19:09:40.736 [I]=> thread create success, thread handle=0x00000b78, id=78712, name=ReadData
+2024/08/07 19:09:40.736 [I]=> thread information, name=ReadData, tid=78712(0x00013378)
+2024/08/07 19:09:40.742 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:09:40.923 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:09:43.138 [I]=> Cancel Read Data
+2024/08/07 19:09:43.138 [I]=> prepare exit thread..., name=ReadData, tid=78712(0x00013378)
+2024/08/07 19:09:43.158 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:09:43.322 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:09:43.633 [I]=> thread exit, name=ReadData, tid=78712(0x00013378)
+2024/08/07 19:09:43.634 [I]=> thread exit over, name=ReadData, tid=78712(0x00013378)
+2024/08/07 19:09:43.643 [I]=> Stop Realtime data show.
+2024/08/07 19:09:46.312 [I]=> Start Realtime data show.
+2024/08/07 19:09:46.312 [I]=> thread create success, thread handle=0x00000b98, id=76172, name=ReadData
+2024/08/07 19:09:46.313 [I]=> thread information, name=ReadData, tid=76172(0x0001298c)
+2024/08/07 19:09:46.318 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:09:46.493 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:09:49.565 [I]=> Cancel Read Data
+2024/08/07 19:09:49.565 [I]=> prepare exit thread..., name=ReadData, tid=76172(0x0001298c)
+2024/08/07 19:09:49.580 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:09:49.744 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:09:50.058 [I]=> thread exit, name=ReadData, tid=76172(0x0001298c)
+2024/08/07 19:09:50.062 [I]=> thread exit over, name=ReadData, tid=76172(0x0001298c)
+2024/08/07 19:09:50.075 [I]=> Stop Realtime data show.
+2024/08/07 19:09:50.762 [I]=> Start Realtime data show.
+2024/08/07 19:09:50.762 [I]=> thread create success, thread handle=0x00000ba8, id=75792, name=ReadData
+2024/08/07 19:09:50.762 [I]=> thread information, name=ReadData, tid=75792(0x00012810)
+2024/08/07 19:09:50.768 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:09:50.927 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:10:54.518 [I]=> Cancel Read Data
+2024/08/07 19:10:54.518 [I]=> prepare exit thread..., name=ReadData, tid=75792(0x00012810)
+2024/08/07 19:10:54.532 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:10:54.696 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:10:55.008 [I]=> thread exit, name=ReadData, tid=75792(0x00012810)
+2024/08/07 19:10:55.009 [I]=> thread exit over, name=ReadData, tid=75792(0x00012810)
+2024/08/07 19:10:55.020 [I]=> Stop Realtime data show.
+2024/08/07 19:11:11.613 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2024/08/07 19:11:11.775 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:11:11.823 [I]=> RadarOperatorConfig_WriteDetectSetting, result: Success
+2024/08/07 19:11:11.956 [I]=> RadarOperatorConfig_WriteTriggerThreshold, result: Success
+2024/08/07 19:11:12.088 [I]=> RadarOperatorConfig_WriteHoldThreshold, result: Success
+2024/08/07 19:11:14.153 [I]=> Start Realtime data show.
+2024/08/07 19:11:14.154 [I]=> thread create success, thread handle=0x00000958, id=79584, name=ReadData
+2024/08/07 19:11:14.154 [I]=> thread information, name=ReadData, tid=79584(0x000136e0)
+2024/08/07 19:11:14.159 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:11:14.323 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:12:17.270 [I]=> Cancel Read Data
+2024/08/07 19:12:17.270 [I]=> prepare exit thread..., name=ReadData, tid=79584(0x000136e0)
+2024/08/07 19:12:17.282 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:12:17.445 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:12:17.757 [I]=> thread exit, name=ReadData, tid=79584(0x000136e0)
+2024/08/07 19:12:17.759 [I]=> thread exit over, name=ReadData, tid=79584(0x000136e0)
+2024/08/07 19:12:17.768 [I]=> Stop Realtime data show.
+2024/08/07 19:12:46.724 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:12:46.891 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:12:47.023 [I]=> RadarOperatorConfig_WriteDetectSetting, result: Success
+2024/08/07 19:12:47.156 [I]=> RadarOperatorConfig_WriteTriggerThreshold, result: Success
+2024/08/07 19:12:47.288 [I]=> RadarOperatorConfig_WriteHoldThreshold, result: Success
+2024/08/07 19:12:49.392 [I]=> Start Realtime data show.
+2024/08/07 19:12:49.392 [I]=> thread create success, thread handle=0x00000978, id=78604, name=ReadData
+2024/08/07 19:12:49.392 [I]=> thread information, name=ReadData, tid=78604(0x0001330c)
+2024/08/07 19:12:49.398 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:12:49.581 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:14:32.686 [I]=> Cancel Read Data
+2024/08/07 19:14:32.686 [I]=> prepare exit thread..., name=ReadData, tid=78604(0x0001330c)
+2024/08/07 19:14:32.694 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:14:32.874 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:14:33.188 [I]=> thread exit, name=ReadData, tid=78604(0x0001330c)
+2024/08/07 19:14:33.189 [I]=> thread exit over, name=ReadData, tid=78604(0x0001330c)
+2024/08/07 19:14:33.204 [I]=> Stop Realtime data show.
+2024/08/07 19:18:04.774 [I]=> Cancel Read Data
+2024/08/07 19:18:04.779 [I]=> Stop Realtime data show.
+2024/08/07 19:18:04.779 [I]=> Cancel Read Data
+2024/08/07 19:18:04.779 [I]=> CloseSerial: mSerialFile=0x00000af4
+2024/08/07 19:18:05.846 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 19:18:05.847 [I]=> Prepare Open Serial: Com=\\.\COM27 BaudRate=115200
+2024/08/07 19:18:05.850 [I]=> OpenSerial: Com=\\.\COM27 BaudRate=115200, Success=1, mSerialFile=0x00000aec
+2024/08/07 19:18:05.857 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:18:06.017 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:18:06.033 [I]=> ReadVersion Return: v1.1.1_32768.0
+2024/08/07 19:18:06.137 [I]=> ReadSerialNumber Return: 12345678
+2024/08/07 19:18:06.241 [I]=> RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/08/07 19:18:06.349 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/08/07 19:18:06.457 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/08/07 19:18:09.024 [I]=> Start Realtime data show.
+2024/08/07 19:18:09.024 [I]=> thread create success, thread handle=0x00000870, id=81348, name=ReadData
+2024/08/07 19:18:09.024 [I]=> thread information, name=ReadData, tid=81348(0x00013dc4)
+2024/08/07 19:18:09.031 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:18:09.194 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/07 19:18:09.537 [I]=> ReadData Failed, Serial Port(COM27) NOT found, CloseSerial: mSerialFile=0x00000aec
+2024/08/07 19:18:17.815 [I]=> Cancel Read Data
+2024/08/07 19:18:17.815 [I]=> prepare exit thread..., name=ReadData, tid=81348(0x00013dc4)
+2024/08/07 19:18:17.930 [I]=> thread exit, name=ReadData, tid=81348(0x00013dc4)
+2024/08/07 19:18:17.933 [I]=> thread exit over, name=ReadData, tid=81348(0x00013dc4)
+2024/08/07 19:18:17.946 [I]=> Stop Realtime data show.
+2024/08/07 19:23:46.535 [I]=> Cancel Read Data
+2024/08/07 19:23:46.545 [I]=> Stop Realtime data show.
+2024/08/07 19:24:24.438 [I]=> Cancel Read Data
+2024/08/07 19:24:24.447 [I]=> Stop Realtime data show.
+2024/08/07 19:24:28.424 [I]=> Cancel Read Data
+2024/08/07 19:24:28.435 [I]=> Stop Realtime data show.
+2024/08/07 19:24:28.438 [I]=> Cancel Read Data
+2024/08/07 19:24:28.438 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 19:24:28.438 [I]=> CloseSerial: mSerialFile=0xffffffff

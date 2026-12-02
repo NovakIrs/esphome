@@ -1,0 +1,15 @@
+2024/08/07 18:53:12.205 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 18:53:12.205 [I]=> Prepare Open Serial: Com=\\.\COM1 BaudRate=115200
+2024/08/07 18:53:12.206 [I]=> OpenSerial: Com=\\.\COM1 BaudRate=115200, Success=1, mSerialFile=0x00000acc
+2024/08/07 18:53:14.209 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/08/07 18:53:16.387 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/08/07 18:53:18.399 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/08/07 18:53:20.405 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/08/07 18:53:22.412 [W]=> CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A001
+2024/08/07 18:53:22.412 [I]=> Cancel Read Data
+2024/08/07 18:53:22.412 [I]=> CloseSerial: mSerialFile=0x00000acc
+2024/08/07 18:54:02.048 [I]=> Cancel Read Data
+2024/08/07 18:54:02.054 [I]=> Stop Realtime data show.
+2024/08/07 18:54:02.066 [I]=> Cancel Read Data
+2024/08/07 18:54:02.066 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/07 18:54:02.066 [I]=> CloseSerial: mSerialFile=0xffffffff

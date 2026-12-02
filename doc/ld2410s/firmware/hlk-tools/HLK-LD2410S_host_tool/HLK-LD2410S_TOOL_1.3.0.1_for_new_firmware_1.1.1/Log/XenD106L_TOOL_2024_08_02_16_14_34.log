@@ -1,0 +1,31 @@
+2024/08/02 16:14:38.237 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/02 16:14:38.237 [I]=> Prepare Open Serial: Com=\\.\COM27 BaudRate=115200
+2024/08/02 16:14:38.239 [I]=> OpenSerial: Com=\\.\COM27 BaudRate=115200, Success=1, mSerialFile=0x00000a04
+2024/08/02 16:14:38.245 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/02 16:14:38.401 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/02 16:14:38.416 [I]=> ReadVersion Return: v1.1.1_32768.0
+2024/08/02 16:14:38.520 [I]=> ReadSerialNumber Return: 12345678
+2024/08/02 16:14:38.625 [I]=> RadarOperatorConfig_ReadDetectSetting, result: Success
+2024/08/02 16:14:38.733 [I]=> RadarOperatorConfig_ReadTriggerThreshold, result: Success
+2024/08/02 16:14:38.841 [I]=> RadarOperatorConfig_ReadHoldThreshold, result: Success
+2024/08/02 16:14:41.898 [I]=> Start Realtime data show.
+2024/08/02 16:14:41.898 [I]=> thread create success, thread handle=0x00000af0, id=30384, name=ReadData
+2024/08/02 16:14:41.898 [I]=> thread information, name=ReadData, tid=30384(0x000076b0)
+2024/08/02 16:14:41.904 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/02 16:14:42.066 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/02 16:14:50.063 [I]=> Cancel Read Data
+2024/08/02 16:14:50.063 [I]=> prepare exit thread..., name=ReadData, tid=30384(0x000076b0)
+2024/08/02 16:14:50.082 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/02 16:14:50.264 [I]=> protocol version = 3, send_recv buffer size = 128
+2024/08/02 16:14:50.581 [I]=> thread exit, name=ReadData, tid=30384(0x000076b0)
+2024/08/02 16:14:50.582 [I]=> thread exit over, name=ReadData, tid=30384(0x000076b0)
+2024/08/02 16:14:50.594 [I]=> Stop Realtime data show.
+2024/08/02 16:14:50.594 [I]=> Cancel Read Data
+2024/08/02 16:14:50.594 [I]=> CloseSerial: mSerialFile=0x00000a04
+2024/08/02 16:17:51.652 [I]=> Cancel Read Data
+2024/08/02 16:17:51.661 [I]=> Stop Realtime data show.
+2024/08/02 16:17:51.661 [I]=> Cancel Read Data
+2024/08/02 16:17:51.666 [I]=> Stop Realtime data show.
+2024/08/02 16:17:51.668 [I]=> Cancel Read Data
+2024/08/02 16:17:51.668 [I]=> CloseSerial: mSerialFile=0xffffffff
+2024/08/02 16:17:51.668 [I]=> CloseSerial: mSerialFile=0xffffffff

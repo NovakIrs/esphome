@@ -1,0 +1,55 @@
+2023/11/22 09:21:45.625 => CloseSerial: mSerialFile=0xffffffff
+2023/11/22 09:21:45.625 => Prepare Open Serial: Com=\\.\COM18 BaudRate=115200
+2023/11/22 09:21:45.627 => OpenSerial: Com=\\.\COM18 BaudRate=115200, Success=1, mSerialFile=0x00000840
+2023/11/22 09:21:45.631 => protocol version = 3, send_recv buffer size = 128
+2023/11/22 09:21:45.791 => protocol version = 3, send_recv buffer size = 128
+2023/11/22 09:21:45.807 => ReadVersion Return: v1.1.0_32768.0
+2023/11/22 09:21:45.822 => ReadSerialNumber Return: 12345678
+2023/11/22 09:21:45.841 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2023/11/22 09:23:15.778 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2023/11/22 09:23:15.949 => protocol version = 3, send_recv buffer size = 128
+2023/11/22 09:23:15.996 => RadarOperatorConfig_WriteDetectSetting, result: Success
+2023/11/22 09:23:16.046 => RadarOperatorConfig_WriteTriggerSensing, result: Success
+2023/11/22 09:23:16.095 => RadarOperatorConfig_WriteTriggerSNR, result: Success
+2023/11/22 09:23:16.144 => RadarOperatorConfig_WriteHoldSensing, result: Success
+2023/11/22 09:23:16.193 => RadarOperatorConfig_WriteHoldSNR, result: Success
+2023/11/22 09:23:18.521 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2023/11/22 09:23:18.690 => protocol version = 3, send_recv buffer size = 128
+2023/11/22 09:23:18.708 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2023/11/22 09:23:18.727 => RadarOperatorConfig_ReadTriggerSensing, result: Success
+2023/11/22 09:23:18.746 => RadarOperatorConfig_ReadTriggerSNR, result: Success
+2023/11/22 09:23:18.766 => RadarOperatorConfig_ReadHoldSensing, result: Success
+2023/11/22 09:23:18.784 => RadarOperatorConfig_ReadHoldSNR, result: Success
+2023/11/22 09:23:27.483 => Start Realtime data show.
+2023/11/22 09:23:27.483 => thread create success, thread handle=0x000006dc, id=26948, name=ReadData
+2023/11/22 09:23:27.483 => thread information, name=ReadData, tid=26948(0x00006944)
+2023/11/22 09:23:31.441 => Cancel Read Data
+2023/11/22 09:23:31.441 => prepare exit thread..., name=ReadData, tid=26948(0x00006944)
+2023/11/22 09:23:31.445 => thread exit, name=ReadData, tid=26948(0x00006944)
+2023/11/22 09:23:31.445 => thread exit over, name=ReadData, tid=26948(0x00006944)
+2023/11/22 09:23:31.454 => Stop Realtime data show.
+2023/11/22 09:23:31.944 => Start Realtime data show.
+2023/11/22 09:23:31.945 => thread create success, thread handle=0x000006bc, id=10852, name=ReadData
+2023/11/22 09:23:31.945 => thread information, name=ReadData, tid=10852(0x00002a64)
+2023/11/22 09:23:36.800 => Cancel Read Data
+2023/11/22 09:23:36.800 => prepare exit thread..., name=ReadData, tid=10852(0x00002a64)
+2023/11/22 09:23:36.811 => thread exit, name=ReadData, tid=10852(0x00002a64)
+2023/11/22 09:23:36.811 => thread exit over, name=ReadData, tid=10852(0x00002a64)
+2023/11/22 09:23:36.816 => Stop Realtime data show.
+2023/11/22 09:23:51.120 => Cancel Read Data
+2023/11/22 09:23:51.125 => Stop Realtime data show.
+2023/11/22 09:23:51.125 => Cancel Read Data
+2023/11/22 09:23:51.125 => CloseSerial: mSerialFile=0x00000840
+2023/11/22 09:25:06.528 => CloseSerial: mSerialFile=0xffffffff
+2023/11/22 09:25:06.528 => Prepare Open Serial: Com=\\.\COM18 BaudRate=115200
+2023/11/22 09:25:06.530 => OpenSerial: Com=\\.\COM18 BaudRate=115200, Success=1, mSerialFile=0x00000964
+2023/11/22 09:25:06.537 => protocol version = 3, send_recv buffer size = 128
+2023/11/22 09:25:06.696 => protocol version = 3, send_recv buffer size = 128
+2023/11/22 09:25:06.712 => ReadVersion Return: v1.1.0_32768.0
+2023/11/22 09:25:06.727 => ReadSerialNumber Return: 12345678
+2023/11/22 09:25:06.747 => RadarOperatorConfig_ReadDetectSetting, result: Success
+2023/11/22 09:25:08.712 => Cancel Read Data
+2023/11/22 09:25:08.715 => Stop Realtime data show.
+2023/11/22 09:25:10.769 => CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed with:A002
+2023/11/22 09:25:10.937 => protocol version = 3, send_recv buffer size = 128
+2023/11/22 09:25:10.985 => RadarOperatorConfig_WriteDetectSe

@@ -276,9 +276,9 @@ timeout 5000), in 3-byte frames:
 
 | cmd | handler | Function |
 |---|---|---|
-| 0x0001 | 0x08005028 | **Register write with verification.** Payload: `sel u16 + {u8 reg, u8 padding, u16 value} × N`, `N=(len−4)/4` (revision 5; earlier wrongly "{u8 gate, u16 value}"). `sel << 1` is passed on as a "device address", which the SPI functions 0x0800ABC0/0x0800AB64 do not use; for `sel << 1 == 0x40` the empty function 0x0800BDD0 is also called. For each record: write through write_fn (0x0800DF38), a 10 ms pause, a read through read_fn (0x0800DF04) and a comparison (`value != read → status 1`, the loop goes on). A written register lasts only until the radar register table is written again: on `0xFE`, on a state change and after every wake-up (0x0800BED8, 0x080067B4). See [protocol 4.16](LD2410S-protocol-v1.1.1.md#416-0x0001-upis-registra-radara). |
-| 0x0002 | 0x08004B78 | **Bulk register read, broken in V1.1.1.** Payload: `sel u16 + {u8 reg, u8 padding} × N`, `N=(len−4)/2`, limit `N < 501`. The intent is an ACK with `N × u16`, but the handler writes the values starting at the address of the local variable at sp+0x28 (which holds the output buffer pointer), not into the buffer (disasm 0x08004BFE–0x08004C46, revision 5). So the ACK carries N old words from 0x200010E4; N ≥ 5 overwrites the pointer to the input frame (sp+0x30), and N ≥ 11 also the return address (sp+0x3C), so a HardFault is expected. Do not use. See [protocol 4.17](LD2410S-protocol-v1.1.1.md#417-0x0002-čitanje-registara-radara). |
-| 0x0012 | 0x08004F24 | **Write of 3 internal engineering parameters** (0x200016F0, 3×u16). Payload: `{u16 id, u32 value} × N`, `N=(len−2)/6`; the low 16 bits of the value go to 0x200016F0[id] for id 0, 1, 2 (revision 5; earlier wrongly "the sum of two bytes"). Any other id gives status 1, and the loop goes on. Not stored in flash. The only references to 0x200016F0 are in this handler, so the command has no visible effect. See [protocol 4.18](LD2410S-protocol-v1.1.1.md#418-0x0012-inženjerski-parametri). |
+| 0x0001 | 0x08005028 | **Register write with verification.** Payload: `sel u16 + {u8 reg, u8 padding, u16 value} × N`, `N=(len−4)/4` (revision 5; earlier wrongly "{u8 gate, u16 value}"). `sel << 1` is passed on as a "device address", which the SPI functions 0x0800ABC0/0x0800AB64 do not use; for `sel << 1 == 0x40` the empty function 0x0800BDD0 is also called. For each record: write through write_fn (0x0800DF38), a 10 ms pause, a read through read_fn (0x0800DF04) and a comparison (`value != read → status 1`, the loop goes on). A written register lasts only until the radar register table is written again: on `0xFE`, on a state change and after every wake-up (0x0800BED8, 0x080067B4). See [protocol 4.16](LD2410S-protocol-v1.1.1.md#416-0x0001-radar-register-write). |
+| 0x0002 | 0x08004B78 | **Bulk register read, broken in V1.1.1.** Payload: `sel u16 + {u8 reg, u8 padding} × N`, `N=(len−4)/2`, limit `N < 501`. The intent is an ACK with `N × u16`, but the handler writes the values starting at the address of the local variable at sp+0x28 (which holds the output buffer pointer), not into the buffer (disasm 0x08004BFE–0x08004C46, revision 5). So the ACK carries N old words from 0x200010E4; N ≥ 5 overwrites the pointer to the input frame (sp+0x30), and N ≥ 11 also the return address (sp+0x3C), so a HardFault is expected. Do not use. See [protocol 4.17](LD2410S-protocol-v1.1.1.md#417-0x0002-radar-register-read). |
+| 0x0012 | 0x08004F24 | **Write of 3 internal engineering parameters** (0x200016F0, 3×u16). Payload: `{u16 id, u32 value} × N`, `N=(len−2)/6`; the low 16 bits of the value go to 0x200016F0[id] for id 0, 1, 2 (revision 5; earlier wrongly "the sum of two bytes"). Any other id gives status 1, and the loop goes on. Not stored in flash. The only references to 0x200016F0 are in this handler, so the command has no visible effect. See [protocol 4.18](LD2410S-protocol-v1.1.1.md#418-0x0012-engineering-parameters). |
 
 **Warning:** these commands write/read the radar chip registers directly. Wrong values can
 disturb detection or calibration until the factory values are restored (see section 11). Use them only with the
@@ -295,7 +295,7 @@ is simply "config mode enabled" (0x200010E0).
 | 0x60 | 0x08006640 | "Ready for IAP" query: in config mode it returns an ACK with value 2, otherwise an error. |
 | 0x61 | 0x0800668C | **Only reads** the word at 0x0800F400 (0x0800751E) and returns bit 0. It writes nothing (revision 4; earlier wrongly "write/erase"). The application never writes 0x0800F400, so the bootloader probably sets that word. |
 | 0x64 | 0x08006744 | **Finalize + reset.** If config mode is enabled: it **erases** flash 0x0800F400 (1 page) and the parameter flash at 0x0800F800 (7 pages × 128 B; revision 3), then calls 0x0800B4BC, which does **SYSRESETREQ (SCB AIRCR = 0x05FA0004)** — the MCU restarts and does not return an ACK. If config mode is not enabled, it only returns the status. |
-| 0x65 | 0x080066EC | Returns the word at 0x1FFF0E00 (0x080082E0), the **PY32 chip UID** (the "ID" on the Update Firmware page of the Hi-Link tool). Stops the config-mode timer and does not start it again, so after 0x65 config mode does not time out by itself (until `0xFE`). Defect (revision 5): the handler does not write the ACK length to 0x20000DD8, so the ACK goes out with the length of the previous reply (correct by chance after 0xFF or 0x60). See [protocol 4.20](LD2410S-protocol-v1.1.1.md#420-0x0065-iap-čitanje-id-a-čipa). |
+| 0x65 | 0x080066EC | Returns the word at 0x1FFF0E00 (0x080082E0), the **PY32 chip UID** (the "ID" on the Update Firmware page of the Hi-Link tool). Stops the config-mode timer and does not start it again, so after 0x65 config mode does not time out by itself (until `0xFE`). Defect (revision 5): the handler does not write the ACK length to 0x20000DD8, so the ACK goes out with the length of the previous reply (correct by chance after 0xFF or 0x60). See [protocol 4.20](LD2410S-protocol-v1.1.1.md#420-0x0065-iap-read-chip-id). |
 
 ### 9.4. A software reset DOES EXIST (correction of the earlier analysis)
 
@@ -320,14 +320,14 @@ Practical consequences:
 
 ### 9.5. Other command defects (revision 5)
 
-From [LD2410S-protocol-v1.1.1.md](LD2410S-protocol-v1.1.1.md#81-defekti-firmware-a), each point checked in the code:
+From [LD2410S-protocol-v1.1.1.md](LD2410S-protocol-v1.1.1.md#81-firmware-defects), each point checked in the code:
 
 - **An unknown command gets no ACK** (0x08004240): the dispatcher does not find the command word in its table and sends
   nothing. The host sees a timeout.
 - **The ACK shape depends on the value sent with 0xFF** (0x08004E48, 0x08006AA0): the value is kept in 0x20001620. If
   0xFF was sent without a value (`len` < 3) or with 0, all following ACKs have the old shape without the status word
   (`len = 2 + 2 × word_count`); 0x11 and the IAP commands are the exception, as they build their own ACK. The host
-  should send 0xFF with `01 00`. See [protocol 3.2](LD2410S-protocol-v1.1.1.md#32-komandni-okvir-i-ack).
+  should send 0xFF with `01 00`. See [protocol 3.2](LD2410S-protocol-v1.1.1.md#32-command-frame-and-ack).
 - **0x71–0x79 with 22 or more words** (disasm 0x0800468C): the reply buffer is 80 B at sp+0x28 and the word counter is at
   sp+0x7C; the 22nd value overwrites the counter. The result is a wrong ACK or a corrupted stack. Send at most 16 words
   per request.
@@ -426,7 +426,7 @@ of reserve is left before the overflow. Two glued frames or any gapless burst > 
 
 ### 10.5. Wake-up, parser and UART (revision 5)
 
-From [LD2410S-protocol-v1.1.1.md](LD2410S-protocol-v1.1.1.md#311-config-mod-istek-i-buđenje), each point checked in the
+From [LD2410S-protocol-v1.1.1.md](LD2410S-protocol-v1.1.1.md#311-config-mode-timeout-and-wake-up), each point checked in the
 code:
 
 - **Wake-up loses the frame** (0x08007F88, 0x0800D5B0, 0x080065D4): outside config mode the MCU sleeps in STOP mode

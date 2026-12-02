@@ -1,10 +1,14 @@
 [ld2410s] Add a factory reset button
 
-The module has no reset command, so the factory_reset button writes the
-default parameters and gate thresholds: the values a module with firmware
-1.1.1 returned to by itself, which match the vendor's user manual V1.04
-(8.4 m, 40 s, 4 Hz and 0.5 Hz reporting, normal speed; trigger 48 to 31 dB,
-hold 45 to 28 dB). It needs firmware 1.1.1 or newer.
+The module's only reset command also erases its flash for a firmware
+update, so the factory_reset button writes the default values instead, in
+one configuration-mode session: the parameters a module with firmware 1.1.1
+returned to by itself (8.4 m, 40 s, 4 Hz and 0.5 Hz reporting, normal
+speed) and all four gate threshold sets from the firmware 1.1.1 binary.
+Trigger (48 to 31 dB) and hold (45 to 28 dB) match the vendor's user
+manual V1.04; the two undocumented sets, commands 0x0074 and 0x0078, are
+the thresholds of the module's check and countdown states (43 to 30 dB and
+42 to 25 dB). It needs firmware 1.1.1 or newer.
 
 The gate thresholds are read during init so the reset and later writes
 start from the module's own values.

@@ -70,7 +70,7 @@ def main() -> None:
         for m in undef:
             text = text.replace(f" || defined({m})", "").replace(f"defined({m}) || ", "")
         text = re.sub(r"\((defined\(\w+\))\)", r"\1", text)
-        text = re.sub(r"^#if defined\((\w+)\)$", r"#ifdef \1", text, flags=re.M)
+        text = re.sub(r"^#if +defined\((\w+)\)$", r"#ifdef \1", text, flags=re.M)
         write(path, text)
 
     # defines.h and the unit test platform stub list only this branch's defines

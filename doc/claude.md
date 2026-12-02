@@ -43,12 +43,15 @@ Glavni checkout: `/home/novaki/Dev/git/github/NovakIRs/esphome` (na `ld2410s-doc
 | --- | --- | --- | --- |
 | `ld2410s-doc` | — | push-ovano | dokumentacija, alati (`doc/`) |
 | `ld2410s-v3-fw-check` | `1f77bbaaef` | isto | verzija firmvera se uvek čita, upozorenje < 1.1.1, `firmware_supported_()`; min `max_distance` 1 gejt, `no_delay` 10 s; VV log primljenih frame-ova |
-| `ld2410s-v4-factory-reset` | `123decdd26` | isto | dugme za fabrički reset |
+| `ld2410s-v4-factory-reset` | `3aa7802bd7` | isto | dugme za fabrički reset (sva četiri seta pragova) |
 | `ld2410s-v5-auto-calibration` | `acab149f57` | isto | automatska kalibracija |
-| `ld2410s-v6-standard-mode` | `a1f5ef0d03` | isto | standardni mod, senzor energije za svaki gejt |
+| `ld2410s-v6-standard-mode` | `41f5445c06` | isto | standardni mod, senzor energije za svaki gejt |
 | `ld2410s-v7-manual-calibration` | `964b783a7b` | isto | trigger/hold prag po gejtu |
-| `ld2410s-v8-limits` | `3360378d8d` (iznad v6) | isto | granice energije po gejtu ([ld2410s/min-max.md](ld2410s/min-max.md)) |
-| `ld2410s-dev-2` | `c51561b89f` | isto | v3 + v4 + v6 + v7 + v5 (kalibracija sa ponovnim čitanjem pragova) + v8 |
+| `ld2410s-v8-limits` | `26ff06e4bd` (iznad v6) | isto | granice energije po gejtu ([ld2410s/min-max.md](ld2410s/min-max.md)) |
+| `ld2410s-dev-2` | `dc9a86271d` | isto | v3 + v4 + v6 + v7 + v5 (kalibracija sa ponovnim čitanjem pragova) + v8 |
+
+2. 12. 2026: dB skala firmvera za energiju (v6, v8) i fabrički reset sa sva četiri seta pragova (v4); v4, v6, v8 i
+dev-2 force-push-ovani, v5 i v7 isti.
 
 v8-limits (1. 12. 2026) je nova grana iznad v6; zbog tabele gejt senzora u `sensor.py` v6 i dev-2 su ponovo
 force-push-ovani, v4, v5 i v7 su ostali isti. Istorija v4–v7 i dev-2 je 1. 12. 2026. napravljena iznova na v3 `1f77bbaaef` i force-push-ovana (uz odobrenje
@@ -80,7 +83,7 @@ Svi su na upstream `dev` `6d7f2ab92c`. PR-ovi prema `esphome/esphome` **nisu otv
 
 | YAML | Funkcija |
 | --- | --- |
-| `button: factory_reset` | upis fabričkih vrednosti (8,4 m, 0, 40 s, 4/0,5 Hz, Normal; trigger 48 42 36 34 32 31…, hold 45 42 36 33 32 28…) |
+| `button: factory_reset` | upis fabričkih vrednosti u jednoj config sesiji (8,4 m, 0, 40 s, 4/0,5 Hz, Normal; sva četiri seta pragova iz binarnog firmvera 1.1.1: trigger `0x72` 48 42 36 34 32 31…, hold `0x76` 45 42 36 33 32 28…, nedokumentovani `0x74` (stanje „provera") 43 40 35 35 33 33 30… i `0x78` (stanje „odbrojavanje") 42 38 29 28 28 25…) |
 | `button: auto_calibration` (+ `trigger_factor` 2, `hold_factor` 1, `scan_time` 120s) | kalibracija `0x0009` |
 | `sensor: calibration_progress`, `binary_sensor: calibration_running` | napredak (%) i stanje |
 | `switch: standard_output` | standardni/minimalni izlaz (`0x7A`) |

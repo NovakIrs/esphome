@@ -93,13 +93,15 @@ Fabrički reset, kalibracija i pragovi rade samo na firmveru ≥ 1.1.1 (`firmwar
 ## 5. Protokol i hardver: utvrđene činjenice
 
 - Modul: LD2410S, firmver **1.1.1** (najnoviji; noviji ne postoji — pretraga 29. 11. 2026). Dokumentacija proizvođača
-  u [ld2410s/vendor/md/](ld2410s/vendor/md/), originali u [ld2410s/vendor/raw/](ld2410s/vendor/raw/).
+  u [ld2410s/firmware/doc/md/](ld2410s/firmware/doc/md/), originali u [ld2410s/firmware/doc/raw/](ld2410s/firmware/doc/raw/).
 - Firmver 1.1.1 ima dve tabele pragova (trigger `0x72`/`0x73`, hold `0x76`/`0x77`), SNR (`0x74`/`0x75`) samo stariji.
 - **Pragovi su na žici dB kao običan broj** (48 = 48 dB), ne `10^(dB/10)`; upis traje posle restarta.
 - **Kalibracija:** ACK `09 01`, frame-ovi napretka tip `0x03` i u minimalnom modu, ~svakih 260 ms; komanda poslata
   odmah posle 100 % zaglavi modul do isključenja napajanja → komponenta čeka 5 s.
 - Pravi fabrički hold pragovi su iz uputstva V1.04 (45 42 **36 33 32** 28…), ne iz Operation Guide-a.
-- Energija u standardnom frame-u je sirova, dB = `10·log10`. Merenje 1. 12. 2026. bez osobe ispred radara: trenutne
+- Energija u standardnom frame-u je sirova. Firmver je sa pragom poredi kao `20·log10(v/100 + 0,001)` (analiza firmvera
+  §14); komponenta od 2. 12. 2026 koristi istu skalu (ranije `10·log10(v)`; nova ≈ 2 · stara − 40). Vrednosti ispod su
+  na staroj skali. Merenje 1. 12. 2026. bez osobe ispred radara: trenutne
   vrednosti 27–35 dB, na više gejtova 0,3–3,6 dB iznad trigger praga, a prisustvo OFF; povremeno jedan skok sa
   ~50,7 dB na **svih** 16 gejtova (nije meta). Modul dakle ne pali prisustvo na jedan frame iznad praga (verovatno
   više frame-ova zaredom ili usrednjavanje — **nije utvrđeno**). Gejt 0 je stalno 58–64 dB, ali je izvan
@@ -171,7 +173,7 @@ Fabrički reset, kalibracija i pragovi rade samo na firmveru ≥ 1.1.1 (`firmwar
   iz `web-logs.sh` izlaza.
 - `env.sh` u Python skriptama učitavati sa `set -a`, inače `local.env` promenljive nisu u okruženju.
 - `unifdef` ne pojednostavljuje `defined(A) || defined(B)` kad je samo jedan poznat — `split.py` to radi posle.
-- Binarne fajlove u `vendor/raw/` čuva `.gitattributes` (`-text`); repo inače menja CRLF → LF.
+- Binarne fajlove u `firmware/doc/raw/` i `firmware/hlk-tools/` čuva `.gitattributes` (`-text`); repo inače menja CRLF → LF.
 - Pri preimenovanju ID-jeva u HA reference su i u `packages/`, `core.config_entries` (pomoćnici) i dashboard-u.
 - U kodu komponente: provera „5 s posle kalibracije" računata od `last_progress_at_ = 0` blokirala je rad posle boota i
   posle prelaska brojača preko nule — vremenske provere ne vezivati za neinicijalizovano „poslednje vreme".

@@ -35,7 +35,8 @@ dve granice:
 Prvih 9 validnih vrednosti posle uključenja standardnog izlaza samo puni istoriju; granice se računaju od 10.,
 kad je istorija puna. Posle toga svaka nova validna vrednost pomera prozor gejta za jedno mesto.
 
-**Energija 0 dB nije validna** (dodato 1. 12. 2026; sirova vrednost 0 ili 1): ne upisuje se u istoriju tog gejta,
+**Sirova energija 0 nije validna** (dodato 1. 12. 2026; do 2. 12. 2026 je izuzetak važio za 0 dB, tj. sirovo 0 ili 1
+na staroj skali): ne upisuje se u istoriju tog gejta,
 pa ne utiče ni na `energy_min` ni na `energy_max`. Zato svaki gejt ima svoju istoriju: frame u kome je jedan gejt 0
 pomera prozore ostalih gejtova, ali ne i njegov. Samo preskakanje nula unutar zajedničkog prozora od 10 frame-ova
 ne bi bilo dovoljno: jedan skok okružen nulama (gejt 0 na test uređaju: uglavnom 0, povremeno 59 dB) bio bi tada
@@ -77,13 +78,17 @@ Okvir posle merenja: 31–44 dB.
   postoji); udaljeni gejtovi `energy_max` < `energy_min`. Gejt 0: modul često šalje 0, pa je bez izuzetka za 0
   `energy_min` bio 0, a `energy_max` `unknown`; posle izuzetka gejt 0 ima granice tek kad skupi 10 validnih vrednosti.
 
+> **Skala dB (2. 12. 2026):** komponenta sada računa dB kao firmver kada energiju poredi sa pragovima,
+> `20·log10(v/100 + 0,001)` ([analiza firmvera §14](firmware/LD2410S-firmware-analiza.md)). Merenja u ovom fajlu do
+> 2. 12. 2026 su na staroj skali `10·log10(v)`; preračun: nova ≈ 2 · stara − 40 (npr. 30 → 20, 35 → 30, 50 → 60).
+
 ## 4. Odluke koje zahtev nije odredio
 
 | Pitanje | Odluka | Razlog |
 | --- | --- | --- |
 | Kada počinje novo merenje | pri svakom uključenju standardnog izlaza (i posle restarta); isključenje postavlja senzore na `unknown`, kao kod energije iz v6 | prekidač je jedini prirodan „start"; bez standardnih frame-ova nema podataka |
-| Rezolucija | ceo dB (`10·log10`, zaokruženo), čuva se kao `uint8_t` | pragovi su celi dB; 16 × 10 vrednosti staje u 160 bajtova umesto 640 sa sirovim `uint32_t` |
-| Najveća/najmanja moguća vrednost | 255 / 0 | `10·log10(2³² − 1)` ≈ 96 dB, pa 255 ne može biti izmereno; 0 dB je sirova vrednost 0 ili 1 |
+| Rezolucija | ceo dB na skali pragova (`20·log10(v/100 + 0,001)`, kao firmver; zaokruženo, vrednosti ≤ 0 dB kao 0; do 2. 12. 2026 `10·log10(v)`), čuva se kao `uint8_t` | pragovi su celi dB; 16 × 10 vrednosti staje u 160 bajtova umesto 640 sa sirovim `uint32_t` |
+| Najveća/najmanja moguća vrednost | 255 / 0 | `20·log10((2³² − 1)/100)` ≈ 153 dB, pa 255 ne može biti izmereno; sirova 0 se ne upisuje |
 | Kada se objavljuje | samo kad se granica promeni | granice se menjaju retko; nema stanja za svaki frame |
 | Šta se prikazuje pre 10. validne vrednosti gejta | `unknown` | granica još nije izračunata |
 | Frame-ovi napretka kalibracije (tip `0x03`) | ne ulaze u istoriju | nisu energija |
@@ -114,7 +119,7 @@ i `USE_LD2410S_STANDARD_OUTPUT`, jer bez standardnih frame-ova nema podataka. Je
 - `ld2410s.h`: `set_energy_min_sensor()` / `set_energy_max_sensor()`, nizovi pokazivača na senzore,
   `uint8_t energy_history_[16][10]`, `energy_limit_min_[16]`, `energy_limit_max_[16]`, pozicija i broj vrednosti
   u istoriji za svaki gejt. RAM: 160 + 32 + 32 bajta podataka + 128 bajtova pokazivača.
-- `ld2410s.cpp`: `handle_energy_()` (v6) za svaki gejt poziva `add_energy_(gate, db)`, koji preskače 0 dB, upisuje
+- `ld2410s.cpp`: `handle_energy_()` (v6) za svaki gejt poziva `add_energy_(gate, db)` za svaku sirovu vrednost različitu od 0; `add_energy_()` upisuje
   vrednost u istoriju gejta, posle punjenja računa `max`/`min` prozora i objavljuje granicu koja se promenila.
   `set_standard_output(true)` resetuje istoriju i granice, `set_standard_output(false)` postavlja senzore na NAN.
 - Generisanje grana: `split.py` dobija `v8` (`USE_LD2410S_ENERGY_LIMITS`); grana v8 = `split.py … v6,v8` iznad v6

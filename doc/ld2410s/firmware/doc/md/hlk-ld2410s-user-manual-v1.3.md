@@ -7,7 +7,7 @@
 | Revised date (as printed) | 2023-10-31 |
 | Copyright (as printed) | Copyright by @ Hi-Link Electronic Co., Ltd. |
 | Source file name | `HLK-LD2410S User manual-V1.3.pdf` (37 PDF pages) |
-| Source | Public Google Drive folder: <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg> |
+| Source | [HLK-LD2410S_User_manual-V1.3.pdf](../raw/HLK-LD2410S_User_manual-V1.3.pdf); downloaded from the public Google Drive folder <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg> |
 
 > Note (converter): the source file is named "V1.3", but the document itself says "Version: V1.2, Revised date:
 > 2023-10-31", and its own version history (section 12) ends at 1.2. The content describes the older firmware
@@ -16,8 +16,8 @@
 
 Converted to Markdown from the vendor PDF; content unchanged except formatting. Anything not in English was
 translated to English and marked [translated]. Page headers and footers ("HLK-LD2410S", "Shenzhen Hi-Link
-Electronic Co., Ltd", "User manual", "Page N 32 pages in total") were removed. Figures are replaced with a short
-italic description. Lines starting with "> Note (converter):" were added by the converter and are not part of the
+Electronic Co., Ltd", "User manual", "Page N 32 pages in total") were removed. Each figure is shown as an image,
+followed by a short italic description. Lines starting with "> Note (converter):" were added by the converter and are not part of the
 vendor document.
 
 ## Table of contents
@@ -61,6 +61,8 @@ vendor document.
 - [Technical support and contact way](#technical-support-and-contact-way)
 
 ---
+
+![HLK-LD2410S module](img/user_manual/product_photo.png)
 
 *Cover: Hi-Link logo; photo of the HLK-LD2410S module (blue PCB with two gold patch antennas, a radar chip in the
 middle and a 5-pin header labelled 3V3, GND, OT1, RX, OT2).*
@@ -207,6 +209,12 @@ Table 2-1 lists the specifications of HLK-LD2410S:
 
 **Power consumption of each parameter**
 
+![Medium refresh rate power consumption: average 349 uA](img/user_manual/power_medium_refresh_rate.png)
+
+![Maximum refresh rate power consumption: average 446 uA](img/user_manual/power_max_refresh_rate.png)
+
+![Minimum refresh rate power consumption: average 45 uA](img/user_manual/power_min_refresh_rate.png)
+
 *Figure: three screenshots of the HLK-LD2410S_TOOL (v1.2.0.14) "Parameter view/settings" page [translated], each next
 to a power-meter panel. In all three the tool shows serial port COM59, baud rate 921600, "Version: v0.9.3",
 "SN:12345678", minimum detection distance 0 m, maximum detection distance 0.7 m, no-one reporting time 1 s, trigger
@@ -231,6 +239,10 @@ Average current; Average power; Total energy used; Total sampling time; Maximum 
 
 Figure 3-1 shows both sides of the hardware LD2410S. The hardware LD2410S reserve five pin holes (factory supplied
 pins) called J2 for power supply and communication. J1 is the SWD interface for burning and debugging MCU programs.
+
+| (a) Front | (b) Back |
+|---|---|
+| ![(a) Front](img/user_manual/fig3-1a_front.png) | ![(b) Back](img/user_manual/fig3-1b_back.png) |
 
 *Figure 3-1 Front and rear of the hardware LD2410S: (a) Front — the antenna side with the radar chip; J2 is marked
 on the edge with pins 1-5 labelled 3V3, GND, OT1, RX, OT2. (b) Back — the MCU side (PUYA-marked MCU); J1 is marked on
@@ -291,6 +303,8 @@ Table 4-1 and Figure 4-1 show the pin connections;
 | GND | GND |
 | 3V3 | VCCIO |
 
+![Figure 4-1 Connection between the hardware LD2410S and the USB serial port board](img/user_manual/fig4-1_usb_serial_connection.png)
+
 *Figure 4-1 Connection between the hardware LD2410S and the USB serial port board: photo of the LD2410S front side
 with wires from its 3V3, GND, OT1 and RX pins to the pin header of a USB-to-TTL adapter board.*
 
@@ -325,6 +339,10 @@ Step 3. Open the host tool, click Refresh button, select the serial port number 
 Port drop-down list, and confirm that Baud rate is 115200. Then click Connect Device to connect the host computer to
 the sensor.
 
+![(a) Before device connection](img/user_manual/fig4-2a_tool_before_connection.png)
+
+![(b) After device connection](img/user_manual/fig4-2b_tool_after_connection.png)
+
 *Figure 4-2 HLK-LD2410S_TOOL: (a) Before device connection — screenshot of HLK-LD2410S_TOOL (v1.2.0.15) with three
 red boxes: zone 1 (bottom left: serial port COM58, baud rate 115200, "Refresh" and "Disconnect device" buttons,
 "Version: v1.1.0", "SN:12345678"), zone 2 (top left: "Parameter view/settings", "Target information", "Update
@@ -358,6 +376,8 @@ The steps to read the parameters of the millimeter wave sensor using the upper c
 - After connecting HLK-LD2410S to the upper computer tool, click the "Read sensor Settings" button in the
   "Parameter view/Setting" function page, the page will pop up the "Read parameters successfully" prompt window, and
   display all the current parameter values of the millimeter wave sensor, click "OK" to close the prompt window.
+
+![Figure 4-3 Page for reading sensor parameters on the host](img/user_manual/fig4-3_read_parameters.png)
 
 *Figure 4-3 Page for reading sensor parameters on the host: the same tool page as Figure 4-2(b) with a pop-up window
 titled "Success" saying "Parameters read successfully" and an "OK" button [translated].*
@@ -454,6 +474,8 @@ Step 3: After the threshold generation is completed, a text prompt "Threshold Ge
 displayed in the lower left corner of the window; Close the door After the "Limit Generation" window, the generated
 automatic threshold can be viewed in the trigger/hold threshold area of the "Parameter View/Settings" function page.
 
+![Pic 4-4 the window of threshold generating](img/user_manual/pic4-4_threshold_generation_window.png)
+
 *Pic 4-4 the window of threshold generating: a small window titled "Threshold generation" with the fields "Trigger
 threshold generation coefficient (dB): 2", "Hold threshold generation coefficient (dB): 1", "Scan time (s): 120", a
 progress bar, "Generation progress: 5%" and a "Stop" button [translated].*
@@ -477,6 +499,8 @@ As shown in Figure 4-4, the function page of the "Target Information" page can b
 > Note (converter): the text says "four areas" but lists five (a-e). The figure and Table 4-3 use only a-d, and
 > their meaning of c and d differs from this list (Table 4-3: c = "Distance VS time", d = "Save data"). The text
 > refers to "Figure 4-4", but the figure caption is "Figure 4-5".
+
+![Figure 4-5 Target Information page of the host](img/user_manual/fig4-5_target_information_page.png)
 
 *Figure 4-5 Target Information page of the host: screenshot of HLK-LD2410S_TOOL (v1.2.0.15) on the "Target
 information" page with red boxes a-d. Box a: a red lamp icon and the text "Target status: someone present" and
@@ -559,6 +583,8 @@ Step 3. Click the "Select bin file path" button to select the required.bin file;
 Step 4. Click the "Burn" button to update the firmware. The prompt box on the right will display the download result
 in real time, and the bin file information and the current download progress will be displayed at the bottom.
 
+![Figure 4-5 Firmware upgrade page for the host](img/user_manual/fig4-5_firmware_upgrade_page.png)
+
 *Figure 4-5 Firmware upgrade page for the host: screenshot of HLK-LD2410S_TOOL (v1.2.0.15) on the "Update firmware"
 page [translated]. Left panel: "Get firmware information" button, "Currently running firmware: App0", "Device ID:
 0x41503430", "Select bin file path" and "Burn" buttons, and a (blurred) file path. Right panel: "Clear messages"
@@ -579,6 +605,8 @@ orientation of the millimeter wave sensor is shown in Figure 5-1 As shown. Among
 the Z-axis direction is 90 °, and the Y-axis is perpendicular to the X-Z plane (also known as the normal
 direction).
 
+![Pic 5-1 Schematic diagram of sensor orientation](img/user_manual/sensor_orientation.png)
+
 *Pic 5-1 Schematic diagram of sensor orientation: the module standing upright, pin header on top, with the X axis
 pointing left along the board, the Z axis pointing up and the Y axis pointing out of the board (normal direction),
 origin O at the radar chip.*
@@ -587,12 +615,16 @@ The recommended wall mounted installation height is 1.5~2m. At this time, the ma
 HLK-LD2410S in default configuration is A conical space with an angle of ± 60 ° between the horizontal and pitch
 directions, as shown in Figure 5-2.
 
+![Pic 5-2 HLK-LD2410S detection range schematic diagram (wall mounted)](img/user_manual/detection_range_wall_mounted.png)
+
 *Pic 5-2 HLK-LD2410S detection range schematic diagram (wall mounted): side view of a "Wall" [translated] with the
 "Millimeter wave sensor" [translated] mounted at "Height 1.5 ~ 2 m" [translated] and a cone-shaped beam towards a
 walking person, floor length marked 8 m.*
 
 When the wall mounted installation height is 1.5m, HLK-LD2410S detects stationary, micro motion, and moving human
 bodies in all directions. The scope is shown in Figure 5-3.
+
+![Pic 5-3 Wall installation sensing range](img/user_manual/sensing_range_wall_mounting_polar.png)
 
 *Pic 5-3 Wall installation sensing range: polar chart (0° straight ahead, -180° to 180°, rings 0-8 m) with three
 curves: "Stationary" [translated] (blue, about 4 m, roughly -60° to 60°), "Micro-motion" [translated] (orange,
@@ -602,6 +634,8 @@ about 6-7 m, roughly -60° to 60°) and "Moving" [translated] (grey, about 8 m, 
 
 Tolerance ± 10%Figure 6-1 shows the mechanical dimensions of hardware LD2410S, all in millimeters. The board
 thickness of LD2410S is 1.2mm,Tolerance ± 10%
+
+![Pic 6-1 Dimension of HLK-LD2410S](img/user_manual/mechanical_dimensions.png)
 
 *Pic 6-1 Dimension of HLK-LD2410S: top-layer and bottom-layer PCB drawings ("TOP layer", "Bottom layer"
 [translated]), board 20.00 × 20.00; the five header holes on the top layer are spaced 2.54 apart with the first hole
@@ -1289,6 +1323,8 @@ The recommended installation method of HLK-LD2410S is wall mounting. Figure 6-1 
 wave sensor when it is mounted on a wall. Where the X-axis direction is 0°, the Z-axis direction is 90°, and the
 Y-axis is perpendicular to the X-Z plane (also called the normal line direction).
 
+![Figure 6-1 Sensor orientation diagram](img/user_manual/sensor_orientation.png)
+
 *Figure 6-1 Sensor orientation diagram: same drawing as Pic 5-1 (module upright with X axis to the left, Z axis up,
 Y axis out of the board, origin O at the radar chip).*
 
@@ -1296,11 +1332,15 @@ The recommended wall mounting height is 1.5 to 2 m. In this case, the maximum mo
 HLK-LD2410S in the default configuration is a conical space with a normal direction of 8 m and an Angle of ±60°
 between the horizontal and pitching directions, as shown in Figure 6-2.
 
+![Figure 6-2 Schematic diagram of HLK-LD2410S detection range (wall hanging)](img/user_manual/detection_range_wall_mounted.png)
+
 *Figure 6-2 Schematic diagram of HLK-LD2410S detection range (wall hanging): same drawing as Pic 5-2 ("Wall",
 "Millimeter wave sensor", "Height 1.5 ~ 2 m" [translated], beam towards a walking person, 8 m floor length).*
 
 When the mounting height is 1.5 m, Figure 6-3 shows the detection range of the HLK-LD2410S for the stationary,
 micro-moving, and moving human body in all directions.
+
+![Figure 6-3 Sensing range for wall mounting](img/user_manual/sensing_range_wall_mounting_polar.png)
 
 *Figure 6-3 Sensing range for wall mounting: same polar chart as Pic 5-3 ("Stationary" blue about 4 m,
 "Micro-motion" orange about 6-7 m, "Moving" grey about 8 m, within roughly ±60° [translated]).*
@@ -1311,6 +1351,8 @@ micro-moving, and moving human body in all directions.
 
 Figure 7-1 shows the mechanical dimensions of the hardware LD2410S. All units are mm. The LD2410S has a plate
 thickness of 1.2mm with a tolerance of ±10%.
+
+![Figure 7-1 Hardware LD2410S Mechanical dimensions](img/user_manual/mechanical_dimensions.png)
 
 *Figure 7-1 Hardware LD2410S Mechanical dimensions: same drawing as Pic 6-1 ("TOP layer" and "Bottom layer",
 20.00 × 20.00, header pitch 2.54, first hole 1.62 / 1.54 from the edge) with the note "Unit: millimeter"

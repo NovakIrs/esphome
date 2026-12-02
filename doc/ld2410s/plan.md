@@ -2,7 +2,7 @@
 
 Plan za nastavak rada na komponenti `esphome/components/ld2410s` posle merge-a PR #10452 (osnova) i #8486 (Part 2).
 Zasnovan na upstream `esphome/esphome` `dev`, commit `db3a47784` (29. 11. 2026), originalnom v2 (`f12579615`),
-dokumentaciji proizvođača ([analysis.md](analysis.md), [vendor/md/](vendor/md/)) i aktuelnim pravilima za doprinos
+dokumentaciji proizvođača ([analysis.md](analysis.md), [firmware/doc/md/](firmware/doc/md/)) i aktuelnim pravilima za doprinos
 ([§8](#8-pravila-za-doprinos-esphome)).
 
 Sadržaj:
@@ -232,7 +232,7 @@ nije commit-ovano. Testovi prolaze: `script/cpp_unit_test.py ld2410s` (28) i
   kao danas: minimalni mod). Init sekvenca šalje `0x7A` sa vrednošću koju prekidač traži; promena prekidača postavlja
   `PENDING_OUTPUT_MODE`.
 - **Energija (odgovor korisnika: kao v2, text senzor sa maksimumima):** standardni frame tip `0x01`, 16 × `uint32`
-  posle 2 rezervisana bajta. Pretvaranje u dB `10·log10(v)`, maksimum po gejtu od uključenja standardnog moda,
+  posle 2 rezervisana bajta. Pretvaranje u dB `10·log10(v)` (od 2. 12. 2026 `20·log10(v/100 + 0,001)`, skala pragova u firmveru), maksimum po gejtu od uključenja standardnog moda,
   objavljuje se kao tekst „g0,g1,…,g15" samo kad se maksimum promeni. Bafer za tekst je na steku (`snprintf`), bez
   heap-a. U minimalnom modu senzor je „unknown" (zahtev Merikei).
 - **Provera dužine:** frame se obrađuje samo ako ima punih 70 bajtova podataka (ispravka buga iz v2, koji je proveravao

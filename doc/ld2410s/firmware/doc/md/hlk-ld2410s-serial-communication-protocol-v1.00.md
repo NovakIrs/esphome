@@ -8,7 +8,7 @@
 | Version | V1.00 |
 | Revised date | 2024-8-23 |
 | Copyright | Copyright by @ Hi-Link Electronic Co., Ltd. |
-| Source | Public Google Drive folder <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg>, file "HLK-LD2410S serial communication protocol-V1.00.pdf" |
+| Source | [HLK-LD2410S_serial_communication_protocol-V1.00.pdf](../raw/HLK-LD2410S_serial_communication_protocol-V1.00.pdf); downloaded from the public Google Drive folder <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg> as "HLK-LD2410S serial communication protocol-V1.00.pdf" |
 
 > Converted to Markdown from the vendor PDF; content unchanged except formatting. Anything not in English was translated
 > to English and marked [translated].
@@ -45,6 +45,10 @@
 
 Figure 1-1 shows both sides of the hardware LD2410S. The hardware LD2410S reserve five pin holes (factory supplied pins)
 called J2 for power supply and communication. J1 is the SWD interface for burning and debugging MCU programs.
+
+| (a) Front | (b) Back |
+| --- | --- |
+| ![Figure 1-1 (a) Front of the hardware LD2410S, J2 pins 1-5](img/serial_protocol/fig1-1a_ld2410s_front.png) | ![Figure 1-1 (b) Back of the hardware LD2410S, J1 pins 1-4](img/serial_protocol/fig1-1b_ld2410s_back_j1.png) |
 
 *Figure 1-1 Front and rear of the hardware LD2410S: (a) Front — antenna side with the "HLK-LD2410S" silkscreen and the
 J2 header outlined in red, pins 1 to 5 labelled 3V3, GND, OT1, RX, OT2; (b) Back — component side with the MCU and the

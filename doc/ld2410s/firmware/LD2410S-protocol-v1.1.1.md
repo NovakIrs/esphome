@@ -97,7 +97,7 @@ Redosled po autoritetu (kad se razlikuju, važi viši):
 | 1 | Disasembler | `decompiled/fw_disasm_functions.txt` |
 | 1 | Raspakovana RW sekcija (RAM od 0x20000000) | `decompiled/rw_section_0x20000000.bin`: tabela komandi +0x150, fabrički pragovi +0xF0, tabela perioda +0x130 |
 | 2 | Postojeća analiza | `LD2410S-firmware-analiza.md` (revizije 3 i 4), `CLAUDE.md` |
-| 3 | Hi-Link dokumenti | `original/md/HLK-LD2410S_serial_communication_protocol-V1.00.md`, `HLK-LD2410S_User_manual-V1.3.md`, `HLK-LD2410S_Operation_Guide-1.0.md`, `The_introduction_of_Updating_Firmware.md` |
+| 3 | Hi-Link dokumenti | `doc/md/HLK-LD2410S_serial_communication_protocol-V1.00.md`, `HLK-LD2410S_User_manual-V1.3.md`, `HLK-LD2410S_Operation_Guide-1.0.md`, `The_introduction_of_Updating_Firmware.md` |
 
 Konvencije: adrese funkcija su adrese u flešu (npr. 0x08003BC4), adrese promenljivih su RAM adrese. Svi
 višebajtni brojevi u okvirima su little-endian. Primeri okvira su sastavljeni skriptom iz formata u kodu; vrednosti
@@ -120,7 +120,7 @@ Sve oznake K i Z su statička analiza; „potvrđeno u kodu" ne znači „izmere
 
 | Stavka | Vrednost | Izvor |
 |---|---|---|
-| MCU | Puya **PY32F030K28** (ARM Cortex-M0+, 64 KB fleš, 8 KB RAM). Oznaka „F030K28" vidi se na čipu u `original/md/img/serial_protocol/fig1-1b_ld2410s_back_j1.png`. | D (fotografija), K (Puya HAL, stringovi `PY32_SPI_Read_Regs Error`, 0x0800AB64) |
+| MCU | Puya **PY32F030K28** (ARM Cortex-M0+, 64 KB fleš, 8 KB RAM). Oznaka „F030K28" vidi se na čipu u `doc/md/img/serial_protocol/fig1-1b_ld2410s_back_j1.png`. | D (fotografija), K (Puya HAL, stringovi `PY32_SPI_Read_Regs Error`, 0x0800AB64) |
 | Radarski SoC | Iclegend **ICL1112**, 24 GHz; daje 16 kompleksnih range-binova po čirpu, MCU ne radi FFT | D (User manual, pogl. 1), K (0x0800D230) |
 | Takt MCU-a | HSI sa trim vrednošću iz 0x1FFF0F10 i PLL; verovatno 48 MHz (24 MHz × 2) | K 0x0800380C (konfiguracija), Z (frekvencija), N (izmeriti) |
 | LPTIM takt | LSI, preskaler 0xE00 (verovatno /128), tik ≈ 1/256 s; vremena spavanja u tabeli 0x20000130 su u tim tikovima | K 0x080037A0, 0x0800380C, Z |

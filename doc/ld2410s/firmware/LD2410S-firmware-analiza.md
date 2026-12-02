@@ -8,6 +8,7 @@ Statička analiza zvaničnog Hi-Link firmware-a `HLK-LD2410S(new_1.1.1).bin` (50
 - Status: statička analiza, upoređena sa zvaničnim protokolom V1.00. Nije testirano na uređaju.
 - Revizija 2 (1. 12. 2026.): kompletna analiza inženjerskih komandi (0x01/0x02/0x12 = SPI pristup radaru; 0x74/0x78; IAP 0x60–0x65). Ispravka: softverski reset POSTOJI (0x64), vidi 9.4.
 - Revizija 3 (2. 12. 2026.): procesi iz Ghidra dekompilacije, odeljci [12](#12-konfiguraciona-struktura-0x2000149c-i-fleš)–[17](#17-dekompajlirane-funkcije): konfiguracija i fleš, četiri niza pragova po stanju (0x72/0x74/0x76/0x78), energija, kalibracija 0x09, mašina stanja i udaljenost. Ispravke: pragovi se **čuvaju u flešu** (11.2), 0x64 **briše parametre** i vraća fabričke vrednosti (11.4), kalibracija se završava restartom (15.4).
+- Revizija 5 (2. 12. 2026.): usklađeno sa [LD2410S-protocol-v1.1.1.md](LD2410S-protocol-v1.1.1.md), svaka tačka proverena u `decompiled/c/ld2410s_fw_v1.1.1.c` i disasembleru: format zapisa 0x01 i 0x12 i defekt 0x02 ([9.2](#92-inženjerske-komande-0x01-0x02-0x12--spi-pristup-radaru-icl1112)); 0x65 ne postavlja dužinu ACK-a ([9.3](#93-iap-grupa-0x60-0x61-0x64-0x65-firmware-update-preko-uart-a)); novi odeljci [9.5](#95-ostali-defekti-komandi-revizija-5) i [10.5](#105-buđenje-parser-i-uart-revizija-5) sa defektima komandi, buđenja, parsera i UART-a; 0x20001648 je flag buđenja (10.1); p5 i p10 bez gornje granice (12.2); korekcija kratkog dometa deluje samo u zaključanim stanjima ([13.2](#132-gde-se-upisuje-i-kada-deluje)); kalibracija pamti maksimume od 24. okvira ([15.2](#152-obrada-okvira-0x080039a8)); petlja 0x080067B4 i trajanje hold-a, kao zaključak ([14.3](#143-izveštaj), [16.3](#163-mašina-stanja-0x0800c9dc--0x0800c830), [17.3](#173-nerazjašnjeno)); PA12 ([16.4](#164-izveštavano-stanje-i-pin-ot2)).
 
 ## 1. Hardver i raspored memorije
 
@@ -62,6 +63,8 @@ Imena su izvedena iz upotrebe (konteksta), a ne iz simbola.
 FD FC FB FA | len u16 | cmd u16 | payload | 04 03 02 01
 ACK:          len u16 | (cmd | 0x0100) u16 | status u16 (0 = OK) | podaci
 ```
+
+Statusna reč postoji samo ako je 0xFF poslat sa vrednošću ≠ 0 (revizija 5, [9.5](#95-ostali-defekti-komandi-revizija-5)).
 
 ### Tabela dispečera (RAM 0x20000150, zapisi od 12 B: `{u32 cmd, u32 handler, u32 0}`)
 
@@ -271,9 +274,9 @@ timeout 5000), u 3-bajtnim okvirima:
 
 | cmd | handler | Funkcija |
 |---|---|---|
-| 0x0001 | 0x08005028 | **Registarski upis sa verifikacijom, po gejtu.** Payload: `sel(2B) + {u8 gejt, u16 vrednost} × N`, `N=(len−4)/4`. Za svaki zapis: upis preko write_fn (0x0800DF38), opcioni dodatni upis ako `sel<<1 == 0x40`, pauza ~10, pa čitanje preko read_fn (0x0800DF04) i poređenje (`vrednost != pročitano → ACK greška`). Namena: upis per-gejt kalibracionih/registarskih vrednosti u radar. |
-| 0x0002 | 0x08004B78 | **Bulk registarsko čitanje.** Payload: `sel(2B) + u8 reg-indeks × N`, `N=(len−4)/2`, ograničenje `N < 501`. Za svaki indeks čita registar (read_fn) i upisuje u izlazni bafer; ACK vraća `N × u16`. |
-| 0x0012 | 0x08004F24 | **Upis 3 interna inženjerska parametra** (0x200016F0, 3×u16). Payload su zapisi sa pod-kodom 0/1/2; svaka vrednost = zbir dva bajta payload-a, upisuje se u 0x200016F0[pod-kod]. Ova lokacija se u ispraćenim putevima dalje ne čita (verovatno je čita radar-config ili je rezervna). |
+| 0x0001 | 0x08005028 | **Registarski upis sa verifikacijom.** Payload: `sel u16 + {u8 reg, u8 popuna, u16 vrednost} × N`, `N=(len−4)/4` (revizija 5; ranije pogrešno „{u8 gejt, u16 vrednost}"). `sel << 1` se prosleđuje kao „adresa uređaja", koju SPI funkcije 0x0800ABC0/0x0800AB64 ne koriste; za `sel << 1 == 0x40` poziva se i prazna funkcija 0x0800BDD0. Za svaki zapis: upis preko write_fn (0x0800DF38), pauza 10 ms, čitanje preko read_fn (0x0800DF04) i poređenje (`vrednost != pročitano → status 1`, obrada se nastavlja). Upisan registar važi samo do sledećeg upisa tabele registara radara: na `0xFE`, pri promeni stanja i posle svakog buđenja (0x0800BED8, 0x080067B4). Vidi [protokol 4.16](LD2410S-protocol-v1.1.1.md#416-0x0001-upis-registra-radara). |
+| 0x0002 | 0x08004B78 | **Bulk registarsko čitanje, neispravno u V1.1.1.** Payload: `sel u16 + {u8 reg, u8 popuna} × N`, `N=(len−4)/2`, ograničenje `N < 501`. Namera je ACK sa `N × u16`, ali handler upisuje pročitane vrednosti od adrese lokalne promenljive na sp+0x28 (koja čuva pokazivač izlaznog bafera), a ne u bafer (disasm 0x08004BFE–0x08004C46, revizija 5). ACK zato nosi N zatečenih reči iz 0x200010E4; za N ≥ 5 prepisuje se pokazivač na ulazni okvir (sp+0x30), a za N ≥ 11 i adresa povratka (sp+0x3C), pa se očekuje HardFault. Ne koristiti. Vidi [protokol 4.17](LD2410S-protocol-v1.1.1.md#417-0x0002-čitanje-registara-radara). |
+| 0x0012 | 0x08004F24 | **Upis 3 interna inženjerska parametra** (0x200016F0, 3×u16). Payload: `{u16 id, u32 vrednost} × N`, `N=(len−2)/6`; donjih 16 bita vrednosti ide u 0x200016F0[id] za id 0, 1, 2 (revizija 5; ranije pogrešno „zbir dva bajta"). Drugi id daje status 1, a obrada se nastavlja. Ne čuva se u flešu. Jedine reference na 0x200016F0 su u ovom handleru, pa komanda nema vidljiv efekat. Vidi [protokol 4.18](LD2410S-protocol-v1.1.1.md#418-0x0012-inženjerski-parametri). |
 
 **Upozorenje:** ove komande pišu/čitaju registre radarskog čipa direktno. Pogrešne vrednosti mogu
 poremetiti detekciju ili kalibraciju dok se ne vrate fabričke (vidi odeljak 11). Koristiti samo uz
@@ -290,7 +293,7 @@ je prosto „config mod uključen" (0x200010E0).
 | 0x60 | 0x08006640 | Upit „spreman za IAP": u config modu vraća ACK sa vrednošću 2, inače grešku. |
 | 0x61 | 0x0800668C | **Samo čita** reč na 0x0800F400 (0x0800751E) i vraća bit 0. Ništa ne upisuje (revizija 4; ranije pogrešno „upis/brisanje"). Aplikacija nigde ne upisuje 0x0800F400, pa tu reč verovatno postavlja bootloader. |
 | 0x64 | 0x08006744 | **Finalizacija + reset.** Ako je config mod uključen: **briše** fleš 0x0800F400 (1 stranica) i parametarski fleš 0x0800F800 (7 stranica × 128 B; revizija 3, ranije pogrešno „upis 7-bajtnog zapisa"), zatim pozove 0x0800B4BC koji radi **SYSRESETREQ (SCB AIRCR = 0x05FA0004)** — MCU se restartuje i ne vraća ACK. Ako config mod nije uključen, samo vrati status. |
-| 0x65 | 0x080066EC | Vraća reč sa 0x1FFF0E00 (0x080082E0), tj. **UID čipa PY32** („ID" na strani Update Firmware u Hi-Link alatu). Zaustavlja tajmer config moda. |
+| 0x65 | 0x080066EC | Vraća reč sa 0x1FFF0E00 (0x080082E0), tj. **UID čipa PY32** („ID" na strani Update Firmware u Hi-Link alatu). Zaustavlja tajmer config moda i ne pokreće ga ponovo, pa config mod posle 0x65 ne ističe sam (do `0xFE`). Defekt (revizija 5): handler ne upisuje dužinu ACK-a u 0x20000DD8, pa se šalje ACK sa dužinom prethodnog odgovora (posle 0xFF ili 0x60 slučajno ispravnom). Vidi [protokol 4.20](LD2410S-protocol-v1.1.1.md#420-0x0065-iap-čitanje-id-a-čipa). |
 
 ### 9.4. Softverski reset POSTOJI (ispravka ranije analize)
 
@@ -312,6 +315,25 @@ Praktične posledice:
 
 > Napomena: 0x64 briše sve korisničke pragove i parametre. Za reboot bez gubitka podešavanja koristiti
 > cikliranje napajanja (pragovi su u flešu, 11.2).
+
+### 9.5. Ostali defekti komandi (revizija 5)
+
+Iz [LD2410S-protocol-v1.1.1.md](LD2410S-protocol-v1.1.1.md#81-defekti-firmware-a), svaka tačka proverena u kodu:
+
+- **Nepoznata komanda nema ACK** (0x08004240): dispečer ne nađe komandnu reč u tabeli i ništa ne šalje. Host to vidi
+  kao timeout.
+- **Oblik ACK-a zavisi od vrednosti uz 0xFF** (0x08004E48, 0x08006AA0): vrednost se pamti u 0x20001620. Ako je 0xFF
+  poslat bez vrednosti (`len` < 3) ili sa 0, svi sledeći ACK-ovi su u starom obliku, bez statusne reči
+  (`len = 2 + 2 × broj_reči`); izuzetak su 0x11 i IAP komande, koje imaju sopstvene graditelje ACK-a. Host treba da
+  šalje 0xFF sa `01 00`. Vidi [protokol 3.2](LD2410S-protocol-v1.1.1.md#32-komandni-okvir-i-ack).
+- **0x71–0x79 sa 22 ili više reči** (disasm 0x0800468C): bafer odgovora je 80 B na sp+0x28, a brojač reči na sp+0x7C;
+  22. vrednost prepisuje brojač. Posledica je pogrešan ACK ili kvarenje steka. Slati najviše 16 reči po zahtevu.
+- **0x70: p10 pisati pre p5** (0x08003BC4): svaki upis p5 ili p10 se proverava prema trenutnoj vrednosti drugog.
+  Zvanični primer piše p5 pa p10, što pri smanjivanju dometa daje pogrešan rezultat (iz p10 = 8, p5 = 12 u p10 = 2,
+  p5 = 6: p5 se prvo koriguje na 9 i tako ostaje). p5 i p10 nemaju gornju granicu (12.2).
+- **0xFE u normalnom radu uvek vraća detekciju u stanje 0** (0x08004EC4 → 0x0800BED8): kad stanje nije zaključano
+  (p0), `cfg_apply` gradi stanje 0 i briše istoriju, udaljenost i hold tajmer. Posle svake config sesije izveštaj
+  kratko pokazuje „nema nikoga" (i OT2 pada) dok detekcija ponovo ne prođe 0 → 1 → 2.
 
 ---
 
@@ -339,7 +361,8 @@ Analiza RX puta otkriva verovatan uzrok.
   }
   ```
 - **Glavna petlja** (0x0800DED2 → feeder 0x0800440C): ako je `rx_err_flag` postavljen, obriše ga i
-  reinicijalizuje; inače na IDLE događaj (flag 0x200016FC) „zameni" bafer (0x0800A854): zabeleži
+  reinicijalizuje (revizija 5: 0x20001648 je zapravo flag buđenja, koji postavlja EXTI callback 0x08007F88, a
+  „reinicijalizacija" je ulazak u config mod preko 0x080065D4, vidi [10.5](#105-buđenje-parser-i-uart-revizija-5)); inače na IDLE događaj (flag 0x200016FC) „zameni" bafer (0x0800A854): zabeleži
   `count`, resetuje index na 0, kopira u 0x200011E4, i parser (0x08004454) obradi `count` bajtova.
 
 ### 10.2. Uzrok
@@ -396,6 +419,27 @@ rezerve pre preliva. Dva nalepljena okvira ili bilo kakav gapless burst > 128 B 
 
 > Sve iz ovog odeljka je statička analiza; hipotezu treba potvrditi na uređaju pre nego što se oslonite
 > na nju u proizvodu.
+
+### 10.5. Buđenje, parser i UART (revizija 5)
+
+Iz [LD2410S-protocol-v1.1.1.md](LD2410S-protocol-v1.1.1.md#311-config-mod-istek-i-buđenje), svaka tačka proverena u
+kodu:
+
+- **Buđenje gubi okvir** (0x08007F88, 0x0800D5B0, 0x080065D4): van config moda MCU između okvira spava u STOP režimu, a
+  RX pin je podešen kao EXTI. Prva ivica postavlja flag 0x20001648 i ponovo uključuje UART; dok je flag postavljen,
+  USART prekid čita i odbacuje bajtove, pa se okvir koji je probudio modul gubi. Glavna petlja zatim (0x080065D4)
+  uključuje config mod, zaustavlja radar i **sama šalje ACK za 0xFF** (`{3, 0x80}`). Zato prva komanda koja nije 0xFF
+  dobija ACK za 0xFF, a ne svoj; host uvek počinje sa 0xFF i čeka taj ACK.
+- **Okvir sa `len` = 0** (disasm 0x08004454): parser proverava samo `len < 0x77`, a kraj payload-a prepoznaje kad
+  brojač (u16, 0x200008D8) posle upisa bajta bude jednak `len`. Za `len` = 0 to se ne desi: sledećih 118 bajtova ide
+  kao payload u 0x20000860, a 119. bajt pada na 0x200008D6, sopstvenu promenljivu stanja parsera. Nikad ne slati
+  `len` = 0.
+- **`printf` ide na isti UART** (`fputc` 0x0800DE80 → USART2): poruke kao `========= Error State =========`,
+  `PY32_SPI_Read_Regs Error` i `PY32_SPI_Write_Regs Error` stižu hostu kao ASCII tekst, a firmware posle većine njih
+  stoji u beskonačnoj petlji. Parser hosta mora da preskače bajtove van okvira; posle takvog teksta pomaže samo
+  isključenje napajanja.
+- **Prve 3 s posle uključenja modul ćuti** (`board_init` 0x0800BAD8): `delay_ms(3000)` je pre `uart2_init`, pa modul ne
+  prima i ne šalje ništa. Host čeka najmanje 3 s posle uključenja i posle svakog restarta (kalibracija, 0x64).
 
 ---
 
@@ -519,12 +563,12 @@ strukturi). Nepoznata parametarska reč vraća grešku (status 1) i prekida obra
 | 2 | da („status reporting frequency") | Brzina merenja i izveštaja u stanju 2 (prisutnost), u 0,1 Hz. | 40 (4 Hz) | period u stanju 2 |
 | 3 | ne | Trigger faktor: dB koji kalibracija dodaje na izmereni maksimum za niz 0x72. | 2 | 0x080052EC |
 | 4 | ne | Faktor za niz 0x74. | 2 | 0x080052EC |
-| 5 | da | Najdalji gejt (1–16). Ako je ≤ p10, firmware ga koriguje na p10 + 1. | 12 | `maxGate` |
+| 5 | da | Najdalji gejt (1–16). Ako je ≤ p10, firmware ga koriguje na p10 + 1. Nema gornje granice (revizija 5). | 12 | `maxGate` |
 | 6 | da („unmanned delay") | Vreme bez prisustva, u sekundama (osnova za hold tajmer, 16.3). | 40 | 0x0800E154 |
 | 7 | ne | Trajanje stanja 3 u jedinicama od 4 okvira (`p7 × 4` okvira); isto se koristi kao period resetovanja u kalibraciji. | 6 | 0x0800C9DC |
 | 8 | ne | Retention (hold) faktor: dB koji kalibracija dodaje za niz 0x76. | 1 | 0x080052EC |
 | 9 | ne | Faktor za niz 0x78. | 1 | 0x080052EC |
-| 10 (0x0A) | da | Najbliži gejt (0–16). Ako p5 ≤ p10, p5 = p10 + 1 (za p10 = 16: p10 = 15, p5 = 16). | 0 | `minGate` |
+| 10 (0x0A) | da | Najbliži gejt (0–16). Ako p5 ≤ p10, p5 = p10 + 1 (za p10 = 16: p10 = 15, p5 = 16). Nema gornje granice; u 0x70 pisati p10 pre p5 ([9.5](#95-ostali-defekti-komandi-revizija-5)). | 0 | `minGate` |
 | 11 (0x0B) | da („response speed" 5/10) | Brzina merenja u stanju 0 (prazna prostorija), u 0,1 Hz: 5 = 0,5 Hz („normal"), 10 = 1 Hz („fast"). | 5 | period u stanju 0 |
 | 12 (0x0C) | da („distance reporting frequency") | Frekvencija u 0,1 Hz kojom se vreme p6 pretvara u broj okvira hold tajmera; i odnos `p2 / p12` u petlji 0x080067B4. | 5 | 16.3 |
 | 13 (0x0D) | ne | Trajanje kalibracije u sekundama (`p13 × 4` okvira). | 120 | 0x080052EC |
@@ -602,7 +646,10 @@ Aktivni niz je kopija na **0x20000D3C** (`g_active_thresholds`), koju detekcija 
 - pri svakoj promeni stanja (`0x0800C830`), iz niza tog stanja, bez korekcije;
 - na `0xFE` i na boot-u (`0x0800BED8` → `0x0800E000`), iz niza trenutnog stanja; tada se, ako je najdalji gejt
   p5 < 3 (kratak domet), od gejtova 0–5 oduzima **6 dB u stanju 1** i **5 dB u stanjima 2 i 3** (stanje 0 bez
-  korekcije). Ova korekcija nestaje pri prvoj promeni stanja, jer `0x0800C830` kopira niz bez nje.
+  korekcije). Ova korekcija nestaje pri prvoj promeni stanja, jer `0x0800C830` kopira niz bez nje. Pošto `0xFE` i
+  boot van zaključanih stanja uvek grade stanje 0 ([9.5](#95-ostali-defekti-komandi-revizija-5)), korekcija u praksi
+  deluje samo u zaključanim stanjima 0x11–0x13 (p0) (revizija 5,
+  [protokol 5.3](LD2410S-protocol-v1.1.1.md#53-najbliži-i-najdalji-gejt)).
 
 Zato **upis praga deluje tek posle `0xFE`** (ili kad detekcija sledeći put uđe u to stanje), a odmah se snima u fleš.
 
@@ -655,8 +702,10 @@ Posledice vidljive u izveštaju:
 - `build_report_frame` (0x08006D20): `u32 = (uint32)(E × 100)` (odsecanje, `__aeabi_f2uiz`), little-endian, za
   svih 16 gejtova, bez obzira na min/max gejt.
 - Šalje se svaki obrađeni okvir: brzina izveštaja je brzina merenja tekućeg stanja (12.2): 0,5 Hz prazno, ~4,2 Hz u
-  stanjima 1 i 3, p2 (fabrički 4 Hz) u stanju 2. U stanju 2 petlja 0x080067B4 dodatno koristi odnos `p2/p12`;
-  tačno ponašanje tog dela nije razjašnjeno (vidi 17.3).
+  stanjima 1 i 3, p2 (fabrički 4 Hz) u stanju 2. U stanju 2 petlja 0x080067B4 budi MCU brzinom p2, ali novi
+  radarski okvir obrađuje samo na svako `p2/p12`-to buđenje (celobrojno deljenje, fabrički 8); između toga ponovo
+  šalje poslednji izveštaj iz TX bafera (revizija 5, [protokol 3.9](LD2410S-protocol-v1.1.1.md#39-brzina-izveštaja)).
+  Fabrički je zato 7 od 8 izveštaja u stanju 2 kopija prethodnog. Posledica za hold: 16.3.
 - Host: `E = v/100`, `dB = 20·log10(E + 0,001)` je **ista** veličina koju firmware poredi sa pragovima. `v = 0`
   daje −60 dB, a `v ≤ 100` (E ≤ 1) daje ≤ 0 dB.
 - Prekidač izveštaja 0x7A (handler 0x08004D78, payload `00 00 | tip u16`) postavlja tip na 0x20000CD4:
@@ -684,7 +733,7 @@ Period okvira je fiksno 0x3D (≈ 0,238 s). Za svaki okvir:
   `E_B1` (kao u stanju 3). Svakih `p7×4` okvira resetuje se k = 6 pozadina i istorija proseka (kao trajanje stanja 3).
 - `0x08007588`: posle 8 okvira zagrevanja, `E_B1` ide u istoriju od 16 okvira, a `E_B = Σ/16` (kao detekcija u
   stanju 3).
-- `0x080052EC`: od 25. okvira (brojač > 23) pamti se maksimum po gejtu: `max_A` (0x2000095C), `max_B`
+- `0x080052EC`: od 24. okvira (0x080039A8 povećava brojač pre provere `> 23`; revizija 5, ranije pogrešno „od 25.") pamti se maksimum po gejtu: `max_A` (0x2000095C), `max_B`
   (0x2000091C), `max_C` (0x200008DC). Svaki okvir šalje izveštaj tipa 3 sa napretkom.
 
 ### 15.3. Napredak (izveštaj tipa 3)
@@ -766,9 +815,13 @@ nekoliko okvira da se dostigne prag.
 | 3 odbrojavanje | 0x78 | 4 (skip 1), k = 6 | 0x3D | meta → 2 (oznaka 0x20000C09 = 1); `p7×4` okvira bez mete → 0 |
 
 - **Hold tajmer** T (0x20000C0A) = `p6 × p12/10` okvira (0x0800E154; najmanje 1, a 0 kad je p6 = 0). Fabrički:
-  40 s × 0,5 Hz = **20 okvira**. Pošto se u stanju 2 meri brzinom p2 (4 Hz), 20 okvira traje ~5 s, a ne 40 s,
-  osim ako petlja 0x080067B4 ne smanji stvarnu brzinu okvira na p12. **Nije potvrđeno; izmeriti** (tip izveštaja 2
-  šalje tajmer T i brojač stanja 3, 17.2).
+  40 s × 0,5 Hz = **20 okvira**. U stanju 2 MCU se budi brzinom p2 (4 Hz), ali petlja 0x080067B4 obrađuje novi
+  radarski okvir samo na svako `p2/p12`-to buđenje (14.3). **Zaključak iz koda, nije izmereno na uređaju** (revizija 5,
+  [protokol 5.5](LD2410S-protocol-v1.1.1.md#55-mašina-stanja)): stvarna brzina okvira u stanju 2 je p12 (fabrički
+  0,5 Hz), pa 20 okvira traje ≈ 40 s = p6, a od poslednjeg pokreta do „nema nikoga" prođe ≈ p6 + trajanje stanja 3
+  (≈ 5,7 s). Ako p2 nije celobrojni umnožak p12, okvir traje `⌊p2/p12⌋` perioda i hold je kraći od p6; za p12 > p2
+  odnos je 0 i firmware deli nulom (ponašanje neprovereno). Izmeriti tipom izveštaja 2 (tajmer T i brojač stanja 3,
+  17.2).
 - **Stanje 3** traje `p7 × 4` okvira (fabrički 24 ≈ 5,7 s); prvih 8 (~1,9 s) ne može da detektuje.
 - Ivični slučaj u stanju 1: kad brojač dostigne 24, meta više ne vodi u stanje 2. Senzor ostaje u stanju 1 dok god
   ima mete, a vraća se u 0 na prvom okviru bez nje.
@@ -787,8 +840,10 @@ Izveštaj ne šalje interno stanje direktno (0x080070E4, kraj):
 | 2 ili 3, oznaka = 1 | 3 (prisutnost, ponovo uhvaćena iz odbrojavanja) | visoko |
 
 Oznaka se postavlja pri povratku 3 → 2 i briše pri prvoj meti u stanju 2 ili pri ulasku u stanje 0. **Odbrojavanje
-(stanje 3) se ne vidi u izveštaju**: tada se šalje 2. Pin bit 12 (0x1000) se diže na početku i spušta na kraju
-obrade radarskog okvira (pin aktivnosti).
+(stanje 3) se ne vidi u izveštaju**: tada se šalje 2. Pin PA12 (GPIO bit 12, 0x1000) se diže na početku obrade
+radarskog okvira (0x0800C804), ostaje visok tokom celog spavanja između okvira i spušta se posle buđenja, pre ponovnog
+upisa registara radara (0x0800C81E u 0x080067B4). Verovatno gasi ili blokira ICL1112 dok MCU spava (zaključak).
+Revizija 5: ranije pogrešno „pin aktivnosti koji pada na kraju obrade okvira".
 
 ### 16.5. Udaljenost (0x080070E4)
 
@@ -861,7 +916,7 @@ provereni disasemblerom (`tools/fwdis.py`). Imena u tabeli ispod su iz ove anali
 | 0x0800B1F0 | `distance_average` | 16.5 |
 | 0x08006D20 | `build_report_frame` | tipovi 0/1/2/3 |
 | 0x0800BEB8 / 0x0800BEC8 | `ot2_low` / `ot2_high` | GPIO 0x50000000 bit 2 |
-| 0x0800C804 / 0x0800C81E | `activity_pin_on/off` | GPIO bit 12 |
+| 0x0800C804 / 0x0800C81E | `pa12_high` / `pa12_low` | PA12 (GPIO bit 12): visoko od obrade okvira kroz spavanje, nisko posle buđenja (16.4) |
 | 0x080039A8 | `calib_frame` | 15.2 |
 | 0x0800BB38 | `calib_start` | 15.1 |
 | 0x0800B80C | `calib_collect` | tri energije po okviru |
@@ -898,11 +953,11 @@ Ovaj tip je najbolji alat za proveru 16.3 na uređaju (tajmer i brojači se vide
 
 - Petlja 0x080067B4 između okvira uspavljuje MCU; prijem bajta na UART-u ga budi, a `uart_rx_poll` tada preko
   0x080065D4 zaustavlja radar, uključuje config mod i šalje **nezatražen ACK komande 0xFF** (`{3, 0x80}`). Posledica za
-  host: bilo koji bajt poslat senzoru može ga prebaciti u config mod. Detalje (STOP režim, EXTI na RX pinu, istek
-  config moda preko tajmera) je izvela sesija koja radi Ghidra imenovanje (`tools/ghidra/function_names.tsv`); ovde
-  je pročitan samo 0x080065D4.
-- Petlja 0x080067B4 u stanju 2 kada je `p2 ≠ p12` (odnos `p2/p12`, ponovno slanje poslednjeg okvira): da li je
-  stvarna brzina okvira u stanju 2 p2 ili p12, pa koliko traje hold od 40 s.
+  host: bilo koji bajt poslat senzoru može ga prebaciti u config mod. Revizija 5: pročitani su i EXTI callback
+  0x08007F88 i USART prekid 0x0800D5B0; okvir koji probudi modul se odbacuje (10.5).
+- Petlja 0x080067B4 u stanju 2 kada je `p2 ≠ p12`: kod pokazuje da se novi radarski okvir obrađuje na svako
+  `p2/p12`-to buđenje, a između toga se ponavlja poslednji izveštaj (14.3). Da je zato stvarna brzina okvira p12 i
+  da hold traje ≈ p6 (40 s) je zaključak (16.3); izmeriti na uređaju.
 - Značenje radarskih registara iz tabela 0x0800EDE0/0x0800EF48/0x0800F0B0/0x0800F0D0.
 - 0x20001623 u izveštaju tipa 2.
 

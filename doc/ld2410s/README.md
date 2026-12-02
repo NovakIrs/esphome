@@ -14,8 +14,10 @@ izmenama potrebnim za tu funkcionalnost; fajlovi iz `doc/` u njih ne ulaze.
 | [plan.md](plan.md) | plan grana v3–v7 i dev-2 |
 | [analysis.md](analysis.md) | analiza dokumentacije proizvođača i otvorena pitanja |
 | [min-max.md](min-max.md) | v8-limits: granice energije po gejtu (logika, odluke, implementacija) |
-| [vendor/md/](vendor/md/) | dokumentacija proizvođača Hi-Link konvertovana u Markdown (engleski) |
-| [vendor/raw/](vendor/raw/) | originalni fajlovi sa Google Drive-a proizvođača (PDF, zip, HLK alat 1.3.0.1 English) |
+| [firmware/](firmware/) | analiza firmvera 1.1.1 i originalni `HLK-LD2410S(new_1.1.1).bin` |
+| [firmware/doc/md/](firmware/doc/md/) | dokumentacija proizvođača Hi-Link konvertovana u Markdown (engleski; kineska izdanja kao prevod ili spisak razlika) |
+| [firmware/doc/raw/](firmware/doc/raw/) | originalni dokumenti proizvođača (PDF, .doc, .txt), svaki jednom |
+| [firmware/hlk-tools/](firmware/hlk-tools/) | preuzeti alati i arhive: HLK alat 1.3.0.1 English, arhive sa `hlktech.com`, referentni kod, 3D model |
 | [hardware.md](hardware.md) | test uređaj `esp32-829d5c` i konfiguracije na Home Assistant-u |
 | [tracking/esphome-claude.md](tracking/esphome-claude.md) | pravila za rad na ld2410s (čitati prvo) |
 | [tracking/esphome-history.md](tracking/esphome-history.md) | istorija v1 i v2 |

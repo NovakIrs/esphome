@@ -12,7 +12,7 @@ firmware, used to improve the ESPHome LD2410S integration and to understand fiel
 
 ## Hardware
 - **Radar SoC:** Iclegend **ICL1112** (24 GHz, delivers 16 complex range bins; MCU does no FFT).
-- **MCU:** Puya **PY32F030K28** (chip marking `F030K28` on the J1 side, photo `original/md/img/serial_protocol/fig1-1b_ld2410s_back_j1.png`; 64 KB flash, 8 KB RAM; Cortex‑M0+, Thumb; `PY32_SPI_*` strings in the image, 128 B flash pages), SWD on header **J1**, UART (5 pins) on **J2**.
+- **MCU:** Puya **PY32F030K28** (chip marking `F030K28` on the J1 side, photo `doc/md/img/serial_protocol/fig1-1b_ld2410s_back_j1.png`; 64 KB flash, 8 KB RAM; Cortex‑M0+, Thumb; `PY32_SPI_*` strings in the image, 128 B flash pages), SWD on header **J1**, UART (5 pins) on **J2**.
 - **MCU↔radar link:** SPI (driver context RAM `0x200015D0`).
 - **Firmware image base:** `0x08002C00` (IAP bootloader ~11 KB sits *before* it, not in the .bin).
 - **No watchdog** (no IWDG/WWDG) — a corrupted state never self‑recovers.
@@ -25,12 +25,16 @@ firmware/
 ├── LD2410S-firmware-analysis.md  ← English, sections 1–11 only (with rev. 3 corrections)
 ├── LD2410S-protocol-v1.1.1.md    ← protocol reference (Serbian): hardware, frames, all commands, gates,
 │                                   calibration, factory reset, firmware defects found in the code
-├── original/                     ← Hi-Link assets
-│   ├── raw/   unmodified originals: HLK-LD2410S(new_1.1.1).bin (50,944 B),
-│   │          The_introduction_of_Updating_Firmware.doc, serial protocol V1.00,
-│   │          User manual V1.3, Operation Guide 1.0 (PDF)
-│   └── md/    Markdown conversions of the .doc/.pdf files, figures in md/img/
-│              (the source .zip is in ../vendor/raw/)
+├── HLK-LD2410S(new_1.1.1).bin    ← unmodified firmware image (50,944 B)
+├── doc/                          ← Hi-Link documents
+│   ├── raw/   unmodified originals, each once: serial protocol V1.00 (EN, CN), User manual V1.3 (EN, CN)
+│   │          and V1.04 (CN), Operation Guide 1.0 (EN, CN), firmware update .doc (EN) and PDF (CN),
+│   │          tool notice .txt (CN)
+│   └── md/    Markdown conversions, figures in md/img/; Chinese editions are a translation or a list of
+│              differences from the English one
+├── hlk-tools/                    ← downloaded tools and archives, byte-for-byte: HLK tool 1.3.0.1 English
+│                                   (unpacked), upper computer.zip, hlktech.com archives (tool, reference
+│                                   code, firmware, older versions), 3D model, SHA256SUMS-hlktech.com-2026-11-29
 ├── decompiled/
 │   ├── fw_disasm_functions.txt           annotated disassembly of all identified functions
 │   ├── rw_section_0x20000000.bin         decompressed RW data image (0x20000000..+0x288)
@@ -46,15 +50,15 @@ firmware/
     └── ghidra/  Ld2410sDecompile.java (headless script → decompiled/c/),
                  function_names.tsv (function names with confidence and reason)
 ```
-The official Windows tool “HLK-LD2410S upper computer.zip” (12.9 MB) is **not** bundled
-(exceeded the download limit). Get it from Hi-Link’s Drive:
-https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg
+The official Windows tool is in `hlk-tools/` (source: Hi-Link’s Drive
+https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg and h.hlktech.com).
 
 ## UART protocol (115200 8N1, little-endian)
 - Command: `FD FC FB FA | len(u16) | cmd(u16) | payload | 04 03 02 01`; ACK = `cmd|0x0100` + status(u16).
 - Reports: header `F4 F3 F2 F1` … tail `F8 F7 F6 F5`; minimal frame `6E | state | dist(u16) | 62`.
 - Standard report type 0x01 (len 70): state, avg distance, raw distance (gate×70 cm), **16×u32 energies**.
-- `energy_u32 = (uint32)(E_float × 100)`; compare to thresholds via `dB = 20·log10(E + 0.001)`.
+- `energy_u32 = (uint32)(E_float × 100)`; compare to thresholds via `dB = 20·log10(E + 0.001)`. The ESPHome component (v6/v8)
+  publishes energies on this scale: `dB = 20·log10(u32/100 + 0.001)`, rounded, values ≤ 0 dB as 0.
 
 ## Signal chain (raw → energy → detection)
 Full details: analiza.md sections 14 (energy) and 16 (detection, state machine, distance).
@@ -122,9 +126,9 @@ config · `0x200015D0` SPI ctx · `0x20001640` reg r/w callbacks · `0x20001648`
 ```bash
 pip install capstone unicorn
 cd tools
-python decompress_rw.py "../original/raw/HLK-LD2410S(new_1.1.1).bin"   # → rw.bin
+python decompress_rw.py "../HLK-LD2410S(new_1.1.1).bin"   # → rw.bin
 # fwdis.py expects fw.bin in CWD:
-cp "../original/raw/HLK-LD2410S(new_1.1.1).bin" fw.bin
+cp "../HLK-LD2410S(new_1.1.1).bin" fw.bin
 python fwdis.py "dfun(0x08006D20)"     # a function
 python fwdis.py "print([hex(x) for x in callers(0x0800CDBC)])"
 python gen_disasm.py                   # regenerate full listing

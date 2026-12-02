@@ -8,6 +8,7 @@ Static analysis of the official Hi-Link firmware `HLK-LD2410S(new_1.1.1).bin` (5
 - Status: static analysis, compared with the official protocol V1.00. Not tested on a device.
 - Revision 2 (1 Dec 2026): full analysis of the engineering commands (0x01/0x02/0x12 = SPI access to the radar; 0x74/0x78; IAP 0x60–0x65). Correction: a software reset DOES EXIST (0x64), see 9.4.
 - Revision 3 (2 Dec 2026): corrections only. The detailed process write-up (config structure and flash, the four per-state threshold arrays 0x72/0x74/0x76/0x78, energy, auto-threshold 0x09, state machine and distance, decompiled function list) is in sections 12–17 of the Serbian version `LD2410S-firmware-analiza.md`. Main corrections: thresholds **are stored in flash** (11.2), 0x64 **erases the parameters** and restores factory values (9.4, 11.4), auto-threshold ends with an MCU reset.
+- Revision 5 (2 Dec 2026): aligned with [LD2410S-protocol-v1.1.1.md](LD2410S-protocol-v1.1.1.md); each point was checked in `decompiled/c/ld2410s_fw_v1.1.1.c` and the disassembly: record format of 0x01 and 0x12 and the 0x02 defect ([9.2](#92-engineering-commands-0x01-0x02-0x12--spi-access-to-the-radar-icl1112)); 0x65 does not set the ACK length ([9.3](#93-iap-group-0x60-0x61-0x64-0x65-firmware-update-over-uart)); new sections [9.5](#95-other-command-defects-revision-5) and [10.5](#105-wake-up-parser-and-uart-revision-5) with defects of the commands, wake-up, parser and UART; 0x20001648 is the wake flag (10.1). The other revision 5 changes (short-range threshold correction, calibration from the 24th frame, the 0x080067B4 loop and hold time, PA12, p5/p10 limits) are in sections 12–17 of the Serbian version.
 
 ## 1. Hardware and memory layout
 
@@ -62,6 +63,8 @@ The names are derived from usage (context), not from symbols.
 FD FC FB FA | len u16 | cmd u16 | payload | 04 03 02 01
 ACK:          len u16 | (cmd | 0x0100) u16 | status u16 (0 = OK) | data
 ```
+
+The status word is there only if 0xFF was sent with a value other than 0 (revision 5, [9.5](#95-other-command-defects-revision-5)).
 
 ### Dispatcher table (RAM 0x20000150, 12 B entries: `{u32 cmd, u32 handler, u32 0}`)
 
@@ -273,9 +276,9 @@ timeout 5000), in 3-byte frames:
 
 | cmd | handler | Function |
 |---|---|---|
-| 0x0001 | 0x08005028 | **Register write with verification, per gate.** Payload: `sel(2B) + {u8 gate, u16 value} × N`, `N=(len−4)/4`. For each entry: write through write_fn (0x0800DF38), an optional extra write if `sel<<1 == 0x40`, a pause of ~10, then a read through read_fn (0x0800DF04) and a comparison (`value != read → ACK error`). Purpose: writing per-gate calibration/register values into the radar. |
-| 0x0002 | 0x08004B78 | **Bulk register read.** Payload: `sel(2B) + u8 reg-index × N`, `N=(len−4)/2`, limit `N < 501`. For each index it reads the register (read_fn) and writes it into the output buffer; the ACK returns `N × u16`. |
-| 0x0012 | 0x08004F24 | **Write of 3 internal engineering parameters** (0x200016F0, 3×u16). The payload is entries with a sub-code 0/1/2; each value = the sum of two payload bytes, written to 0x200016F0[sub-code]. This location is not read further in the traced paths (probably the radar config reads it, or it is reserved). |
+| 0x0001 | 0x08005028 | **Register write with verification.** Payload: `sel u16 + {u8 reg, u8 padding, u16 value} × N`, `N=(len−4)/4` (revision 5; earlier wrongly "{u8 gate, u16 value}"). `sel << 1` is passed on as a "device address", which the SPI functions 0x0800ABC0/0x0800AB64 do not use; for `sel << 1 == 0x40` the empty function 0x0800BDD0 is also called. For each record: write through write_fn (0x0800DF38), a 10 ms pause, a read through read_fn (0x0800DF04) and a comparison (`value != read → status 1`, the loop goes on). A written register lasts only until the radar register table is written again: on `0xFE`, on a state change and after every wake-up (0x0800BED8, 0x080067B4). See [protocol 4.16](LD2410S-protocol-v1.1.1.md#416-0x0001-upis-registra-radara). |
+| 0x0002 | 0x08004B78 | **Bulk register read, broken in V1.1.1.** Payload: `sel u16 + {u8 reg, u8 padding} × N`, `N=(len−4)/2`, limit `N < 501`. The intent is an ACK with `N × u16`, but the handler writes the values starting at the address of the local variable at sp+0x28 (which holds the output buffer pointer), not into the buffer (disasm 0x08004BFE–0x08004C46, revision 5). So the ACK carries N old words from 0x200010E4; N ≥ 5 overwrites the pointer to the input frame (sp+0x30), and N ≥ 11 also the return address (sp+0x3C), so a HardFault is expected. Do not use. See [protocol 4.17](LD2410S-protocol-v1.1.1.md#417-0x0002-čitanje-registara-radara). |
+| 0x0012 | 0x08004F24 | **Write of 3 internal engineering parameters** (0x200016F0, 3×u16). Payload: `{u16 id, u32 value} × N`, `N=(len−2)/6`; the low 16 bits of the value go to 0x200016F0[id] for id 0, 1, 2 (revision 5; earlier wrongly "the sum of two bytes"). Any other id gives status 1, and the loop goes on. Not stored in flash. The only references to 0x200016F0 are in this handler, so the command has no visible effect. See [protocol 4.18](LD2410S-protocol-v1.1.1.md#418-0x0012-inženjerski-parametri). |
 
 **Warning:** these commands write/read the radar chip registers directly. Wrong values can
 disturb detection or calibration until the factory values are restored (see section 11). Use them only with the
@@ -292,7 +295,7 @@ is simply "config mode enabled" (0x200010E0).
 | 0x60 | 0x08006640 | "Ready for IAP" query: in config mode it returns an ACK with value 2, otherwise an error. |
 | 0x61 | 0x0800668C | **Only reads** the word at 0x0800F400 (0x0800751E) and returns bit 0. It writes nothing (revision 4; earlier wrongly "write/erase"). The application never writes 0x0800F400, so the bootloader probably sets that word. |
 | 0x64 | 0x08006744 | **Finalize + reset.** If config mode is enabled: it **erases** flash 0x0800F400 (1 page) and the parameter flash at 0x0800F800 (7 pages × 128 B; revision 3), then calls 0x0800B4BC, which does **SYSRESETREQ (SCB AIRCR = 0x05FA0004)** — the MCU restarts and does not return an ACK. If config mode is not enabled, it only returns the status. |
-| 0x65 | 0x080066EC | Returns the word at 0x1FFF0E00 (0x080082E0), the **PY32 chip UID** (the "ID" on the Update Firmware page of the Hi-Link tool). Stops the config-mode timer. |
+| 0x65 | 0x080066EC | Returns the word at 0x1FFF0E00 (0x080082E0), the **PY32 chip UID** (the "ID" on the Update Firmware page of the Hi-Link tool). Stops the config-mode timer and does not start it again, so after 0x65 config mode does not time out by itself (until `0xFE`). Defect (revision 5): the handler does not write the ACK length to 0x20000DD8, so the ACK goes out with the length of the previous reply (correct by chance after 0xFF or 0x60). See [protocol 4.20](LD2410S-protocol-v1.1.1.md#420-0x0065-iap-čitanje-id-a-čipa). |
 
 ### 9.4. A software reset DOES EXIST (correction of the earlier analysis)
 
@@ -314,6 +317,26 @@ Practical consequences:
 
 > Note: test 0x64 carefully — every call touches flash. For a routine reboot without a flash write,
 > power cycling is still the cleanest.
+
+### 9.5. Other command defects (revision 5)
+
+From [LD2410S-protocol-v1.1.1.md](LD2410S-protocol-v1.1.1.md#81-defekti-firmware-a), each point checked in the code:
+
+- **An unknown command gets no ACK** (0x08004240): the dispatcher does not find the command word in its table and sends
+  nothing. The host sees a timeout.
+- **The ACK shape depends on the value sent with 0xFF** (0x08004E48, 0x08006AA0): the value is kept in 0x20001620. If
+  0xFF was sent without a value (`len` < 3) or with 0, all following ACKs have the old shape without the status word
+  (`len = 2 + 2 × word_count`); 0x11 and the IAP commands are the exception, as they build their own ACK. The host
+  should send 0xFF with `01 00`. See [protocol 3.2](LD2410S-protocol-v1.1.1.md#32-komandni-okvir-i-ack).
+- **0x71–0x79 with 22 or more words** (disasm 0x0800468C): the reply buffer is 80 B at sp+0x28 and the word counter is at
+  sp+0x7C; the 22nd value overwrites the counter. The result is a wrong ACK or a corrupted stack. Send at most 16 words
+  per request.
+- **0x70: write p10 before p5** (0x08003BC4): every write of p5 or p10 is checked against the current value of the
+  other. The official example writes p5 first, which gives a wrong result when the range gets smaller (from p10 = 8,
+  p5 = 12 to p10 = 2, p5 = 6: p5 is first corrected to 9 and stays there). p5 and p10 have no upper limit.
+- **In normal operation 0xFE always puts detection back to state 0** (0x08004EC4 → 0x0800BED8): when the state is not
+  locked (p0), the state 0 config is built and the history, distance and hold timer are cleared. After every config
+  session the report briefly shows "nobody" (and OT2 goes low) until detection goes through 0 → 1 → 2 again.
 
 ---
 
@@ -341,7 +364,9 @@ The analysis of the RX path reveals a likely cause.
   }
   ```
 - **Main loop** (0x0800DED2 → feeder 0x0800440C): if `rx_err_flag` is set, it clears it and
-  reinitializes; otherwise, on an IDLE event (flag 0x200016FC) it "swaps" the buffer (0x0800A854): it records
+  reinitializes (revision 5: 0x20001648 is really the wake flag, set by the EXTI callback 0x08007F88, and the
+  "reinitialization" is entering config mode through 0x080065D4, see [10.5](#105-wake-up-parser-and-uart-revision-5));
+  otherwise, on an IDLE event (flag 0x200016FC) it "swaps" the buffer (0x0800A854): it records
   `count`, resets the index to 0, copies to 0x200011E4, and the parser (0x08004454) processes `count` bytes.
 
 ### 10.2. Cause
@@ -398,6 +423,29 @@ of reserve is left before the overflow. Two glued frames or any gapless burst > 
 
 > Everything in this section is static analysis; the hypothesis must be confirmed on a device before you rely
 > on it in a product.
+
+### 10.5. Wake-up, parser and UART (revision 5)
+
+From [LD2410S-protocol-v1.1.1.md](LD2410S-protocol-v1.1.1.md#311-config-mod-istek-i-buđenje), each point checked in the
+code:
+
+- **Wake-up loses the frame** (0x08007F88, 0x0800D5B0, 0x080065D4): outside config mode the MCU sleeps in STOP mode
+  between frames, and the RX pin is set up as EXTI. The first edge sets the flag 0x20001648 and turns the UART back on;
+  while the flag is set, the USART interrupt reads and drops the bytes, so the frame that woke the module is lost. The
+  main loop then (0x080065D4) enters config mode, stops the radar and **sends an ACK for 0xFF by itself** (`{3, 0x80}`).
+  So the first command that is not 0xFF gets an ACK for 0xFF, not its own; the host should always start with 0xFF and
+  wait for that ACK.
+- **A frame with `len` = 0** (disasm 0x08004454): the parser checks only `len < 0x77`, and it finds the end of the
+  payload when the counter (u16, 0x200008D8) equals `len` after a byte is stored. With `len` = 0 that never happens: the
+  next 118 bytes go into 0x20000860 as payload, and the 119th byte lands on 0x200008D6, the parser's own state
+  variable. Never send `len` = 0.
+- **`printf` goes to the same UART** (`fputc` 0x0800DE80 → USART2): messages such as `========= Error State =========`,
+  `PY32_SPI_Read_Regs Error` and `PY32_SPI_Write_Regs Error` reach the host as ASCII text, and after most of them the
+  firmware stops in an endless loop. The host parser must skip bytes outside frames; after such text only a power
+  cycle helps.
+- **The module is silent for the first 3 s after power-up** (`board_init` 0x0800BAD8): `delay_ms(3000)` comes before
+  `uart2_init`, so the module neither receives nor sends. The host should wait at least 3 s after power-up and after
+  every restart (calibration, 0x64).
 
 ---
 

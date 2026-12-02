@@ -7,10 +7,10 @@
 | Version (as printed) | V1.04 |
 | Revised date (as printed) | 2024-8-23 |
 | Copyright (as printed) | 版权所有@深圳市海凌科电子有限公司 (Copyright @ Shenzhen Hi-Link Electronic Co., Ltd.) |
-| Source file name | `HLK-LD2410S-用户手册_V1.04  .pdf` (19 PDF pages: cover, table of contents and 17 numbered pages) |
+| Source file name | `HLK-LD2410S-用户手册_V1.04  .pdf` (19 PDF pages: cover, table of contents and 17 numbered pages); stored as [HLK-LD2410S-用户手册_V1.04.pdf](../raw/HLK-LD2410S-用户手册_V1.04.pdf) |
 | Downloaded | 2026-11-29 from <https://h.hlktech.com/download/HLK-LD2410S-24G/1/> |
 | Product page | <https://www.hlktech.com/en/Goods-224.html> |
-| sha256 | `3fc2d884ace04f86a8ea41e5c2da34f69efc0340612713b4c4f08712d792f174` |
+| sha256 | `3fc2d884ace04f86a8ea41e5c2da34f69efc0340612713b4c4f08712d792f174` (listed under the original name in [SHA256SUMS-hlktech.com-2026-11-29](../../hlk-tools/SHA256SUMS-hlktech.com-2026-11-29)) |
 
 Translated from Chinese and converted to Markdown; content unchanged except translation and formatting. Everything in
 this file is translated [translated] unless marked otherwise.
@@ -18,7 +18,7 @@ this file is translated [translated] unless marked otherwise.
 Page headers and footers ("Hi-Link", "HLK-LD2410S", "深圳市海凌科电子有限公司", "用户手册" (User manual), "第 N 页 共 17
 页" (page N of 17)) were removed. Figures are replaced with a short italic description. Lines starting with
 "> Note (converter):" were added by the converter and are not part of the vendor document. Terminology follows the
-English conversion of manual V1.2 (`hlk-ld2410s-user-manual-v1.2.md`): 上位机 = host computer, 上位机工具 = host tool,
+English conversion of manual V1.2 ([hlk-ld2410s-user-manual-v1.3.md](hlk-ld2410s-user-manual-v1.3.md)): 上位机 = host computer, 上位机工具 = host tool,
 距离门 = distance gate, 触发门限 = trigger threshold, 保持门限 = hold threshold, 无人上报时间 = no-one reporting time.
 
 > Note (converter): this V1.04 manual contains no communication protocol chapter (no serial frame formats and no
@@ -681,7 +681,7 @@ warranty disclaimers issued by Hi-Link for Hi-Link products.
 
 ## Differences from user manual V1.2 (converter)
 
-Compared with the English user manual V1.2 (2023-10-31), converted in `hlk-ld2410s-user-manual-v1.2.md`:
+Compared with the English user manual V1.2 (2023-10-31), converted in [hlk-ld2410s-user-manual-v1.3.md](hlk-ld2410s-user-manual-v1.3.md):
 
 - **Communication protocol removed.** V1.2 has section 7 (frame formats and commands 0x0000, 0x00FF, 0x00FE, 0x0010,
   0x0011, 0x7000/0x7100 general parameters, 0x7200/0x7300 thresholds, 0x7400/0x7500 SNR). V1.04 has no protocol

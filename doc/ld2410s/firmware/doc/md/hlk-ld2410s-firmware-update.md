@@ -1,7 +1,8 @@
 # HLK-LD2410S — The introduction of Updating Firmware (V1.1.1)
 
 - **Vendor:** Shenzhen Hi-Link Electronic Co., Ltd.
-- **Source:** public Google Drive folder <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg>,
+- **Source:** [The_introduction_of_Updating_Firmware.doc](../raw/The_introduction_of_Updating_Firmware.doc), from the
+  public Google Drive folder <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg>,
   archive `HLK-LD2410S-The introduction of Updating Firmware(V1.1.1).zip`.
 - **Archive contents:** `HLK-LD2410S升级固件(V1.1.1)/` ("HLK-LD2410S firmware upgrade (V1.1.1)" [translated]) with
   `HLK-LD2410S(new_1.1.1).bin` (50944 bytes, firmware image, not converted) and
@@ -14,6 +15,10 @@
 The "Update Firmware" page of the upper computer is shown in Figure 4-5.
 
 *Figure 4-5 (not recoverable from the .doc file): the "Update Firmware" page of the host tool.*
+
+> Note (conversion): the .doc does not contain Figure 4-5. The same figure from the User manual is shown below.
+
+![Figure 4-5 Firmware upgrade page](img/user_manual/fig4-5_firmware_upgrade_page.png)
 
 The steps to update the firmware of the millimeter wave sensor using the upper computer tool are as follows:
 

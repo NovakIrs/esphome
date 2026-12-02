@@ -7,7 +7,7 @@ each gate in whole dB. Once the history is full, every frame takes the
 highest and the lowest value of those 10: energy_min is the lowest such
 peak (the quietest window), energy_max the highest such low (the
 strongest level held for all 10 frames), so a short spike moves neither.
-An energy of 0 dB is no reading: it is left out of the gate's history, so
+A raw energy of 0 is no reading: it is left out of the gate's history, so
 each gate keeps its own last 10 valid values.
 
 A measurement starts when the standard_output switch is turned on and the

@@ -5,13 +5,13 @@
 | **Title** | HLK-LD2410S Operation Guide |
 | **Vendor** | Shenzhen Hi-Link Electronic Co., Ltd. |
 | **Version** | 1.0 (file name "HLK-LD2410S Operation Guide1.0 .pdf") |
-| **Source** | Public Google Drive folder <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg> |
+| **Source** | [HLK-LD2410S_Operation_Guide-1.0.pdf](../raw/HLK-LD2410S_Operation_Guide-1.0.pdf); downloaded from the public Google Drive folder <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg> as "HLK-LD2410S Operation Guide1.0 .pdf" |
 
 > Converted to Markdown from the vendor PDF; content unchanged except formatting. Anything not in English was
 > translated to English and marked [translated].
 >
-> Figures and screenshots are replaced by short italic descriptions. Lines starting with "Note (converter):" are
-> not part of the vendor document; they point out places where the source looks inconsistent.
+> Each figure and screenshot is shown as an image, followed by a short italic description. Lines starting with
+> "Note (converter):" are not part of the vendor document; they point out places where the source looks inconsistent.
 
 ## Table of contents
 
@@ -69,6 +69,8 @@ Table caption in the source: "Pin -> Corresponding wiring".
 
 OT2 is defined as the OUT output pin and can be left unconnected.
 
+![Wiring of HLK-LD2410S to a CH340 USB-serial board](img/operation_guide/01_wiring_ld2410s_ch340.png)
+
 *Figure: photo of the HLK-LD2410S board (pins labelled OT2, RX, OT1, GND, 3V3) wired with jumper leads to a CH340
 USB-to-serial adapter.*
 
@@ -78,6 +80,10 @@ USB-to-serial adapter.*
 
 (1) Open the driver file, click install, and the driver installation will be completed after installation.
 
+![CH340 driver installer (CH341SER.INF), "Install" button (translated)](img/operation_guide/02_ch340_driver_install.png)
+
+![CH340 driver installer: "Driver installed successfully!" (translated)](img/operation_guide/03_ch340_driver_install_success.png)
+
 *Figure: Windows file list showing `ch341ser.exe` (2024/8/1 9:15, application) and the "Driver install (X64)"
 dialog [translated] with INF file `CH341SER.INF` (WCH.CN, USB-SERIAL CH340, 11/04/2011, 3.3.2011.11); an arrow
 points at the "Install" button [translated]; a second dialog shows the message "Driver installed successfully!"
@@ -85,6 +91,8 @@ points at the "Install" button [translated]; a second dialog shows the message "
 
 (2) After the driver is installed, connect the cable and you can see the device management port as shown in the
 figure below.
+
+![Device Manager: Ports (COM & LPT) shows "USB-SERIAL CH340 (COM27)" (translated)](img/operation_guide/04_device_manager_com_port.png)
 
 *Figure: Windows Computer Management, Device Manager, "Ports (COM & LPT)" [translated] list: Silicon Labs CP210x USB
 to UART Bridge (COM5), USB-SERIAL CH340 (COM25), USB-SERIAL CH340 (COM27) (highlighted by an arrow), Communications
@@ -124,6 +132,8 @@ shown in the figure below. The data is in little-endian format, with a distance 
 > Note (converter): in the second example the received frame carries distance bytes `00 00`, but the vendor's field
 > breakdown repeats "Target distance: 23 00 (35cm)" from the first example. Both are kept as printed.
 
+![SSCOM serial tool showing the default minimal reports at 115200 baud, HEX display and HEX send enabled](img/operation_guide/05_sscom_default_report_data.png)
+
 *Figure: SSCOM serial terminal log with repeated lines `6E 02 23 00 62` from 16:36:05 to 16:36:10.337, followed by
 `6E 00 00 00 62` at 16:37:22.270 and 16:37:24.311 (highlighted). Arrows point at the "HEX display", "HEX send" and
 "Add timestamp and packet display" options [translated] and the baud rate 115200; the status bar reads "COM27 closed
@@ -134,6 +144,8 @@ shown in the figure below. The data is in little-endian format, with a distance 
 Send the enable configuration command (`FD FC FB FA 04 00 FF 00 01 00 04 03 02 01`) and check for a reply. Normally,
 data will stop being reported after the enable configuration command is replied to. You need to send parameter
 commands within 3 seconds. If no command is sent within 3 seconds, it will automatically exit the configuration mode.
+
+![SSCOM: enable configuration command and its ACK](img/operation_guide/06_sscom_enable_config_ack.png)
 
 *Figure: SSCOM serial terminal log (transcribed below; the send/reply pair is highlighted in the screenshot).
 "收" = received, "发" = sent [translated].*
@@ -158,6 +170,8 @@ Normal sending and receiving indicates that the module is working properly.
 ### 2.3 Simple test
 
 #### 2.3.1 Default parameters
+
+![Host tool HLK-LD2410S_TOOL v1.3.0.1, default parameters (firmware v1.1.1)](img/operation_guide/07_host_v1301_default_parameters.png)
 
 *Figure: screenshot of HLK-LD2410S_TOOL v1.3.0.1, "Parameter view/settings" page [translated], connected on COM11 at
 115200, showing "Version: v1.1.1, SN:12345678". Values shown (labels [translated]):*
@@ -186,6 +200,8 @@ To test the radar's functionality, set the maximum detection range to 0.7 meters
 seconds, the frequency to 8 Hz, and the response speed to fast. After modifying the parameters, write them back to the
 sensor settings. To check if the writing was successful, you can read the settings again.
 
+![Host tool v1.3.0.1: simple-test settings written, "Parameters written successfully" (translated)](img/operation_guide/08_host_v1301_simple_test_write.png)
+
 *Figure: HLK-LD2410S_TOOL v1.3.0.1 on COM12 with numbered steps [translated]: (1) minimum detection distance 0,
 (2) maximum detection distance 0.7, (3) status reporting frequency 8.0 Hz, (4) distance reporting frequency 8.0 Hz,
 (5) response speed "Fast", (6) no-one reporting time 10 s, (7) "Write sensor settings", (8) the "Success" dialog
@@ -199,12 +215,16 @@ sensor settings. To check if the writing was successful, you can read the settin
 At this point, enter the target information page and check the status changes. If a person is within the detection
 range of 0.7m, the status will be displayed in red.
 
+![Target information page: status "Occupied", distance 0.35 m, estimated average current 0.55208 mA (translated)](img/operation_guide/09_host_v1301_target_occupied.png)
+
 *Figure: "Target information" page [translated] with a red indicator: "Target status: occupied; Target distance:
 0.35 m; Estimated average operating current (current configuration): 0.55208 mA" [translated]. Upper chart "Power vs
 distance gate" [translated] (0-100 dB, lines for energy value, trigger threshold and hold threshold); lower chart
 "Distance vs time" [translated] (0-0.7 m).*
 
 The status turns green after leaving the detection range.
+
+![Target information page: status "Unoccupied", distance 0.00 m, estimated average current 0.07524 mA (translated)](img/operation_guide/10_host_v1301_target_unoccupied.png)
 
 *Figure: the same page with a green indicator: "Target status: unoccupied; Target distance: 0.00 m; Estimated average
 operating current (current configuration): 0.07524 mA" [translated]; the distance-vs-time chart shows the red
@@ -227,6 +247,8 @@ below:
 | V1.1.1 | V1.3.0.1 |
 
 ### 3.2 Detailed Explanation of Old Version Host Computer Parameters
+
+![Old host tool HLK-LD2410S_TOOL v1.2.0.15](img/operation_guide/11_host_v12015_old_parameters.png)
 
 *Figure: screenshot of HLK-LD2410S_TOOL v1.2.0.15 (old host tool) on COM1 at 115200. Values shown (labels
 [translated]):*
@@ -258,6 +280,8 @@ below:
 If the minimum detection distance is set to 1.4 and the maximum detection distance is set to 8.4, then the yellow
 shaded area is the detection area of the module.
 
+![Detection area between the minimum (1.4 m, purple line) and maximum (8.4 m, red line) detection distance (labels translated)](img/operation_guide/12_min_max_detection_distance_diagram.png)
+
 *Figure: sketch of the 2410S radiating a cone; a purple arc is labelled "This boundary line is the module's minimum
 detection distance, 1.4 m" [translated] and a red arc "This boundary line is the module's farthest detection distance,
 8.4 m" [translated]; the area between them is hatched yellow.*
@@ -281,6 +305,8 @@ Simply put, it's a distance with a total of 15 distance gates. Each distance gat
 of 10.5 meters. However, the 2410S module actually only has a detection distance of 8 meters, meaning that only the
 first 12 distance gates are effective.
 
+![Distance gate: "One distance gate is 0.7 m; this segment is called one distance gate" (translated)](img/operation_guide/13_distance_gate_diagram.png)
+
 *Figure: a horizontal arrow divided by small markers; the first segment is boxed and labelled "One distance gate is
 0.7 m; we call this segment one distance gate" [translated].*
 
@@ -293,6 +319,8 @@ first 12 distance gates are effective.
 The resolution of a distance gate is 0.7 meters. This means that each distance gate has a corresponding threshold
 parameter. For example, there are 8 distance gates from 00 to 07. 00 corresponds to 0 meters, 01 corresponds to 0-0.7
 meters, 02 corresponds to 0.7-1.4 meters, and so on. 07 corresponds to 4.2-4.9 meters.
+
+![One distance gate: "This is one distance gate. A gate has two thresholds, trigger and hold; the trigger threshold generally detects motion energy, the hold threshold generally detects static energy." (translated)](img/operation_guide/14_gate_trigger_hold_diagram.png)
 
 *Figure: sketch of the radar cone with one band (arc segment) hatched green and labelled [translated]: "This is one
 distance gate. A distance gate has two kinds of thresholds, a trigger threshold and a hold threshold. The trigger
@@ -316,6 +344,8 @@ people present.
 source)*
 
 ### 3.3 New version of host computer parameter details
+
+![New host tool HLK-LD2410S_TOOL v1.3.0.1](img/operation_guide/15_host_v1301_new_parameters.png)
 
 *Figure: screenshot of HLK-LD2410S_TOOL v1.3.0.1 (new host tool) on COM1 at 115200. Values shown (labels
 [translated]):*
@@ -377,6 +407,8 @@ Next, click "Get Firmware Information", then select the path to the bin file, an
 > Note (converter): despite "OTA" in the heading, the procedure shown is an upgrade over the serial port with the
 > host tool.
 
+![Update firmware page, step 1: "Select the matching serial port and baud rate" (translated)](img/operation_guide/16_ota_select_port.png)
+
 *Figure 1: "Update firmware" page [translated] of HLK-LD2410S_TOOL on COM11 at 115200; step (1) "Select the matching
 serial port and baud rate" [translated] (the "Connect device" button is greyed out). The page shows "Currently running
 firmware: App0", "Device ID: 0x41503430" [translated], the buttons "Get firmware information", "Select bin file path",
@@ -384,19 +416,27 @@ firmware: App0", "Device ID: 0x41503430" [translated], the buttons "Get firmware
 `E:\HLK资料汇总\雷达模块资料\2410S\HLK-LD2410S_(1.1.1)(2)\HLK-LD2410S_(1.1.1)\HLK-LD2410S(new_1.1.1)\HLK-LD2410S(new_1.1.1).bin`
 ("HLK资料汇总\雷达模块资料" = "HLK documents collection\radar module documents" [translated]).*
 
+![Step 1: "Click Get firmware information"; step 2: "The device ID is now shown here" - current running firmware App0, device ID 0x41503430 (translated)](img/operation_guide/17_ota_get_firmware_info.png)
+
 *Figure 2: step (1) "Click Get firmware information" and step (2) "At this point the message shows the device ID that
 was obtained" [translated]; the message pane reads "Start getting firmware information / Device ID: 0x41503430"
 [translated].*
 
+![Step 1: select bin file path; step 2: Burn; step 3: progress - bin file size 50944 byte, checksum 0x0048f324, download progress 11.31% (translated)](img/operation_guide/18_ota_burn_progress.png)
+
 *Figure 3: step (1) "Select bin file path", step (2) "Burn", step (3) progress bar; the message pane reads "Start
 getting firmware information / Device ID: 0x41503430 / Downloading..." and below it "bin file size: 50944 byte,
 Checksum: 0x0048f324, Download progress: 11.31%" [translated].*
+
+![Message log: "Start getting firmware info / Device ID: 0x41503430 / Downloading... / Download successful!" (translated)](img/operation_guide/19_ota_download_success.png)
 
 *Figure 4: the message pane (highlighted) ends with "Download successful!" [translated].*
 
 ### 3.5 Frequently Asked Questions
 
 #### 3.5.1 Serial port device failed to open?
+
+![Error dialog: "Failed to open serial port device" (COM8, baud rate 256000) (translated)](img/operation_guide/20_error_serial_open_failed.png)
 
 *Figure: HLK-LD2410S_TOOL v1.3.0.1 with COM8 and baud rate 256000 selected, showing an "Error" dialog "Failed to open
 serial port device" [translated] with an "OK" button.*
@@ -411,6 +451,8 @@ Solution:
    host computer.
 
 #### 3.5.2 Failed to write/read parameters?
+
+![Error dialog "Failed to write parameters" in the HLK-LD2420_TOOL v1.2.0.0 (wrong tool for the 2410S) (translated)](img/operation_guide/21_error_write_failed_ld2420_tool.png)
 
 *Figure: the wrong tool, HLK-LD2420_TOOL v1.2.0.0 (connected, "Version: v1.1.1"), showing an "Error" dialog "Failed to
 write parameters" [translated]. This tool has a "Maximum distance gate" field (12), "Target disappearance delay time
@@ -437,6 +479,8 @@ FD FC FB FA 04 00 FF 00 01 00 04 03 02 01
 FD FC FB FA 08 00 7A 00 00 00 01 00 00 00 04 03 02 01
 ```
 
+![SSCOM: switching to standard data mode, followed by standard report frames](img/operation_guide/22_sscom_switch_standard_mode.png)
+
 *Figure: SSCOM serial terminal (COM17, 115200bps,8,1,None,None) with arrows at the "HEX display" and "HEX send" options
 [translated]; the send box contains the switching command. The command part of the log reads:*
 
@@ -456,6 +500,8 @@ FD FC FB FA 08 00 7A 00 00 00 01 00 00 00 04 03 02 01
 > section does not send an end-configuration command.
 
 #### 3.5.4 How to parse standard data?
+
+![Threshold parameter explanation (Chinese)](img/operation_guide/23_threshold_conversion_formula.png)
 
 *Figure: text block in Chinese, translated [translated]:*
 
@@ -485,6 +531,10 @@ hexadecimal, with the little end first, gives: `0x80969800`.
 | Frame end | `F8 F7 F6 F5` |
 
 Energy value of gate 0: `BC 1B 00 00`. Calculation method is as follows:
+
+![Calculator (programmer mode): HEX 1BBC = DEC 7,100](img/operation_guide/24_calc_hex_to_dec.png)
+
+![Calculator (scientific mode): log(7100) × 10 = 38.512583487190752860928294350354](img/operation_guide/25_calc_log10.png)
 
 *Figure: two Windows calculator screenshots [translated]: "Programmer" mode with HEX 1BBC = DEC 7,100 (highlighted),
 and "Scientific" mode showing log(7100) × 10 = 38.5125834871907528609282943503540.*
@@ -521,6 +571,8 @@ and "Scientific" mode showing log(7100) × 10 = 38.51258348719075286092829435035
 Keep the area within the detection range unattended, and begin generating an automatic threshold. The parameters for
 generating the threshold will not be modified by default, but will be automatically modified after 120 seconds.
 
+![Host tool v1.3.0.1: "Generate auto threshold" (1) and the threshold generation dialog (2) (translated)](img/operation_guide/26_host_v1301_auto_threshold.png)
+
 *Figure: HLK-LD2410S_TOOL v1.3.0.1 on COM8 ("Version: v1.1.1, SN:12345678"); step (1) click "Generate automatic
 thresholds"; a "Threshold generation" dialog [translated] shows "Trigger threshold generation factor (dB): 2", "Hold
 threshold generation factor (dB): 1", "Scan time (s): 120", the red warning "Keep the detection area unoccupied while
@@ -540,6 +592,8 @@ FD FC FB FA 02 00 FE 00 04 03 02 01                      (Disable enable configu
 
 > Note (converter): the parameters in the generate command (`02 00`, `01 00`, `78 00` = 120) match the dialog values
 > in 4.1.1 (trigger factor 2, hold factor 1, scan time 120 s); the guide itself does not break the command down.
+
+![SSCOM: auto-threshold commands and progress frames](img/operation_guide/27_sscom_auto_threshold_commands.png)
 
 *Figure: SSCOM serial terminal (COM8, 115200bps,8,1,None,None) with the command exchange highlighted, followed by
 progress frames labelled "Automatic threshold generation progress" [translated]. Transcription:*

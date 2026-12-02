@@ -10,6 +10,12 @@ sensor:
   - platform: ld2410s
     distance:
       name: Distance
+    gate_0:
+      energy:
+        name: Gate 0 Energy
+    gate_15:
+      energy:
+        name: Gate 15 Energy
 
 text_sensor:
   - platform: ld2410s
@@ -38,3 +44,8 @@ button:
   - platform: ld2410s
     factory_reset:
       name: Factory Reset
+
+switch:
+  - platform: ld2410s
+    standard_output:
+      name: Standard Output

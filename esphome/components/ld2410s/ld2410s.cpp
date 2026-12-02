@@ -40,6 +40,9 @@ static constexpr uint16_t THRESHOLD_COUNTDOWN_WRITE_CMD = 0x0078;
 static constexpr uint16_t OUTPUT_MODE_SWITCH_CMD = 0x007A;
 // The output mode value is six bytes: all zero selects minimal frames, a 1 in the third byte standard frames
 static constexpr uint8_t OUTPUT_MODE_SIZE = 6;
+#ifdef USE_LD2410S_STANDARD_OUTPUT
+static constexpr uint8_t OUTPUT_MODE_STANDARD_POS = 2;
+#endif
 // The parameter write carries a 16-bit key and a 32-bit value per parameter, the read only the keys
 static constexpr uint8_t PARAMETER_KEY_SIZE = 2;
 static constexpr uint8_t PARAMETER_VALUE_SIZE = 4;
@@ -109,6 +112,10 @@ static constexpr uint16_t WRITE_SEQUENCE[] PROGMEM = {CONFIG_MODE_START_CMD, PAR
 static constexpr uint16_t THRESHOLDS_WRITE_SEQUENCE[] PROGMEM = {CONFIG_MODE_START_CMD, THRESHOLD_TRIGGER_WRITE_CMD,
                                                                  THRESHOLD_HOLD_WRITE_CMD, CONFIG_MODE_END_CMD};
 #endif
+#ifdef USE_LD2410S_STANDARD_OUTPUT
+static constexpr uint16_t OUTPUT_MODE_SEQUENCE[] PROGMEM = {CONFIG_MODE_START_CMD, OUTPUT_MODE_SWITCH_CMD,
+                                                            CONFIG_MODE_END_CMD};
+#endif
 static constexpr uint8_t STEP_MAX_TIMEOUTS = 2;
 static constexpr uint32_t ACK_TIMEOUT_MS = 300;
 static constexpr uint32_t COMMAND_GAP_MS = 300;     // pause after an acknowledgement before the next command
@@ -116,6 +123,13 @@ static constexpr uint32_t REINIT_PAUSE_MS = 15000;  // pause before starting ove
 static constexpr uint32_t LINK_TIMEOUT_MS = 5000;   // the module streams frames continuously; silence means it is gone
 
 static constexpr uint8_t DATA_TYPE_STANDARD = 0x01;
+#if defined(USE_SENSOR) && defined(USE_LD2410S_STANDARD_OUTPUT)
+// Standard frame payload: type, state, distance (2), 2 reserved bytes, then 16 energy values of 32 bits
+static constexpr uint8_t ENERGY_POS = 6;
+static constexpr uint8_t STANDARD_PAYLOAD_SIZE = ENERGY_POS + GATE_COUNT * 4;
+// The energy sensors show the highest value of each window, so short peaks show without a state per frame
+static constexpr uint32_t ENERGY_WINDOW_MS = 1000;
+#endif
 
 template<size_t N> static constexpr uint8_t sequence_length(const uint16_t (& /*sequence*/)[N]) { return N; }
 
@@ -138,6 +152,14 @@ void LD2410SComponent::dump_config() {
 #if defined(USE_SELECT) && defined(USE_LD2410S_PARAMETERS)
   LOG_SELECT("  ", "Response Speed", this->response_speed_select_);
 #endif
+#if defined(USE_SENSOR) && defined(USE_LD2410S_STANDARD_OUTPUT)
+  for (auto *sensor : this->energy_sensors_) {
+    LOG_SENSOR("  ", "Energy", sensor);
+  }
+#endif
+#if defined(USE_SWITCH) && defined(USE_LD2410S_STANDARD_OUTPUT)
+  LOG_SWITCH("  ", "Standard Output", this->standard_output_switch_);
+#endif
 }
 
 void LD2410SComponent::loop() {
@@ -149,6 +171,11 @@ void LD2410SComponent::loop() {
   const bool idle = true;
   if (this->sequence_ == nullptr) {
     if (!this->init_done_) {
+#if defined(USE_SWITCH) && defined(USE_LD2410S_STANDARD_OUTPUT)
+      // The switch has no setup() of its own; its restored state picks the mode the init sequence sends
+      if (this->standard_output_switch_ != nullptr)
+        this->standard_output_switch_->restore(false);
+#endif
       this->start_sequence_(INIT_SEQUENCE, INIT_SEQUENCE_LENGTH, now);
     } else if (idle && this->pending_ != 0) {
       const uint8_t work = __builtin_ctz(this->pending_);
@@ -227,6 +254,26 @@ void LD2410SComponent::factory_reset() {
 }
 #endif
 
+#ifdef USE_LD2410S_STANDARD_OUTPUT
+void LD2410SComponent::set_standard_output(bool standard) {
+  if (this->standard_output_ == standard)
+    return;
+  this->standard_output_ = standard;
+#ifdef USE_SENSOR
+  // A window starts over with every switch to standard output; minimal output has no energy at all
+  memset(this->energy_max_, 0, sizeof(this->energy_max_));
+  if (!standard) {
+    for (auto *sensor : this->energy_sensors_) {
+      PUBLISH_STATE(sensor, NAN);
+    }
+  }
+#endif
+  // Before the module is set up, the init sequence sends the mode
+  if (this->init_done_)
+    this->request_(Work::WORK_OUTPUT_MODE);
+}
+#endif
+
 void LD2410SComponent::restart_init_(uint32_t at) {
   this->init_done_ = false;
   this->status_set_warning();  // cleared again when the new init sequence is acknowledged
@@ -259,6 +306,11 @@ void LD2410SComponent::start_work_(Work work, uint32_t at) {
 #ifdef USE_LD2410S_THRESHOLDS
     case Work::WORK_THRESHOLDS:
       this->start_sequence_(THRESHOLDS_WRITE_SEQUENCE, sequence_length(THRESHOLDS_WRITE_SEQUENCE), at);
+      break;
+#endif
+#ifdef USE_LD2410S_STANDARD_OUTPUT
+    case Work::WORK_OUTPUT_MODE:
+      this->start_sequence_(OUTPUT_MODE_SEQUENCE, sequence_length(OUTPUT_MODE_SEQUENCE), at);
       break;
 #endif
     default:
@@ -331,6 +383,9 @@ void LD2410SComponent::send_command_(uint16_t command) {
   switch (command) {
     case OUTPUT_MODE_SWITCH_CMD:
       memset(&frame[pos], 0, OUTPUT_MODE_SIZE);
+#ifdef USE_LD2410S_STANDARD_OUTPUT
+      frame[pos + OUTPUT_MODE_STANDARD_POS] = this->standard_output_ ? 1 : 0;
+#endif
       pos += OUTPUT_MODE_SIZE;
       break;
     case CONFIG_MODE_START_CMD:
@@ -441,6 +496,10 @@ bool LD2410SComponent::handle_data_frame_(const uint8_t *payload, uint16_t len, 
     return false;
   }
   this->publish_target_(state > 1, distance);
+#if defined(USE_SENSOR) && defined(USE_LD2410S_STANDARD_OUTPUT)
+  if (standard && len >= STANDARD_PAYLOAD_SIZE)
+    this->handle_energy_(&payload[ENERGY_POS], App.get_loop_component_start_time());
+#endif
   return true;
 }
 
@@ -620,6 +679,36 @@ bool LD2410SComponent::handle_thresholds_(uint8_t table, const uint8_t *values, 
 }
 
 void LD2410SComponent::publish_thresholds_(uint8_t table) {}
+#endif
+
+#if defined(USE_SENSOR) && defined(USE_LD2410S_STANDARD_OUTPUT)
+// A raw gate energy in whole dB on the scale of the trigger and hold thresholds: the module compares
+// 20 * log10(raw / 100 + 0.001) with them. Values up to 0 dB are shown as 0.
+static uint8_t energy_to_db(uint32_t raw) {
+  return static_cast<uint8_t>(std::max(0L, lroundf(20.0f * log10f(raw / 100.0f + 0.001f))));
+}
+
+// Energy of each gate as 32-bit raw values. The first frame after a window of at least ENERGY_WINDOW_MS publishes
+// that window's highest value of each gate in whole dB.
+void LD2410SComponent::handle_energy_(const uint8_t *values, uint32_t now) {
+  // Standard frames already on the way when minimal output was chosen are not shown
+  if (!this->standard_output_)
+    return;
+  if (now - this->energy_window_start_ >= ENERGY_WINDOW_MS) {
+    for (uint8_t gate = 0; gate < GATE_COUNT; gate++) {
+      const uint32_t energy = this->energy_max_[gate];
+      if (energy != 0)  // zero: no frame in this window yet
+        PUBLISH_STATE(this->energy_sensors_[gate], energy_to_db(energy));
+    }
+    memset(this->energy_max_, 0, sizeof(this->energy_max_));
+    this->energy_window_start_ = now;
+  }
+  for (uint8_t gate = 0; gate < GATE_COUNT; gate++) {
+    const uint8_t *v = &values[gate * 4];
+    const uint32_t energy = encode_uint32(v[3], v[2], v[1], v[0]);
+    this->energy_max_[gate] = std::max(this->energy_max_[gate], energy);
+  }
+}
 #endif
 
 void LD2410SComponent::publish_target_(bool target, uint16_t distance) {

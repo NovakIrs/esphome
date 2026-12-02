@@ -7,8 +7,8 @@ firmware, used to improve the ESPHome LD2410S integration and to understand fiel
 (lock‑ups, factory reset, engineering/undocumented commands).
 
 > All findings here are **static analysis** of firmware image V1.1.1, cross‑checked against the
-> official Hi‑Link protocol PDF. **Nothing is verified on hardware.** Confirm on a device before
-> relying on any of it. Author of analysis: session with Claude (Opus), 1 Dec 2026.
+> official Hi‑Link protocol PDF. Only the points listed under "Verified on hardware" below were checked on a
+> device; confirm anything else before relying on it. Author of analysis: session with Claude (Opus), 1 Dec 2026.
 
 ## Hardware
 - **Radar SoC:** Iclegend **ICL1112** (24 GHz, delivers 16 complex range bins; MCU does no FFT).
@@ -83,6 +83,7 @@ Documented: 0xFF/0xFE (config), 0x00 (version), 0x10/0x11 (serial), 0x09 (auto-t
 - **0x12** — write 3 internal engineering params to `0x200016F0` by sub-code 0/1/2.
 - **0x74/0x75, 0x78/0x79** — thresholds of detection states 1 and 3 (`0x200014AC`, `0x200014CC`); see
   analiza.md section 13. 0x70 also has undocumented params p0, p1, p3, p4, p7, p8, p9, p13 (section 12.2).
+  0x75/0x79 are reads in the 0x73/0x77 format (verified on hardware, see below).
 - **IAP group (table 0x20000240):** 0x60 ready query, 0x61 read flag word `0x0800F400`, 0x65 read chip UID
   `0x1FFF0E00`, **0x64 erase `0x0800F400` + param flash, SYSRESETREQ** (the Hi-Link tool's upgrade start; whether
   the bootloader then waits for new firmware is unchecked).
@@ -136,6 +137,18 @@ python gen_disasm.py                   # regenerate full listing
 ```
 `fwdis.py` API: `dfun(addr)` disassemble to return, `callers(addr)` find BL sites,
 `users(val)` find functions whose literal pool holds `val`, `fstart(addr)` find function start.
+
+## Verified on hardware
+
+2 Dec 2026, `esp32-829d5c` with firmware 1.1.1, ESPHome `ld2410s-dev-2` `dc9a86271d` (frames from the component's VV log):
+
+- **0x75 / 0x79 read the 0x74 / 0x78 threshold sets.** Request `FD FC FB FA 22 00 75 00`, gate keys 0–15 (u16 each),
+  tail; ACK `75 01`, status `00 00`, then 16 × u32 dB, same format as 0x73/0x77.
+- **The factory defaults above are what the module stores.** After the component's factory reset (one config session
+  `FF 70 72 74 76 78 FE`, no write refused) and an ESP restart: 0x73 = `48 42 36 34 32 31…`, 0x77 = `45 42 36 33 32
+  28…`, 0x75 = `43 40 35 35 33 33 30…`, 0x79 = `42 38 29 28 28 25…`.
+- **0xFF ACK** is `FF 01 | 00 00 | 03 00 | 80 00`: status, protocol version 3, buffer size 0x80 = 128 B, matching
+  the 128-byte RX buffer at `0x20001708`.
 
 ## Open / unconfirmed
 - Real frame rate in state 2 (p2 vs p12, loop `0x080067B4`) → real hold duration (40 s default?). Measure with report type 2.

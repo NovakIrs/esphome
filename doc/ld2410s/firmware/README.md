@@ -5,6 +5,7 @@ See **CLAUDE.md** for the full index and findings, and **LD2410S-firmware-analiz
 for the detailed write-up (Serbian; English: **LD2410S-firmware-analysis.md**).
 
 - `LD2410S-firmware-analiza.md` / `-analysis.md` — detailed report (protocol, signal chain, detection, lock-up, factory reset, engineering/IAP commands); the Serbian version also documents the processes in sections 12–17 (config and flash, per-state thresholds 0x72/0x74/0x76/0x78, energy, auto-threshold, state machine and distance, decompiled functions)
+- `LD2410S-protocol-v1.1.1.md` — complete UART protocol reference from the firmware (Serbian): hardware and wiring, frames, every official and undocumented command, gate logic, calibration, factory reset, firmware defects
 - `original/raw/` — unmodified Hi-Link firmware image, update .doc and PDFs
 - `original/md/`  — Markdown conversions of those documents (figures in `img/`)
 - `decompiled/` — annotated disassembly, Ghidra pseudo-C (`c/`), decompressed RW section, command/memory reference

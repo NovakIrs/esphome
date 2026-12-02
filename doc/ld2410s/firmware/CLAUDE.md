@@ -23,6 +23,8 @@ firmware/
 ├── CLAUDE.md                     ← this file
 ├── LD2410S-firmware-analiza.md   ← full write-up (Serbian), sections 1–17 (12–17: processes, rev. 3)
 ├── LD2410S-firmware-analysis.md  ← English, sections 1–11 only (with rev. 3 corrections)
+├── LD2410S-protocol-v1.1.1.md    ← protocol reference (Serbian): hardware, frames, all commands, gates,
+│                                   calibration, factory reset, firmware defects found in the code
 ├── original/                     ← Hi-Link assets
 │   ├── raw/   unmodified originals: HLK-LD2410S(new_1.1.1).bin (50,944 B),
 │   │          The_introduction_of_Updating_Firmware.doc, serial protocol V1.00,

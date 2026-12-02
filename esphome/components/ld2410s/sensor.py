@@ -6,17 +6,21 @@ from esphome.const import (
     CONF_ENERGY,
     DEVICE_CLASS_DISTANCE,
     ENTITY_CATEGORY_DIAGNOSTIC,
+    ICON_PERCENT,
     ICON_SIGNAL,
     ICON_SIGNAL_DISTANCE_VARIANT,
     STATE_CLASS_MEASUREMENT,
     UNIT_CENTIMETER,
     UNIT_DECIBEL,
+    UNIT_PERCENT,
 )
 from esphome.types import ConfigType
 
 from . import CONF_LD2410S_ID, LD2410SComponent
 
 DEPENDENCIES = ["ld2410s"]
+
+CONF_CALIBRATION_PROGRESS = "calibration_progress"
 
 GATE_COUNT = 16
 # Sensors of each gate: config key, hub setter, and the define of the code that feeds it
@@ -33,6 +37,12 @@ CONFIG_SCHEMA = {
         accuracy_decimals=0,
         device_class=DEVICE_CLASS_DISTANCE,
         state_class=STATE_CLASS_MEASUREMENT,
+    ),
+    cv.Optional(CONF_CALIBRATION_PROGRESS): sensor.sensor_schema(
+        unit_of_measurement=UNIT_PERCENT,
+        icon=ICON_PERCENT,
+        accuracy_decimals=0,
+        entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
     ),
     **{
         cv.Optional(f"gate_{gate}"): cv.Schema(
@@ -56,6 +66,9 @@ async def to_code(config: ConfigType) -> None:
     hub = await cg.get_variable(config[CONF_LD2410S_ID])
     sensors = sensor.sub_sensors(config)
     await sensors(CONF_DISTANCE, hub.set_distance_sensor)
+    if CONF_CALIBRATION_PROGRESS in config:
+        cg.add_define("USE_LD2410S_CALIBRATION")
+    await sensors(CONF_CALIBRATION_PROGRESS, hub.set_calibration_progress_sensor)
     for gate in range(GATE_COUNT):
         gate_conf = config.get(f"gate_{gate}", {})
         for key, setter, define in _GATE_SENSORS:

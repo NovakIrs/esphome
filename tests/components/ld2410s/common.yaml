@@ -5,11 +5,15 @@ binary_sensor:
   - platform: ld2410s
     has_target:
       name: Presence
+    calibration_running:
+      name: Calibration Running
 
 sensor:
   - platform: ld2410s
     distance:
       name: Distance
+    calibration_progress:
+      name: Calibration Progress
     gate_0:
       energy:
         name: Gate 0 Energy
@@ -52,6 +56,11 @@ button:
   - platform: ld2410s
     factory_reset:
       name: Factory Reset
+    auto_calibration:
+      name: Auto Calibration
+      trigger_factor: 3
+      hold_factor: 2
+      scan_time: 60s
 
 switch:
   - platform: ld2410s

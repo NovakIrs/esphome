@@ -279,6 +279,37 @@ TEST_F(LD2410SWriteTest, FactoryResetNeedsFirmware111) {
 }
 #endif
 
+#ifdef USE_LD2410S_CALIBRATION
+// The scan command carries the factors and the time; nothing is sent while progress frames arrive or
+// for 5 s after the 100 % frame
+TEST_F(LD2410SWriteTest, CalibrationWaitsForTheScan) {
+  const uint32_t now = this->run_init_(START_FAR_FROM_WRAP);
+  ASSERT_EQ(this->uart_.commands, INIT_COMMANDS);
+  this->sent_ = this->uart_.commands.size();
+  this->radar_.set_calibration(2, 1, 30);
+  this->radar_.start_calibration();
+  ASSERT_EQ(this->write_from_(now + STEP_MS, 6), (std::vector<uint16_t>{0x00FF, 0x0009, 0x00FE}));
+  const auto &frame = this->uart_.frames[this->sent_ + 1];
+  EXPECT_EQ(std::vector<uint8_t>(frame.begin() + 8, frame.begin() + 14),
+            (std::vector<uint8_t>{0x02, 0x00, 0x01, 0x00, 0x1E, 0x00}));
+  this->sent_ = this->uart_.commands.size();
+  uint32_t at = now + 8 * STEP_MS;
+  for (uint8_t progress = 0; progress <= 100; progress += 10, at += 260) {
+    this->uart_.queue({0xF4, 0xF3, 0xF2, 0xF1, 0x03, 0x00, 0x03, progress, 0x00, 0xF8, 0xF7, 0xF6, 0xF5});
+    this->loop_at_(at);
+  }
+  // Calibration started a second time while it runs is ignored, and nothing goes out during the settle time
+  this->radar_.start_calibration();
+  EXPECT_TRUE(this->write_from_(at + 1000, 3).empty());
+#ifdef USE_LD2410S_THRESHOLDS
+  // The scan changed the thresholds, so they are read again
+  EXPECT_EQ(this->write_from_(at + 5300, 9), (std::vector<uint16_t>{0x00FF, 0x0073, 0x0077, 0x00FE}));
+#else
+  EXPECT_TRUE(this->write_from_(at + 5300, 6).empty());
+#endif
+}
+#endif
+
 #ifdef USE_LD2410S_STANDARD_OUTPUT
 TEST_F(LD2410SWriteTest, StandardOutputSwitchesMode) {
   const uint32_t now = this->run_init_(START_FAR_FROM_WRAP);
@@ -288,6 +319,60 @@ TEST_F(LD2410SWriteTest, StandardOutputSwitchesMode) {
   this->radar_.set_standard_output(true);
   ASSERT_EQ(this->write_from_(now + STEP_MS, 6), (std::vector<uint16_t>{0x00FF, 0x007A, 0x00FE}));
   EXPECT_EQ(this->uart_.frames[this->sent_ + 1][10], 1);
+}
+#endif
+
+#ifdef USE_LD2410S_CALIBRATION
+static void queue_progress(FakeUART &uart, uint8_t progress) {
+  uart.queue({0xF4, 0xF3, 0xF2, 0xF1, 0x03, 0x00, 0x03, progress, 0x00, 0xF8, 0xF7, 0xF6, 0xF5});
+}
+
+// A second press before the module acknowledged the first scan starts nothing more
+TEST_F(LD2410SWriteTest, CalibrationDoublePressRunsOnce) {
+  const uint32_t now = this->run_init_(START_FAR_FROM_WRAP);
+  this->sent_ = this->uart_.commands.size();
+  this->radar_.start_calibration();
+  this->write_from_(now + STEP_MS, 1);  // config mode on is sent
+  this->radar_.start_calibration();
+  ASSERT_EQ(this->write_from_(now + 2 * STEP_MS, 5), (std::vector<uint16_t>{0x00FF, 0x0009, 0x00FE}));
+  uint32_t at = now + 8 * STEP_MS;
+  for (uint8_t progress = 0; progress <= 100; progress += 50, at += 260) {
+    queue_progress(this->uart_, progress);
+    this->loop_at_(at);
+  }
+  this->sent_ = this->uart_.commands.size();
+  const auto after = this->write_from_(at + 5300, 12);
+  EXPECT_EQ(std::count(after.begin(), after.end(), 0x0009), 0);
+}
+
+// A 100 % frame after the scan was handled starts no new scan and blocks nothing
+TEST_F(LD2410SWriteTest, LateFullProgressStartsNothing) {
+  const uint32_t now = this->run_init_(START_FAR_FROM_WRAP);
+  this->sent_ = this->uart_.commands.size();
+  queue_progress(this->uart_, 100);
+  this->loop_at_(now + STEP_MS);
+  EXPECT_TRUE(this->write_from_(now + 2 * STEP_MS, 3).empty());
+}
+#endif
+
+#if defined(USE_LD2410S_CALIBRATION) && defined(USE_LD2410S_THRESHOLD_NUMBERS) && defined(USE_NUMBER)
+// An edit during the scan is refused, so the read after the scan keeps the new thresholds
+TEST_F(LD2410SWriteTest, ThresholdEditDuringCalibrationIsRefused) {
+  TestNumber gate3_trigger;
+  this->radar_.set_threshold_number(Threshold::THRESHOLD_TRIGGER, 3, &gate3_trigger);
+  const uint32_t now = this->run_init_(START_FAR_FROM_WRAP);
+  this->sent_ = this->uart_.commands.size();
+  this->radar_.start_calibration();
+  this->write_from_(now + STEP_MS, 6);
+  uint32_t at = now + 8 * STEP_MS;
+  queue_progress(this->uart_, 10);
+  this->loop_at_(at);
+  this->radar_.control_threshold(&gate3_trigger, 70);
+  EXPECT_EQ(gate3_trigger.state, 53);
+  queue_progress(this->uart_, 100);
+  this->loop_at_(at += 260);
+  this->sent_ = this->uart_.commands.size();
+  EXPECT_EQ(this->write_from_(at + 5300, 9), (std::vector<uint16_t>{0x00FF, 0x0073, 0x0077, 0x00FE}));
 }
 #endif
 

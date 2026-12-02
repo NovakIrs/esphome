@@ -76,6 +76,12 @@ enum class Work : uint8_t {
 #ifdef USE_LD2410S_STANDARD_OUTPUT
   WORK_OUTPUT_MODE,
 #endif
+#ifdef USE_LD2410S_CALIBRATION
+  WORK_CALIBRATION,
+#endif
+#if defined(USE_LD2410S_CALIBRATION) && defined(USE_LD2410S_THRESHOLDS)
+  WORK_THRESHOLDS_READ,
+#endif
 };
 
 class LD2410SComponent final : public Component, public uart::UARTDevice {
@@ -90,6 +96,14 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
 #endif
 #if defined(USE_SELECT) && defined(USE_LD2410S_PARAMETERS)
   SUB_SELECT(response_speed)
+#endif
+#ifdef USE_LD2410S_CALIBRATION
+#ifdef USE_SENSOR
+  SUB_SENSOR_WITH_DEDUP(calibration_progress, uint8_t)
+#endif
+#ifdef USE_BINARY_SENSOR
+  SUB_BINARY_SENSOR(calibration_running)
+#endif
 #endif
 #if defined(USE_SWITCH) && defined(USE_LD2410S_STANDARD_OUTPUT)
   SUB_SWITCH(standard_output)
@@ -130,6 +144,15 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
   /// the module's own reset command (0x64) also erases its flash for a firmware update.
   void factory_reset();
 #endif
+#ifdef USE_LD2410S_CALIBRATION
+  void set_calibration(uint16_t trigger_factor, uint16_t hold_factor, uint16_t scan_time) {
+    this->calibration_[0] = trigger_factor;
+    this->calibration_[1] = hold_factor;
+    this->calibration_[2] = scan_time;
+  }
+  /// Starts the module's automatic threshold generation; the area must be empty while it runs.
+  void start_calibration();
+#endif
 #ifdef USE_LD2410S_STANDARD_OUTPUT
   /// Switches between minimal frames and standard frames that carry the energy of every gate.
   void set_standard_output(bool standard);
@@ -148,6 +171,10 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
   bool handle_thresholds_(uint8_t table, const uint8_t *values, uint16_t len);
   void publish_thresholds_(uint8_t table);
 #endif
+#ifdef USE_LD2410S_CALIBRATION
+  void handle_calibration_progress_(uint16_t progress, uint32_t now);
+  void finish_calibration_();
+#endif
 #if defined(USE_SENSOR) && defined(USE_LD2410S_STANDARD_OUTPUT)
   void handle_energy_(const uint8_t *values, uint32_t now);
 #endif
@@ -162,7 +189,7 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
   void request_(Work work) { this->pending_ |= 1U << static_cast<uint8_t>(work); }
   void start_work_(Work work, uint32_t at);
   void start_sequence_(const uint16_t *sequence, uint8_t length, uint32_t now);
-#ifdef USE_LD2410S_THRESHOLDS
+#if defined(USE_LD2410S_THRESHOLDS) || defined(USE_LD2410S_CALIBRATION)
   /// False for commands the module's firmware does not have; a sequence skips them.
   bool command_allowed_(uint16_t command) const;
 #endif
@@ -190,7 +217,16 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
   uint32_t next_send_at_{0};
   uint32_t last_frame_at_{0};
   uint32_t last_rx_{0};
+#ifdef USE_LD2410S_CALIBRATION
+  uint32_t last_progress_at_{0};
+#endif
   uint16_t firmware_[3]{};  // major, minor, patch; 0.0.0 until the version read is answered
+#ifdef USE_LD2410S_CALIBRATION
+  uint16_t calibration_[3]{2, 1, 120};  // trigger factor, hold factor, scan time in seconds
+#endif
+#ifdef USE_LD2410S_CALIBRATION
+  uint8_t calibration_progress_{0};  // percent, last reported by the module
+#endif
 #ifdef USE_LD2410S_PARAMETERS
   uint8_t parameters_[PARAMETER_COUNT]{};  // all fit a byte: gates, seconds, tenths of a hertz, speed
 #endif
@@ -214,6 +250,9 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
   bool init_done_{false};
 #ifdef USE_LD2410S_PARAMETERS
   bool parameters_known_{false};  // the module answered the parameter read at least once
+#endif
+#ifdef USE_LD2410S_CALIBRATION
+  bool calibrating_{false};
 #endif
 #ifdef USE_LD2410S_STANDARD_OUTPUT
   bool standard_output_{false};

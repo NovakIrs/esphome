@@ -18,11 +18,17 @@ from . import CONF_LD2410S_ID, LD2410SComponent
 
 DEPENDENCIES = ["ld2410s"]
 
+CONF_ENERGY_MAX = "energy_max"
+CONF_ENERGY_MIN = "energy_min"
+
 GATE_COUNT = 16
 # Sensors of each gate: config key, hub setter, and the define of the code that feeds it
 _GATE_SENSORS = (
     # Highest energy in dB over the last second, while the standard_output switch is on
     (CONF_ENERGY, "set_energy_sensor", "USE_LD2410S_STANDARD_OUTPUT"),
+    # Lowest peak and highest held level of 10 standard frames in a row, since the switch was turned on
+    (CONF_ENERGY_MIN, "set_energy_min_sensor", "USE_LD2410S_ENERGY_LIMITS"),
+    (CONF_ENERGY_MAX, "set_energy_max_sensor", "USE_LD2410S_ENERGY_LIMITS"),
 )
 
 CONFIG_SCHEMA = {

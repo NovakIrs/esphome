@@ -113,6 +113,12 @@ void LD2410SComponent::dump_config() {
 #if defined(USE_SWITCH) && defined(USE_LD2410S_STANDARD_OUTPUT)
   LOG_SWITCH("  ", "Standard Output", this->standard_output_switch_);
 #endif
+#if defined(USE_SENSOR) && defined(USE_LD2410S_ENERGY_LIMITS)
+  for (uint8_t gate = 0; gate < GATE_COUNT; gate++) {
+    LOG_SENSOR("  ", "Energy Min", this->energy_min_sensors_[gate]);
+    LOG_SENSOR("  ", "Energy Max", this->energy_max_sensors_[gate]);
+  }
+#endif
 }
 
 void LD2410SComponent::loop() {
@@ -201,6 +207,10 @@ void LD2410SComponent::set_standard_output(bool standard) {
       PUBLISH_STATE(sensor, NAN);
     }
   }
+#endif
+#if defined(USE_SENSOR) && defined(USE_LD2410S_ENERGY_LIMITS)
+  // Every switch to standard output starts a new measurement; minimal output has no limits
+  this->reset_energy_limits_();
 #endif
   // Before the module is set up, the init sequence sends the mode
   if (this->init_done_)
@@ -518,6 +528,45 @@ void LD2410SComponent::handle_energy_(const uint8_t *values, uint32_t now) {
     const uint8_t *v = &values[gate * 4];
     const uint32_t energy = encode_uint32(v[3], v[2], v[1], v[0]);
     this->energy_max_[gate] = std::max(this->energy_max_[gate], energy);
+#ifdef USE_LD2410S_ENERGY_LIMITS
+    if (energy != 0)  // zero: the gate's signal was cancelled out, no reading
+      this->add_energy_(gate, energy_to_db(energy));
+#endif
+  }
+}
+#endif
+
+#if defined(USE_SENSOR) && defined(USE_LD2410S_ENERGY_LIMITS)
+void LD2410SComponent::reset_energy_limits_() {
+  memset(this->energy_history_pos_, 0, sizeof(this->energy_history_pos_));
+  memset(this->energy_history_count_, 0, sizeof(this->energy_history_count_));
+  memset(this->energy_limit_min_, UINT8_MAX, sizeof(this->energy_limit_min_));
+  memset(this->energy_limit_max_, 0, sizeof(this->energy_limit_max_));
+  for (uint8_t gate = 0; gate < GATE_COUNT; gate++) {
+    PUBLISH_STATE(this->energy_min_sensors_[gate], NAN);
+    PUBLISH_STATE(this->energy_max_sensors_[gate], NAN);
+  }
+}
+
+// Each gate keeps its last ENERGY_HISTORY valid values (a raw 0 never gets here). Once the history is full,
+// energy_limit_min_ follows the quietest window (its lowest peak) and energy_limit_max_ the strongest level held for
+// the whole window, so a short spike moves neither.
+void LD2410SComponent::add_energy_(uint8_t gate, uint8_t db) {
+  uint8_t *history = this->energy_history_[gate];
+  uint8_t &pos = this->energy_history_pos_[gate];
+  uint8_t &count = this->energy_history_count_[gate];
+  history[pos] = db;
+  pos = (pos + 1) % ENERGY_HISTORY;
+  if (count < ENERGY_HISTORY && ++count < ENERGY_HISTORY)
+    return;  // the first values only fill the history
+  const auto [lowest, highest] = std::minmax_element(history, history + ENERGY_HISTORY);
+  if (*highest < this->energy_limit_min_[gate]) {
+    this->energy_limit_min_[gate] = *highest;
+    PUBLISH_STATE(this->energy_min_sensors_[gate], *highest);
+  }
+  if (*lowest > this->energy_limit_max_[gate]) {
+    this->energy_limit_max_[gate] = *lowest;
+    PUBLISH_STATE(this->energy_max_sensors_[gate], *lowest);
   }
 }
 #endif

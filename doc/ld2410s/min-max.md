@@ -1,100 +1,100 @@
-# Granice energije po gejtu (v8-limits)
+# Per-gate energy limits (v8-limits)
 
-Grana `ld2410s-v8-limits`, define `USE_LD2410S_ENERGY_LIMITS`. Radi samo uz standardni izlaz (v6), pa je grana
-napravljena iznad `ld2410s-v6-standard-mode`.
+Branch `ld2410s-v8-limits`, define `USE_LD2410S_ENERGY_LIMITS`. It works only together with the standard output (v6), so the branch was
+made on top of `ld2410s-v6-standard-mode`.
 
-Sadržaj:
+Contents:
 
-- [1. Cilj](#1-cilj)
-- [2. Logika](#2-logika)
-- [3. Kako čitati rezultat](#3-kako-čitati-rezultat)
-- [4. Odluke koje zahtev nije odredio](#4-odluke-koje-zahtev-nije-odredio)
-- [5. YAML i entiteti](#5-yaml-i-entiteti)
-- [6. Implementacija](#6-implementacija)
+- [1. Goal](#1-goal)
+- [2. Logic](#2-logic)
+- [3. How to read the result](#3-how-to-read-the-result)
+- [4. Decisions the request did not specify](#4-decisions-the-request-did-not-specify)
+- [5. YAML and entities](#5-yaml-and-entities)
+- [6. Implementation](#6-implementation)
 - [7. Dashboard](#7-dashboard)
-- [8. Testovi](#8-testovi)
+- [8. Tests](#8-tests)
 
-## 1. Cilj
+## 1. Goal
 
-Senzor energije iz v6 prikazuje najveću vrednost gejta u poslednjoj sekundi. To pokazuje trenutni nivo, ali ne i
-opseg u kome se energija kreće duže vreme, a jedan kratak skok (merenje 1. 12. 2026: ~50,7 dB na svih 16 gejtova
-odjednom) ga sasvim prekrije. Za izbor trigger i hold praga treba okvir: nivo ispod koga energija ne pada ni kad je
-prostor miran i nivo koji energija drži kad je meta prisutna. Granice se skupljaju dok je standardni izlaz uključen,
-po mogućstvu satima, a pragovi se zatim biraju unutar njih.
+The energy sensor from v6 shows the highest value of a gate in the last second. This shows the current level, but not the
+range in which the energy moves over a longer time, and one short spike (measurement on 1 Dec 2026: ~50.7 dB on all 16 gates
+at once) hides it completely. To choose the trigger and hold thresholds you need a band: the level below which the energy does not drop even when the
+space is quiet, and the level the energy holds when a target is present. The limits are collected while the standard output is on,
+preferably for hours, and the thresholds are then chosen within them.
 
-## 2. Logika
+## 2. Logic
 
-Za svaki gejt `g` komponenta čuva poslednjih 10 **validnih** vrednosti energije (u dB, iz standardnih frame-ova) i
-dve granice:
+For each gate `g` the component keeps the last 10 **valid** energy values (in dB, from standard frames) and
+two limits:
 
-| Granica | Početna vrednost | Pravilo posle svakog frame-a |
+| Limit | Initial value | Rule after each frame |
 | --- | --- | --- |
-| `energy_min[g]` | najveća moguća (255) | `max(poslednjih 10)`; ako je manje od `energy_min[g]`, postaje nova `energy_min[g]` |
-| `energy_max[g]` | najmanja moguća (0) | `min(poslednjih 10)`; ako je veće od `energy_max[g]`, postaje nova `energy_max[g]` |
+| `energy_min[g]` | highest possible (255) | `max(last 10)`; if it is less than `energy_min[g]`, it becomes the new `energy_min[g]` |
+| `energy_max[g]` | lowest possible (0) | `min(last 10)`; if it is greater than `energy_max[g]`, it becomes the new `energy_max[g]` |
 
-Prvih 9 validnih vrednosti posle uključenja standardnog izlaza samo puni istoriju; granice se računaju od 10.,
-kad je istorija puna. Posle toga svaka nova validna vrednost pomera prozor gejta za jedno mesto.
+The first 9 valid values after the standard output is turned on only fill the history; the limits are calculated from the 10th,
+when the history is full. After that, each new valid value moves the gate's window by one place.
 
-**Sirova energija 0 nije validna** (dodato 1. 12. 2026; do 2. 12. 2026 je izuzetak važio za 0 dB, tj. sirovo 0 ili 1
-na staroj skali): ne upisuje se u istoriju tog gejta,
-pa ne utiče ni na `energy_min` ni na `energy_max`. Zato svaki gejt ima svoju istoriju: frame u kome je jedan gejt 0
-pomera prozore ostalih gejtova, ali ne i njegov. Samo preskakanje nula unutar zajedničkog prozora od 10 frame-ova
-ne bi bilo dovoljno: jedan skok okružen nulama (gejt 0 na test uređaju: uglavnom 0, povremeno 59 dB) bio bi tada
-jedina vrednost prozora i podigao bi `energy_max` kao da je održan nivo.
+**Raw energy 0 is not valid** (added 1 Dec 2026; until 2 Dec 2026 the exception applied to 0 dB, i.e. raw 0 or 1
+on the old scale): it is not written into that gate's history,
+so it affects neither `energy_min` nor `energy_max`. That is why each gate has its own history: a frame in which one gate is 0
+moves the windows of the other gates, but not its own. Only skipping zeros inside a shared window of 10 frames
+would not be enough: one spike surrounded by zeros (gate 0 on the test device: mostly 0, sometimes 59 dB) would then be
+the only value in the window and would raise `energy_max` as if it were a held level.
 
-Smisao:
+Meaning:
 
-- `max(poslednjih 10)` je vrh energije u prozoru od 10 frame-ova. Njegov najmanji iznos tokom merenja,
-  `energy_min`, je **najmirniji prozor**: vrh energije kada se ništa nije dešavalo.
-- `min(poslednjih 10)` je nivo koji je energija **držala** svih 10 frame-ova. Njegov najveći iznos tokom merenja,
-  `energy_max`, je najjači održan nivo, na primer od osobe koja stoji ili sedi u gejtu.
-- Kratak skok (jedan ili nekoliko frame-ova) diže `max` prozora, ali ne i `min` prozora, pa ne menja `energy_max`;
-  `energy_min` ga ionako ne uzima, jer bira najmanji vrh. Zato su granice otporne na skokove koji pokvare v6
-  maksimum.
+- `max(last 10)` is the energy peak in a window of 10 frames. Its lowest value during the measurement,
+  `energy_min`, is the **quietest window**: the energy peak when nothing was happening.
+- `min(last 10)` is the level the energy **held** for all 10 frames. Its highest value during the measurement,
+  `energy_max`, is the strongest held level, for example from a person standing or sitting in the gate.
+- A short spike (one or a few frames) raises the window's `max`, but not the window's `min`, so it does not change `energy_max`;
+  `energy_min` does not take it anyway, because it picks the lowest peak. That is why the limits resist the spikes that spoil the v6
+  maximum.
 
-Primer za jedan gejt (vrednosti u dB, prozor od 10):
+Example for one gate (values in dB, window of 10):
 
-| Period | Energija | `max` prozora | `min` prozora | `energy_min` | `energy_max` |
+| Period | Energy | Window `max` | Window `min` | `energy_min` | `energy_max` |
 | --- | --- | --- | --- | --- | --- |
-| prazna soba | 28–33 | 33 | 28 | 33 | 28 |
-| skok jednog frame-a | 28–33, jednom 51 | 51 | 28 | 33 | 28 |
-| osoba sedi u gejtu | 44–50 | 50 | 44 | 33 | 44 |
-| prazna, mirnija | 27–31 | 31 | 27 | **31** | 44 |
+| empty room | 28–33 | 33 | 28 | 33 | 28 |
+| one-frame spike | 28–33, once 51 | 51 | 28 | 33 | 28 |
+| person sitting in the gate | 44–50 | 50 | 44 | 33 | 44 |
+| empty, quieter | 27–31 | 31 | 27 | **31** | 44 |
 
-Okvir posle merenja: 31–44 dB.
+Band after the measurement: 31–44 dB.
 
-## 3. Kako čitati rezultat
+## 3. How to read the result
 
-- **`energy_min` < `energy_max`**: okvir postoji. Trigger prag treba da bude iznad `energy_min` (inače prazan
-  prostor okida) i ispod `energy_max` (inače prisutna osoba ne okida); hold prag isto, obično niži od triggera.
-- **`energy_min` ≥ `energy_max`**: tokom merenja u gejtu nije bilo održane mete jače od šuma, okvir ne postoji.
-  To je očekivano za gejtove u kojima niko nije boravio; za njih granice govore samo o šumu.
-- `energy_min` je najmirniji trenutak, ne najgori šum. Ako prazan prostor ima povremene jače smetnje, prag tačno na
-  `energy_min` + 1 dB može da okida; zato se prag bira sa rezervom. Koliko modul traži da energija bude iznad
-  praga pre nego što javi prisustvo (jedan frame, više frame-ova, usrednjavanje) i dalje nije utvrđeno
-  ([analysis.md §9](analysis.md#9-otvorena-pitanja)).
-- Gejtovi izvan `min_distance`/`max_distance` se računaju isto, ali modul ih ne koristi za prisustvo.
-- Prvo merenje na uređaju (1. 12. 2026, ~1 min): gejtovi 1–8 `energy_max` 35–39, `energy_min` 31–34 dB (okvir
-  postoji); udaljeni gejtovi `energy_max` < `energy_min`. Gejt 0: modul često šalje 0, pa je bez izuzetka za 0
-  `energy_min` bio 0, a `energy_max` `unknown`; posle izuzetka gejt 0 ima granice tek kad skupi 10 validnih vrednosti.
+- **`energy_min` < `energy_max`**: a band exists. The trigger threshold should be above `energy_min` (otherwise the empty
+  space triggers) and below `energy_max` (otherwise a present person does not trigger); the same for the hold threshold, usually lower than the trigger.
+- **`energy_min` ≥ `energy_max`**: during the measurement there was no held target in the gate stronger than the noise, so no band exists.
+  This is expected for gates where nobody stayed; for them the limits say something only about the noise.
+- `energy_min` is the quietest moment, not the worst noise. If the empty space has occasional stronger interference, a threshold exactly at
+  `energy_min` + 1 dB can trigger; that is why the threshold is chosen with a margin. How long the module needs the energy to be above the
+  threshold before it reports presence (one frame, several frames, averaging) is still not known
+  ([analysis.md §9](analysis.md#9-open-questions)).
+- Gates outside `min_distance`/`max_distance` are calculated the same way, but the module does not use them for presence.
+- First measurement on the device (1 Dec 2026, ~1 min): gates 1–8 `energy_max` 35–39, `energy_min` 31–34 dB (a band
+  exists); distant gates `energy_max` < `energy_min`. Gate 0: the module often sends 0, so without the exception for 0
+  `energy_min` was 0 and `energy_max` `unknown`; with the exception, gate 0 gets limits only after it collects 10 valid values.
 
-> **Skala dB (2. 12. 2026):** komponenta sada računa dB kao firmver kada energiju poredi sa pragovima,
-> `20·log10(v/100 + 0,001)` ([analiza firmvera §14](firmware/LD2410S-firmware-analiza.md)). Merenja u ovom fajlu do
-> 2. 12. 2026 su na staroj skali `10·log10(v)`; preračun: nova ≈ 2 · stara − 40 (npr. 30 → 20, 35 → 30, 50 → 60).
+> **dB scale (2 Dec 2026):** the component now calculates dB the way the firmware does when it compares energy with the thresholds,
+> `20·log10(v/100 + 0.001)` ([firmware analysis §14](firmware/LD2410S-firmware-analysis.md)). Measurements in this file until
+> 2 Dec 2026 are on the old scale `10·log10(v)`; conversion: new ≈ 2 · old − 40 (e.g. 30 → 20, 35 → 30, 50 → 60).
 
-## 4. Odluke koje zahtev nije odredio
+## 4. Decisions the request did not specify
 
-| Pitanje | Odluka | Razlog |
+| Question | Decision | Reason |
 | --- | --- | --- |
-| Kada počinje novo merenje | pri svakom uključenju standardnog izlaza (i posle restarta); isključenje postavlja senzore na `unknown`, kao kod energije iz v6 | prekidač je jedini prirodan „start"; bez standardnih frame-ova nema podataka |
-| Rezolucija | ceo dB na skali pragova (`20·log10(v/100 + 0,001)`, kao firmver; zaokruženo, vrednosti ≤ 0 dB kao 0; do 2. 12. 2026 `10·log10(v)`), čuva se kao `uint8_t` | pragovi su celi dB; 16 × 10 vrednosti staje u 160 bajtova umesto 640 sa sirovim `uint32_t` |
-| Najveća/najmanja moguća vrednost | 255 / 0 | `20·log10((2³² − 1)/100)` ≈ 153 dB, pa 255 ne može biti izmereno; sirova 0 se ne upisuje |
-| Kada se objavljuje | samo kad se granica promeni | granice se menjaju retko; nema stanja za svaki frame |
-| Šta se prikazuje pre 10. validne vrednosti gejta | `unknown` | granica još nije izračunata |
-| Frame-ovi napretka kalibracije (tip `0x03`) | ne ulaze u istoriju | nisu energija |
-| Trajanje prozora | 10 frame-ova; za minimalne frame-ove je izmereno ~4 u sekundi, za standardne nije posebno mereno (procena ~2,5 s) | zahtev traži broj frame-ova, ne vreme |
+| When a new measurement starts | each time the standard output is turned on (and after a restart); turning it off sets the sensors to `unknown`, as with the energy from v6 | the switch is the only natural "start"; without standard frames there is no data |
+| Resolution | whole dB on the threshold scale (`20·log10(v/100 + 0.001)`, like the firmware; rounded, values ≤ 0 dB as 0; until 2 Dec 2026 `10·log10(v)`), stored as `uint8_t` | thresholds are whole dB; 16 × 10 values fit in 160 bytes instead of 640 with raw `uint32_t` |
+| Highest/lowest possible value | 255 / 0 | `20·log10((2³² − 1)/100)` ≈ 153 dB, so 255 cannot be measured; raw 0 is not written |
+| When it is published | only when a limit changes | limits change rarely; no state for every frame |
+| What is shown before the gate's 10th valid value | `unknown` | the limit is not calculated yet |
+| Calibration progress frames (type `0x03`) | do not go into the history | they are not energy |
+| Window length | 10 frames; for minimal frames ~4 per second was measured, for standard frames it was not measured separately (estimate ~2.5 s) | the request asks for a number of frames, not a time |
 
-## 5. YAML i entiteti
+## 5. YAML and entities
 
 ```yaml
 sensor:
@@ -108,33 +108,33 @@ sensor:
         name: Gate 0 Energy Max
 ```
 
-Sva tri ključa su opciona i nezavisna; svaki gejt može imati bilo koji podskup. `energy_min`/`energy_max` uključuju
-i `USE_LD2410S_STANDARD_OUTPUT`, jer bez standardnih frame-ova nema podataka. Jedinica dB, ceo broj, kategorija
-`diagnostic`. Na test uređaju ID-jevi `sensor.829d5c_ld2410s_gate_N_energy_min/_max`.
+All three keys are optional and independent; each gate can have any subset. `energy_min`/`energy_max` also enable
+`USE_LD2410S_STANDARD_OUTPUT`, because without standard frames there is no data. Unit dB, whole number, category
+`diagnostic`. On the test device the IDs are `sensor.829d5c_ld2410s_gate_N_energy_min/_max`.
 
-## 6. Implementacija
+## 6. Implementation
 
-- `sensor.py`: tabela `_GATE_SENSORS` (ključ, setter na hubu, define) zamenjuje pojedinačni `energy` ključ iz v6,
-  pa v8 dodaje samo dva reda tabele i konstante. Ista šema senzora za sva tri ključa.
-- `ld2410s.h`: `set_energy_min_sensor()` / `set_energy_max_sensor()`, nizovi pokazivača na senzore,
-  `uint8_t energy_history_[16][10]`, `energy_limit_min_[16]`, `energy_limit_max_[16]`, pozicija i broj vrednosti
-  u istoriji za svaki gejt. RAM: 160 + 32 + 32 bajta podataka + 128 bajtova pokazivača.
-- `ld2410s.cpp`: `handle_energy_()` (v6) za svaki gejt poziva `add_energy_(gate, db)` za svaku sirovu vrednost različitu od 0; `add_energy_()` upisuje
-  vrednost u istoriju gejta, posle punjenja računa `max`/`min` prozora i objavljuje granicu koja se promenila.
-  `set_standard_output(true)` resetuje istoriju i granice, `set_standard_output(false)` postavlja senzore na NAN.
-- Generisanje grana: `split.py` dobija `v8` (`USE_LD2410S_ENERGY_LIMITS`); grana v8 = `split.py … v6,v8` iznad v6
-  commit-a, dev-2 istorija v3 → v4 → v6 → v7 → v5 → v8.
-- Zbog tabele u `sensor.py` menja se i v6 commit (isti kod, drugi oblik), pa v6, v7, v5 i dev-2 dobijaju nove
-  commit-e (force-push uz odobrenje).
+- `sensor.py`: the table `_GATE_SENSORS` (key, setter on the hub, define) replaces the single `energy` key from v6,
+  so v8 adds only two table rows and constants. The same sensor schema for all three keys.
+- `ld2410s.h`: `set_energy_min_sensor()` / `set_energy_max_sensor()`, arrays of pointers to sensors,
+  `uint8_t energy_history_[16][10]`, `energy_limit_min_[16]`, `energy_limit_max_[16]`, position and number of values
+  in the history for each gate. RAM: 160 + 32 + 32 bytes of data + 128 bytes of pointers.
+- `ld2410s.cpp`: `handle_energy_()` (v6) calls `add_energy_(gate, db)` for each gate for every raw value other than 0; `add_energy_()` writes
+  the value into the gate's history, after it is filled calculates the window's `max`/`min` and publishes the limit that changed.
+  `set_standard_output(true)` resets the history and the limits, `set_standard_output(false)` sets the sensors to NAN.
+- Generating branches: `split.py` gets `v8` (`USE_LD2410S_ENERGY_LIMITS`); branch v8 = `split.py … v6,v8` on top of the v6
+  commit, dev-2 history v3 → v4 → v6 → v7 → v5 → v8.
+- Because of the table in `sensor.py` the v6 commit also changes (same code, different form), so v6, v7, v5 and dev-2 get new
+  commits (force-push with approval).
 
 ## 7. Dashboard
 
-U odeljku „Gates" na prikazu „DS ESP32 LD2410S" ispod reda energije dva nova reda sa istim uslovom prikaza
-(standardni izlaz uključen): gornji „Energy max" (`energy_max`, najjači održan nivo) i donji „Energy min"
-(`energy_min`, najmirniji vrh). `ha-dashboard-gates.py` ih pravi zajedno sa ostatkom tabele.
+In the "Gates" section of the "DS ESP32 LD2410S" view, below the energy row, two new rows with the same display condition
+(standard output on): the upper "Energy max" (`energy_max`, the strongest held level) and the lower "Energy min"
+(`energy_min`, the quietest peak). `ha-dashboard-gates.py` creates them together with the rest of the table.
 
-## 8. Testovi
+## 8. Tests
 
-C++ unit test: prvih 9 frame-ova ne daje granice, 10. daje; skok jednog frame-a ne menja `energy_max`; održan viši
-nivo podiže `energy_max`; mirniji prozor spušta `energy_min`; isključenje daje NAN, ponovno uključenje počinje
-iznova. Plus build test (`common.yaml` sa `energy_min`/`energy_max` za gejt 0) i test na uređaju.
+C++ unit test: the first 9 frames give no limits, the 10th does; a one-frame spike does not change `energy_max`; a held higher
+level raises `energy_max`; a quieter window lowers `energy_min`; turning off gives NAN, turning on again starts
+from the beginning. Plus a build test (`common.yaml` with `energy_min`/`energy_max` for gate 0) and a test on the device.

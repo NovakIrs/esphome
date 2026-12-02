@@ -96,7 +96,7 @@ Order of authority (when they differ, the higher one applies):
 | 1 | Ghidra pseudo-C of the application | `decompiled/c/ld2410s_fw_v1.1.1.c` (HAL and libraries in the other `.c` files of the same folder) |
 | 1 | Disassembler | `decompiled/fw_disasm_functions.txt` |
 | 1 | Unpacked RW section (RAM from 0x20000000) | `decompiled/rw_section_0x20000000.bin`: command table +0x150, factory thresholds +0xF0, period table +0x130 |
-| 2 | Existing analysis | `LD2410S-firmware-analiza.md` (revisions 3 and 4), `CLAUDE.md` |
+| 2 | Existing analysis | `LD2410S-firmware-analysis.md` (revisions 3 and 4), `CLAUDE.md` |
 | 3 | Hi-Link documents | `doc/md/HLK-LD2410S_serial_communication_protocol-V1.00.md`, `HLK-LD2410S_User_manual-V1.3.md`, `HLK-LD2410S_Operation_Guide-1.0.md`, `The_introduction_of_Updating_Firmware.md` |
 
 Conventions: function addresses are addresses in flash (for example 0x08003BC4), variable addresses are RAM

@@ -1,51 +1,51 @@
-# ld2410s — alati za test, logovanje i upload
+# ld2410s — tools for testing, logging and upload
 
-Skripte za rad sa test uređajem iz [../hardware.md](../hardware.md). Pokreću se iz bilo kog foldera.
+Scripts for working with the test device from [../hardware.md](../hardware.md). They can be run from any folder.
 
-| Fajl | Namena |
+| File | Purpose |
 | --- | --- |
-| `env.sh` | zajednička podešavanja; čita `local.env` |
-| `local.env.example` | primer za `local.env` (korisnik i lozinka za HA share, adresa uređaja, port) |
-| `setup.sh` | pravi `.venv` i instalira ESPHome iz `ESPHOME_SRC` (lokalni checkout ili pip spec) |
-| `ha-sync.sh` | kopira ESPHome konfiguracije sa HA share-a u `work/ha-config/` (HA strana se samo čita) |
-| `prepare-config.sh` | kopira `configs/` pored HA konfiguracija u `work/ha-config/esphome/` |
-| `configs/ds-esp32-829d5c-upstream.yaml` | kopija HA konfiguracije uređaja sa ld2410s iz upstream ESPHome `dev` (podrazumevani `DEVICE_CONFIG`) |
-| `configs/radar/ld2410s-upstream.yaml` | radarski paket bez `external_components`: komponenta iz ESPHome-a instaliranog u `.venv`, svi trenutni entiteti |
-| `web-logs.sh [sekunde]` | logovi i promene stanja preko web servera uređaja (`/events`) |
-| `api-logs.sh [config.yaml]` | logovi preko native API-ja (`esphome logs`) |
-| `serial-log.py [--hex]` | čitanje USB serijskog porta bez resetovanja ploče |
-| `ota-upload.sh [config.yaml] [--no-compile]` | kompajliranje i flešovanje preko WiFi-ja (OTA); preporučeno |
-| `ha-rename-entities.py [--apply]` | preimenuje ID-jeve entiteta test uređaja u HA (`829d5c_esp32_*`, `829d5c_ld2410s_*`, `829d5c_bmp280_*`); bez `--apply` samo prikazuje plan; treba `HA_TOKEN` |
-| `ha-fix-dashboard.py [--apply]` | u karticama dashboard-a Overview menja stare ID-jeve entiteta test uređaja u nove (`minimal_output` → `standard_output` uz obrnute uslove stanja); kartice entiteta koji više ne postoje ne dira; pre upisa rezervna kopija u `work/ha-backup/` |
-| `ha-dashboard-gates.py [--apply] [--columns N]` | na prikazu „DS ESP32 LD2410S" pravi odeljak „Gates": kolona po gejtu, redovi rastojanje / trigger sa +1 i −1 / hold relativno na trigger sa +1 i −1 / energija (samo uz standardni izlaz); uklanja v2 kartice pragova i karticu `energy_values`; treba [ha-scripts.yaml](ha-scripts.yaml) u HA `scripts.yaml` i [ha-package-ld2410s-gates.yaml](ha-package-ld2410s-gates.yaml) u HA `packages/sensors/ld2410s_829d5c_gates.yaml`; ponovno pokretanje zamenjuje odeljak |
-| `usb-upload.sh [config.yaml]` | kompajliranje i flešovanje preko USB-a (`esphome run --device`); radar se posle zaglavi |
+| `env.sh` | shared settings; reads `local.env` |
+| `local.env.example` | example for `local.env` (user and password for the HA share, device address, port) |
+| `setup.sh` | creates `.venv` and installs ESPHome from `ESPHOME_SRC` (local checkout or pip spec) |
+| `ha-sync.sh` | copies ESPHome configurations from the HA share into `work/ha-config/` (the HA side is only read) |
+| `prepare-config.sh` | copies `configs/` next to the HA configurations in `work/ha-config/esphome/` |
+| `configs/ds-esp32-829d5c-upstream.yaml` | copy of the device's HA configuration with ld2410s from upstream ESPHome `dev` (default `DEVICE_CONFIG`) |
+| `configs/radar/ld2410s-upstream.yaml` | radar package without `external_components`: the component from the ESPHome installed in `.venv`, all current entities |
+| `web-logs.sh [seconds]` | logs and state changes via the device's web server (`/events`) |
+| `api-logs.sh [config.yaml]` | logs via the native API (`esphome logs`) |
+| `serial-log.py [--hex]` | reads the USB serial port without resetting the board |
+| `ota-upload.sh [config.yaml] [--no-compile]` | compiles and flashes over WiFi (OTA); recommended |
+| `ha-rename-entities.py [--apply]` | renames the entity IDs of the test device in HA (`829d5c_esp32_*`, `829d5c_ld2410s_*`, `829d5c_bmp280_*`); without `--apply` only shows the plan; needs `HA_TOKEN` |
+| `ha-fix-dashboard.py [--apply]` | in the cards of the Overview dashboard, changes the old entity IDs of the test device to the new ones (`minimal_output` → `standard_output` with reversed state conditions); does not touch cards of entities that no longer exist; makes a backup in `work/ha-backup/` before writing |
+| `ha-dashboard-gates.py [--apply] [--columns N]` | on the "DS ESP32 LD2410S" view, creates the "Gates" section: a column per gate, rows distance / trigger with +1 and −1 / hold relative to trigger with +1 and −1 / energy (only with standard output); removes the v2 threshold cards and the `energy_values` card; needs [ha-scripts.yaml](ha-scripts.yaml) in HA `scripts.yaml` and [ha-package-ld2410s-gates.yaml](ha-package-ld2410s-gates.yaml) in HA `packages/sensors/ld2410s_829d5c_gates.yaml`; running it again replaces the section |
+| `usb-upload.sh [config.yaml]` | compiles and flashes over USB (`esphome run --device`); the radar locks up afterwards |
 
-## Prvo pokretanje
+## First run
 
 ```bash
 cd doc/ld2410s/tools
-cp local.env.example local.env && chmod 600 local.env   # upisati HA_USER i HA_PASS
+cp local.env.example local.env && chmod 600 local.env   # fill in HA_USER and HA_PASS
 ./setup.sh
 ./ha-sync.sh
 ./prepare-config.sh
 ./web-logs.sh 30
-./ota-upload.sh        # flešuje ds-esp32-829d5c-upstream.yaml preko WiFi-ja
+./ota-upload.sh        # flashes ds-esp32-829d5c-upstream.yaml over WiFi
 ```
 
-## Šta se ne commit-uje
+## What is not committed
 
-`.gitignore` u ovom folderu isključuje:
+The `.gitignore` in this folder excludes:
 
-- `local.env` — korisnik i lozinka za HA share;
-- `work/` — kopija HA konfiguracija (uključujući `secrets.yaml`) i logovi (`work/logs/`);
-- `.venv/` — Python okruženje.
+- `local.env` — user and password for the HA share;
+- `work/` — copy of the HA configurations (including `secrets.yaml`) and logs (`work/logs/`);
+- `.venv/` — Python environment.
 
-## Napomene
+## Notes
 
-- USB port (`/dev/ttyUSB0`) pripada grupi `dialout`; bez članstva `serial-log.py` i `usb-upload.sh` ne rade:
-  `sudo usermod -aG dialout $USER`, pa ponovo se prijaviti.
-- Na `esp32-829d5c` radar koristi isti UART kao USB, pa serijski izlaz meša log i komande ka radaru; za logove je
-  pouzdaniji `web-logs.sh` ili `api-logs.sh`.
-- Ova grana čuva samo konfiguracije za upstream verziju. Grana za kod (v3–v7, dev-2) se testira bez novih fajlova
-  ovde: `ESPHOME_SRC` usmeriti na worktree te grane i ponovo pokrenuti `setup.sh`; komponenta se tada uzima iz
-  tog checkout-a.
+- The USB port (`/dev/ttyUSB0`) belongs to the `dialout` group; without membership, `serial-log.py` and `usb-upload.sh`
+  do not work: `sudo usermod -aG dialout $USER`, then log in again.
+- On `esp32-829d5c` the radar uses the same UART as USB, so the serial output mixes the log and the commands to the
+  radar; for logs, `web-logs.sh` or `api-logs.sh` is more reliable.
+- This branch keeps only configurations for the upstream version. A code branch (v3–v7, dev-2) is tested without new
+  files here: point `ESPHOME_SRC` at that branch's worktree and run `setup.sh` again; the component is then taken from
+  that checkout.

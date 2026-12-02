@@ -1,33 +1,34 @@
-# ld2410s — radna dokumentacija
+# ld2410s — working documentation
 
-Za nove Claude sesije: prvo [../claude.md](../claude.md) (stanje, pravila, alati, otvoreni poslovi).
+For new Claude sessions: first [../claude.md](../claude.md) (status, rules, tools, open tasks).
 
-Ova grana (`ld2410s-doc`) služi za analize, testiranje, dokumentaciju i planove i ne ide u PR prema
+This branch (`ld2410s-doc`) is for analyses, testing, documentation and plans and does not go into a PR to
 `esphome/esphome`.
 
-Grane za kod (`ld2410s-v4-factory-reset`, `ld2410s-v5-auto-calibration`, `ld2410s-v6-standard-mode`,
-`ld2410s-v7-manual-calibration`, `ld2410s-dev-2`) su čiste grane iz upstream `esphome/esphome` `dev`, samo sa
-izmenama potrebnim za tu funkcionalnost; fajlovi iz `doc/` u njih ne ulaze.
+The code branches (`ld2410s-v4-factory-reset`, `ld2410s-v5-auto-calibration`, `ld2410s-v6-standard-mode`,
+`ld2410s-v7-manual-calibration`, `ld2410s-dev-2`) are clean branches from upstream `esphome/esphome` `dev`, with only
+the changes needed for that feature; files from `doc/` do not go into them.
 
-| Fajl | Sadržaj |
+| File | Content |
 | --- | --- |
-| [plan.md](plan.md) | plan grana v3–v7 i dev-2 |
-| [analysis.md](analysis.md) | analiza dokumentacije proizvođača i otvorena pitanja |
-| [min-max.md](min-max.md) | v8-limits: granice energije po gejtu (logika, odluke, implementacija) |
-| [improvements.md](improvements.md) | šta unaprediti u komponenti posle analize firmvera 1.1.1 (greške, otpornost, skrivene funkcije) |
-| [firmware/](firmware/) | analiza firmvera 1.1.1 i originalni `HLK-LD2410S(new_1.1.1).bin` |
-| [firmware/doc/md/](firmware/doc/md/) | dokumentacija proizvođača Hi-Link konvertovana u Markdown (engleski; kineska izdanja kao prevod ili spisak razlika) |
-| [firmware/doc/raw/](firmware/doc/raw/) | originalni dokumenti proizvođača (PDF, .doc, .txt), svaki jednom |
-| [firmware/hlk-tools/](firmware/hlk-tools/) | preuzeti alati i arhive: HLK alat 1.3.0.1 English, arhive sa `hlktech.com`, referentni kod, 3D model |
-| [hardware.md](hardware.md) | test uređaj `esp32-829d5c` i konfiguracije na Home Assistant-u |
-| [tracking/esphome-claude.md](tracking/esphome-claude.md) | pravila za rad na ld2410s (čitati prvo) |
-| [tracking/esphome-history.md](tracking/esphome-history.md) | istorija v1 i v2 |
-| [tracking/esphome-tasks.md](tracking/esphome-tasks.md) | backlog v1 i v2 (stanje do 13. 8. 2026) |
+| [plan.md](plan.md) | plan for branches v3–v7 and dev-2 |
+| [analysis.md](analysis.md) | analysis of the manufacturer's documentation and open questions |
+| [min-max.md](min-max.md) | v8-limits: energy limits per gate (logic, decisions, implementation) |
+| [improvements.md](improvements.md) | what to improve in the component after the analysis of firmware 1.1.1 (bugs, robustness, hidden functions) |
+| [firmware/](firmware/) | analysis of firmware 1.1.1 and the original `HLK-LD2410S(new_1.1.1).bin` |
+| [firmware/ICL1112-radar.md](firmware/ICL1112-radar.md) | the ICL1112 radar chip: hardware, SPI links to the MCU, register tables, access through the LD2410S protocol |
+| [firmware/doc/md/](firmware/doc/md/) | Hi-Link manufacturer documentation converted to Markdown (English; Chinese editions as a translation or a list of differences) |
+| [firmware/doc/raw/](firmware/doc/raw/) | original manufacturer documents (PDF, .doc, .txt), each once |
+| [firmware/hlk-tools/](firmware/hlk-tools/) | downloaded tools and archives: HLK tool 1.3.0.1 English, archives from `hlktech.com`, reference code, 3D model |
+| [hardware.md](hardware.md) | test device `esp32-829d5c` and the configurations on Home Assistant |
+| [tracking/esphome-claude.md](tracking/esphome-claude.md) | rules for working on ld2410s (read first) |
+| [tracking/esphome-history.md](tracking/esphome-history.md) | history of v1 and v2 |
+| [tracking/esphome-tasks.md](tracking/esphome-tasks.md) | backlog of v1 and v2 (state up to 13 Aug 2026) |
 
-Tracking fajlovi su premešteni iz `NovakIRs/` (van repoa) 29. 11. 2026, bez izmena sadržaja; stanje opisano u njima je
-od avgusta 2026, pre merge-a PR #10452 i #8486.
+The tracking files were moved from `NovakIRs/` (outside the repo) on 29 Nov 2026, with no changes to their content;
+the state they describe is from August 2026, before PR #10452 and #8486 were merged.
 
-Da bi dokumentacija bila dostupna dok se radi na drugim granama, preporuka je poseban worktree:
+To keep the documentation available while working on other branches, a separate worktree is recommended:
 
 ```bash
 git worktree add ../esphome-ld2410s-doc ld2410s-doc

@@ -13,7 +13,7 @@ firmware, used to improve the ESPHome LD2410S integration and to understand fiel
 ## Hardware
 - **Radar SoC:** Iclegend **ICL1112** (24 GHz, delivers 16 complex range bins; MCU does no FFT).
 - **MCU:** Puya **PY32F030K28** (chip marking `F030K28` on the J1 side, photo `doc/md/img/serial_protocol/fig1-1b_ld2410s_back_j1.png`; 64 KB flash, 8 KB RAM; Cortex‑M0+, Thumb; `PY32_SPI_*` strings in the image, 128 B flash pages), SWD on header **J1**, UART (5 pins) on **J2**.
-- **MCU↔radar link:** SPI (driver context RAM `0x200015D0`).
+- **MCU↔radar link:** two SPI links: SPI2 control (MCU master, register read/write, driver context RAM `0x200015D0`) and SPI1 data (MCU slave, DMA); details in [ICL1112-radar.md](ICL1112-radar.md).
 - **Firmware image base:** `0x08002C00` (IAP bootloader ~11 KB sits *before* it, not in the .bin).
 - **No watchdog** (no IWDG/WWDG) — a corrupted state never self‑recovers.
 
@@ -21,8 +21,8 @@ firmware, used to improve the ESPHome LD2410S integration and to understand fiel
 ```
 firmware/
 ├── CLAUDE.md                     ← this file
-├── LD2410S-firmware-analiza.md   ← full write-up (Serbian), sections 1–17 (12–17: processes, rev. 3)
-├── LD2410S-firmware-analysis.md  ← English, sections 1–11 only (with rev. 3 corrections)
+├── LD2410S-firmware-analysis.md  ← full write-up, sections 1–17 (12–17: processes, rev. 3)
+├── ICL1112-radar.md              ← the ICL1112 radar chip: hardware, SPI link, registers, access over the LD2410S protocol
 ├── LD2410S-protocol-v1.1.1.md    ← protocol reference (English): hardware, frames, all commands, gates,
 │                                   calibration, factory reset, firmware defects found in the code
 ├── HLK-LD2410S(new_1.1.1).bin    ← unmodified firmware image (50,944 B)
@@ -63,7 +63,7 @@ https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg and h.h
   publishes energies on this scale: `dB = 20·log10(u32/100 + 0.001)`, rounded, values ≤ 0 dB as 0.
 
 ## Signal chain (raw → energy → detection)
-Full details: analiza.md sections 14 (energy) and 16 (detection, state machine, distance).
+Full details: LD2410S-firmware-analysis.md sections 14 (energy) and 16 (detection, state machine, distance).
 1. ICL1112 → 16 complex bins per chirp (big-endian int16 I/Q) @ `0x2000099C`; N chirps/frame = 1 (states 0, 2) or 4 (states 1, 3, chirp 0 skipped).
 2. MTI IIR (`0x0800D8A8`): `bg = x/2^k + bg·(2^k−1)/2^k; y = x − bg`; k = 3, k = 6 in state 3. Background resets on
    every state change → first frame after a change reports all-zero energy (N = 1 states).
@@ -83,7 +83,7 @@ Documented: 0xFF/0xFE (config), 0x00 (version), 0x10/0x11 (serial), 0x09 (auto-t
 - **0x02** — SPI radar register **bulk read**. Payload `sel(2B)+u8 reg×N` (N<501) → ACK `N×u16`.
 - **0x12** — write 3 internal engineering params to `0x200016F0` by sub-code 0/1/2.
 - **0x74/0x75, 0x78/0x79** — thresholds of detection states 1 and 3 (`0x200014AC`, `0x200014CC`); see
-  analiza.md section 13. 0x70 also has undocumented params p0, p1, p3, p4, p7, p8, p9, p13 (section 12.2).
+  LD2410S-firmware-analysis.md section 13. 0x70 also has undocumented params p0, p1, p3, p4, p7, p8, p9, p13 (section 12.2).
   0x75/0x79 are reads in the 0x73/0x77 format (verified on hardware, see below).
 - **IAP group (table 0x20000240):** 0x60 ready query, 0x61 read flag word `0x0800F400`, 0x65 read chip UID
   `0x1FFF0E00`, **0x64 erase `0x0800F400` + param flash, SYSRESETREQ** (the Hi-Link tool's upgrade start; whether
@@ -155,7 +155,7 @@ python gen_disasm.py                   # regenerate full listing
 - Real frame rate in state 2 (p2 vs p12, loop `0x080067B4`) → real hold duration (40 s default?). Measure with report type 2.
 - Semantics of ICL1112 registers touched by 0x01/0x02 and the register tables at `0x0800EDE0/EF48/F0B0/F0D0`.
 - IAP block format for 0x60/0x61/0x65; field `0x20001623` in report type 2.
-- Everything is static analysis; device checks listed in analiza.md 17.4.
+- Everything is static analysis; device checks listed in LD2410S-firmware-analysis.md 17.4.
 
 ## Why this lives in the esphome repo
 Reference for the ESPHome LD2410S component: understanding report framing, energy/dB conversion,

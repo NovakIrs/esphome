@@ -417,4 +417,53 @@ TEST_F(LD2410SWriteTest, StandardFramesPublishEnergyPerWindow) {
 }
 #endif
 
+#if defined(USE_LD2410S_ENERGY_LIMITS) && defined(USE_SENSOR)
+// Limits come from the last 10 valid values: min is the lowest peak, max the highest level held by all 10
+TEST_F(LD2410SWriteTest, StandardFramesTrackEnergyLimits) {
+  sensor::Sensor low, high;
+  this->radar_.set_energy_min_sensor(3, &low);
+  this->radar_.set_energy_max_sensor(3, &high);
+  uint32_t at = this->run_init_(START_FAR_FROM_WRAP);
+  auto frames = [&](int count, uint32_t value) {  // the same raw energy on every gate
+    for (int i = 0; i < count; i++) {
+      std::vector<uint8_t> frame = {0xF4, 0xF3, 0xF2, 0xF1, 0x46, 0x00, 0x01, 0x02, 0x64, 0x00, 0x00, 0x00};
+      for (uint8_t gate = 0; gate < 16; gate++) {
+        frame.insert(frame.end(), {static_cast<uint8_t>(value), static_cast<uint8_t>(value >> 8),
+                                   static_cast<uint8_t>(value >> 16), static_cast<uint8_t>(value >> 24)});
+      }
+      frame.insert(frame.end(), {0xF8, 0xF7, 0xF6, 0xF5});
+      this->uart_.queue(frame);
+      this->loop_at_(at += STEP_MS);
+    }
+  };
+  this->radar_.set_standard_output(true);
+  frames(9, 3162);  // 30 dB; the history is not full yet
+  EXPECT_TRUE(std::isnan(low.state));
+  EXPECT_TRUE(std::isnan(high.state));
+  frames(1, 3162);
+  EXPECT_FLOAT_EQ(low.state, 30.0f);
+  EXPECT_FLOAT_EQ(high.state, 30.0f);
+  frames(1, 100000);  // a 60 dB spike: neither limit moves
+  EXPECT_FLOAT_EQ(low.state, 30.0f);
+  EXPECT_FLOAT_EQ(high.state, 30.0f);
+  frames(10, 0);  // a raw 0 is no reading: it does not enter the history
+  EXPECT_FLOAT_EQ(low.state, 30.0f);
+  EXPECT_FLOAT_EQ(high.state, 30.0f);
+  frames(10, 10000);  // 40 dB held for 10 frames raises max
+  EXPECT_FLOAT_EQ(low.state, 30.0f);
+  EXPECT_FLOAT_EQ(high.state, 40.0f);
+  frames(10, 1000);  // a quieter window (20 dB) lowers min
+  EXPECT_FLOAT_EQ(low.state, 20.0f);
+  EXPECT_FLOAT_EQ(high.state, 40.0f);
+  this->radar_.set_standard_output(false);
+  EXPECT_TRUE(std::isnan(low.state));
+  this->radar_.set_standard_output(true);  // a new measurement
+  frames(9, 10000);
+  EXPECT_TRUE(std::isnan(high.state));
+  frames(1, 10000);
+  EXPECT_FLOAT_EQ(low.state, 40.0f);
+  EXPECT_FLOAT_EQ(high.state, 40.0f);
+}
+#endif
+
 }  // namespace esphome::ld2410s::testing

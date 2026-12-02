@@ -17,6 +17,10 @@ sensor:
     gate_0:
       energy:
         name: Gate 0 Energy
+      energy_min:
+        name: Gate 0 Energy Min
+      energy_max:
+        name: Gate 0 Energy Max
     gate_15:
       energy:
         name: Gate 15 Energy

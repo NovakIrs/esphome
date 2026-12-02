@@ -51,6 +51,10 @@ static constexpr uint8_t RESPONSE_SPEED_COUNT = sizeof(RESPONSE_SPEEDS);
 // Distance gates of 0.7 m the module reports energy and takes thresholds for
 static constexpr uint8_t GATE_COUNT = 16;
 #endif
+#ifdef USE_LD2410S_ENERGY_LIMITS
+// Standard frames whose energy the limits look at together
+static constexpr uint8_t ENERGY_HISTORY = 10;
+#endif
 
 #ifdef USE_LD2410S_THRESHOLDS
 /// The gate threshold tables of firmware 1.1.1, in dB
@@ -132,6 +136,10 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
 #if defined(USE_SENSOR) && defined(USE_LD2410S_STANDARD_OUTPUT)
   void set_energy_sensor(uint8_t gate, sensor::Sensor *sensor) { this->energy_sensors_[gate] = sensor; }
 #endif
+#if defined(USE_SENSOR) && defined(USE_LD2410S_ENERGY_LIMITS)
+  void set_energy_min_sensor(uint8_t gate, sensor::Sensor *sensor) { this->energy_min_sensors_[gate] = sensor; }
+  void set_energy_max_sensor(uint8_t gate, sensor::Sensor *sensor) { this->energy_max_sensors_[gate] = sensor; }
+#endif
 #if defined(USE_NUMBER) && defined(USE_LD2410S_THRESHOLD_NUMBERS)
   void set_threshold_number(Threshold table, uint8_t gate, number::Number *number) {
     this->threshold_numbers_[static_cast<uint8_t>(table)][gate] = number;
@@ -178,6 +186,12 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
 #if defined(USE_SENSOR) && defined(USE_LD2410S_STANDARD_OUTPUT)
   void handle_energy_(const uint8_t *values, uint32_t now);
 #endif
+#if defined(USE_SENSOR) && defined(USE_LD2410S_ENERGY_LIMITS)
+  /// Starts a new measurement: empty history, limits at their initial values.
+  void reset_energy_limits_();
+  /// Adds one gate's energy of a standard frame to its history and publishes the limits that moved.
+  void add_energy_(uint8_t gate, uint8_t db);
+#endif
   bool handle_version_(const uint8_t *values, uint16_t len);
   /// True once the module reported firmware 1.1.1 or newer, the version protocol V1.00 describes.
   bool firmware_supported_() const;
@@ -212,6 +226,10 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
 #if defined(USE_SENSOR) && defined(USE_LD2410S_STANDARD_OUTPUT)
   sensor::Sensor *energy_sensors_[GATE_COUNT]{};  // null for gates without a sensor
 #endif
+#if defined(USE_SENSOR) && defined(USE_LD2410S_ENERGY_LIMITS)
+  sensor::Sensor *energy_min_sensors_[GATE_COUNT]{};
+  sensor::Sensor *energy_max_sensors_[GATE_COUNT]{};
+#endif
 
   const uint16_t *sequence_{nullptr};  // PROGMEM; null while nothing is being sent
   uint32_t next_send_at_{0};
@@ -236,6 +254,15 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
 #if defined(USE_SENSOR) && defined(USE_LD2410S_STANDARD_OUTPUT)
   uint32_t energy_max_[GATE_COUNT]{};  // raw, highest of the current window
   uint32_t energy_window_start_{0};
+#endif
+#if defined(USE_SENSOR) && defined(USE_LD2410S_ENERGY_LIMITS)
+  uint8_t energy_history_[GATE_COUNT][ENERGY_HISTORY]{};  // last valid values of each gate in whole dB, rings
+  // Lowest of the highest values of ENERGY_HISTORY valid values in a row (UINT8_MAX until known), and highest of
+  // their lowest values (0 until known)
+  uint8_t energy_limit_min_[GATE_COUNT]{};
+  uint8_t energy_limit_max_[GATE_COUNT]{};
+  uint8_t energy_history_pos_[GATE_COUNT]{};    // where the gate's next value goes
+  uint8_t energy_history_count_[GATE_COUNT]{};  // values in the gate's history, up to ENERGY_HISTORY
 #endif
   LengthFrameReader<RX_BUFFER_SIZE, ld24xx::CmdFrameFormat, ld24xx::DataFrameFormat, ShortDataFrameFormat> reader_;
   uint8_t sequence_len_{0};

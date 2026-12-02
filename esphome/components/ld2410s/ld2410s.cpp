@@ -152,6 +152,13 @@ void LD2410SComponent::dump_config() {
 #if defined(USE_SELECT) && defined(USE_LD2410S_PARAMETERS)
   LOG_SELECT("  ", "Response Speed", this->response_speed_select_);
 #endif
+#if defined(USE_NUMBER) && defined(USE_LD2410S_THRESHOLD_NUMBERS)
+  for (auto &table : this->threshold_numbers_) {
+    for (auto *number : table) {
+      LOG_NUMBER("  ", "Threshold", number);
+    }
+  }
+#endif
 #if defined(USE_SENSOR) && defined(USE_LD2410S_STANDARD_OUTPUT)
   for (auto *sensor : this->energy_sensors_) {
     LOG_SENSOR("  ", "Energy", sensor);
@@ -233,6 +240,26 @@ void LD2410SComponent::control_response_speed(select::Select *select, size_t ind
     select->publish_state(index);
 }
 #endif
+#endif
+
+#if defined(USE_NUMBER) && defined(USE_LD2410S_THRESHOLD_NUMBERS)
+void LD2410SComponent::control_threshold(number::Number *number, float value) {
+  for (uint8_t table = 0; table < THRESHOLD_COUNT; table++) {
+    for (uint8_t gate = 0; gate < GATE_COUNT; gate++) {
+      if (this->threshold_numbers_[table][gate] != number)
+        continue;
+      // All 16 gates of a table are written together, so the others must be the module's own values
+      if (!this->init_done_ || (this->thresholds_known_ & (1U << table)) == 0) {
+        ESP_LOGW(TAG, "Thresholds not read yet, change ignored");
+        return;
+      }
+      this->thresholds_[table][gate] = lroundf(value);  // the schema keeps it within a byte
+      this->request_(Work::WORK_THRESHOLDS);
+      number->publish_state(this->thresholds_[table][gate]);
+      return;
+    }
+  }
+}
 #endif
 
 #ifdef USE_LD2410S_FACTORY_RESET
@@ -678,7 +705,13 @@ bool LD2410SComponent::handle_thresholds_(uint8_t table, const uint8_t *values, 
   return true;
 }
 
-void LD2410SComponent::publish_thresholds_(uint8_t table) {}
+void LD2410SComponent::publish_thresholds_(uint8_t table) {
+#if defined(USE_NUMBER) && defined(USE_LD2410S_THRESHOLD_NUMBERS)
+  for (uint8_t gate = 0; gate < GATE_COUNT; gate++) {
+    PUBLISH_STATE(this->threshold_numbers_[table][gate], this->thresholds_[table][gate]);
+  }
+#endif
+}
 #endif
 
 #if defined(USE_SENSOR) && defined(USE_LD2410S_STANDARD_OUTPUT)

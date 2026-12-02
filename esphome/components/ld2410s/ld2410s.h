@@ -15,7 +15,7 @@
 #ifdef USE_LD2410S_VERSION
 #include "esphome/components/text_sensor/text_sensor.h"
 #endif
-#if defined(USE_NUMBER) && defined(USE_LD2410S_PARAMETERS)
+#if defined(USE_NUMBER) && (defined(USE_LD2410S_PARAMETERS) || defined(USE_LD2410S_THRESHOLD_NUMBERS))
 #include "esphome/components/number/number.h"
 #endif
 #if defined(USE_SELECT) && defined(USE_LD2410S_PARAMETERS)
@@ -118,6 +118,13 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
 #if defined(USE_SENSOR) && defined(USE_LD2410S_STANDARD_OUTPUT)
   void set_energy_sensor(uint8_t gate, sensor::Sensor *sensor) { this->energy_sensors_[gate] = sensor; }
 #endif
+#if defined(USE_NUMBER) && defined(USE_LD2410S_THRESHOLD_NUMBERS)
+  void set_threshold_number(Threshold table, uint8_t gate, number::Number *number) {
+    this->threshold_numbers_[static_cast<uint8_t>(table)][gate] = number;
+  }
+  /// Stores the number's gate threshold; loop() then writes the whole table to the module.
+  void control_threshold(number::Number *number, float value);
+#endif
 #ifdef USE_LD2410S_FACTORY_RESET
   /// Writes the default parameters and all four gate threshold sets of firmware 1.1.1, two of them undocumented;
   /// the module's own reset command (0x64) also erases its flash for a firmware update.
@@ -171,6 +178,9 @@ class LD2410SComponent final : public Component, public uart::UARTDevice {
 
 #if defined(USE_NUMBER) && defined(USE_LD2410S_PARAMETERS)
   number::Number *numbers_[PARAMETER_COUNT]{};  // null for parameters without a number
+#endif
+#if defined(USE_NUMBER) && defined(USE_LD2410S_THRESHOLD_NUMBERS)
+  number::Number *threshold_numbers_[THRESHOLD_COUNT][GATE_COUNT]{};  // null for gates without a number
 #endif
 #if defined(USE_SENSOR) && defined(USE_LD2410S_STANDARD_OUTPUT)
   sensor::Sensor *energy_sensors_[GATE_COUNT]{};  // null for gates without a sensor

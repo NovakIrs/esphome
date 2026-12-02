@@ -221,6 +221,30 @@ TEST_F(LD2410SWriteTest, OldFirmwareSkipsThresholdReads) {
 }
 #endif
 
+#if defined(USE_LD2410S_THRESHOLD_NUMBERS) && defined(USE_NUMBER)
+class TestNumber : public number::Number {
+ protected:
+  void control(float value) override {}
+};
+
+// A changed threshold writes both tables; every other gate keeps the value read during init
+TEST_F(LD2410SWriteTest, ThresholdNumberWritesWholeTables) {
+  TestNumber gate3_trigger;
+  this->radar_.set_threshold_number(Threshold::THRESHOLD_TRIGGER, 3, &gate3_trigger);
+  const uint32_t now = this->run_init_(START_FAR_FROM_WRAP);
+  ASSERT_EQ(this->uart_.commands, INIT_COMMANDS);
+  EXPECT_EQ(gate3_trigger.state, 53);
+  this->sent_ = this->uart_.commands.size();
+  this->radar_.control_threshold(&gate3_trigger, 70);
+  ASSERT_EQ(this->write_from_(now + STEP_MS, 8), (std::vector<uint16_t>{0x00FF, 0x0072, 0x0076, 0x00FE}));
+  const auto &trigger = this->uart_.frames[this->sent_ + 1];
+  EXPECT_EQ(trigger[value_pos(3)], 70);
+  EXPECT_EQ(trigger[value_pos(4)], 54);
+  EXPECT_EQ(this->uart_.frames[this->sent_ + 2][value_pos(3)], 43);
+  EXPECT_EQ(gate3_trigger.state, 70);
+}
+#endif
+
 #ifdef USE_LD2410S_FACTORY_RESET
 // The reset writes the firmware 1.1.1 defaults in one session: the parameters and all four threshold sets
 TEST_F(LD2410SWriteTest, FactoryResetWritesDefaults) {

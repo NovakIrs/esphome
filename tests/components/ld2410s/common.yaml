@@ -34,6 +34,14 @@ number:
       name: Status Reporting Frequency
     distance_reporting_frequency:
       name: Distance Reporting Frequency
+    gate_0:
+      trigger_threshold:
+        name: Gate 0 Trigger Threshold
+      hold_threshold:
+        name: Gate 0 Hold Threshold
+    gate_15:
+      trigger_threshold:
+        name: Gate 15 Trigger Threshold
 
 select:
   - platform: ld2410s

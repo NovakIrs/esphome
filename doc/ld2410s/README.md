@@ -14,6 +14,7 @@ izmenama potrebnim za tu funkcionalnost; fajlovi iz `doc/` u njih ne ulaze.
 | [plan.md](plan.md) | plan grana v3–v7 i dev-2 |
 | [analysis.md](analysis.md) | analiza dokumentacije proizvođača i otvorena pitanja |
 | [min-max.md](min-max.md) | v8-limits: granice energije po gejtu (logika, odluke, implementacija) |
+| [improvements.md](improvements.md) | šta unaprediti u komponenti posle analize firmvera 1.1.1 (greške, otpornost, skrivene funkcije) |
 | [firmware/](firmware/) | analiza firmvera 1.1.1 i originalni `HLK-LD2410S(new_1.1.1).bin` |
 | [firmware/doc/md/](firmware/doc/md/) | dokumentacija proizvođača Hi-Link konvertovana u Markdown (engleski; kineska izdanja kao prevod ili spisak razlika) |
 | [firmware/doc/raw/](firmware/doc/raw/) | originalni dokumenti proizvođača (PDF, .doc, .txt), svaki jednom |

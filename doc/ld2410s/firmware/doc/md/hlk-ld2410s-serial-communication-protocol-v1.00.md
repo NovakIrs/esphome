@@ -360,6 +360,31 @@ Table 2-2 describes the parameters and value ranges of common parameters.
 > Note (converter): the distance gate ranges (1~16 and 0~16) allow the value 16, while sections 2.2.10 to 2.2.13
 > describe distance gates 0 to 15.
 
+> Note (converter, not part of the vendor document): firmware V1.1.1 accepts parameter words 0x00 to 0x0D in 0x0070
+> and 0x0071, not only the six in Table 2-2. Our firmware analysis names them p0 to p13 after the word
+> ([LD2410S-protocol-v1.1.1.md §4.11](../../LD2410S-protocol-v1.1.1.md#411-parameters-p0-to-p13), static analysis,
+> not checked on a device except where that file says so). Values are in the units the firmware stores.
+>
+> | p | Word | Meaning | Factory | In Table 2-2 |
+> | --- | --- | --- | --- | --- |
+> | p0 | 00 | state lock for testing (0x10-0x13 hold detection in state 0-3); a read returns the current state | 0 | no |
+> | p1 | 01 | range extension in state 0: the module wakes up to gate p5 + p1 | 4 | no |
+> | p2 | 02 | Frequency of status reporting: report rate while a target is present, 0.1 Hz | 40 (4 Hz) | yes |
+> | p3 | 03 | dB that calibration (0x0009) adds for the trigger thresholds (0x0072) | 2 | no (trigger factor of 0x0009) |
+> | p4 | 04 | dB that calibration adds for the thresholds of state 1, "check" (undocumented 0x0074) | 2 | no |
+> | p5 | 05 | Detect the farthest distance gate: gates below p5 are used | 12 (8.4 m) | yes |
+> | p6 | 06 | Unmanned delay time, s | 40 | yes |
+> | p7 | 07 | length of state 3, "countdown", in units of 4 frames | 6 | no |
+> | p8 | 08 | dB that calibration adds for the hold thresholds (0x0076) | 1 | no (retention factor of 0x0009) |
+> | p9 | 09 | dB that calibration adds for the thresholds of state 3 (undocumented 0x0078) | 1 | no |
+> | p10 | 0A | Detect the nearest distance gate | 0 | yes |
+> | p11 | 0B | Response speed: measurement rate with no target, 0.1 Hz (5 Normal, 10 Fast) | 5 | yes |
+> | p12 | 0C | Frequency of distance reporting: measurement rate while a target is present, 0.1 Hz | 5 (0.5 Hz) | yes |
+> | p13 | 0D | calibration time, s | 120 | no (scan time of 0x0009) |
+>
+> The firmware checks only that p5 stays above p10, against the value already stored, so write 0A before 05. It
+> does not check the other ranges in Table 2-2.
+
 ### 2.2.8. Read common parameter commands
 
 This command reads the configuration parameters of the sensor.

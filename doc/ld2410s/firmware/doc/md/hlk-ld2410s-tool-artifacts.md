@@ -5,7 +5,7 @@
   `HLK-LD2410S上位机工具/HLK-LD2410S_TOOL_1.3.0.1（suitable to 1.1.1 firmware）/`
   ("HLK-LD2410S host computer tool" [translated]). An extracted copy of this v1.3.0.1 tool
   (same `HLK-LD2410S_TOOL.exe`) is in
-  [HLK-LD2410S_TOOL_1.3.0.1（English）/](<../../hlk-tools/HLK-LD2410S_TOOL_1.3.0.1（English）/>).
+  [HLK-LD2410S_TOOL_1.3.0.1_English/](../../hlk-tools/HLK-LD2410S_TOOL_1.3.0.1_English/).
 - The archive holds a Windows program (`HLK-LD2410S_TOOL.exe` and DLLs, not converted), `appConfig.xml` and about 90
   log files `Log/XenD106L_TOOL_<date>.log` written by the vendor's own test sessions (2023-10 to 2024-08).
 - This file is a summary written while analysing them, not a vendor document. Log lines are quoted exactly.

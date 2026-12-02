@@ -26,13 +26,13 @@ Sadržaj:
 | Operation Guide 1.0 | 1.1.0 i 1.1.1 | [firmware/doc/md/hlk-ld2410s-operation-guide-v1.0.md](firmware/doc/md/hlk-ld2410s-operation-guide-v1.0.md) |
 | Uputstvo za ažuriranje firmvera (V1.1.1) | 1.1.1 | [firmware/doc/md/hlk-ld2410s-firmware-update.md](firmware/doc/md/hlk-ld2410s-firmware-update.md) |
 | Konfiguracija i logovi HLK alata 1.3.0.1 | više verzija | [firmware/doc/md/hlk-ld2410s-tool-artifacts.md](firmware/doc/md/hlk-ld2410s-tool-artifacts.md) |
-| Korisničko uputstvo V1.04 (2024-08-23, kineski, prevedeno) | 1.1.1 | [firmware/doc/md/hlk-ld2410s-user-manual-v1.04-cn.md](firmware/doc/md/hlk-ld2410s-user-manual-v1.04-cn.md) |
+| Korisničko uputstvo V1.04 (2024-08-23, kineski, prevedeno) | 1.1.1 | [firmware/doc/md/hlk-ld2410s-user-manual-v1.04-zh.md](firmware/doc/md/hlk-ld2410s-user-manual-v1.04-zh.md) |
 | Referentni kod za parsiranje izveštaja (STM32) | 1.1.1 | [firmware/doc/md/hlk-ld2410s-reference-code.md](firmware/doc/md/hlk-ld2410s-reference-code.md) |
-| Serial Communication Protocol V1.00, kineski (razlike u odnosu na engleski) | 1.1.1 | [firmware/doc/md/hlk-ld2410s-serial-communication-protocol-v1.00-cn.md](firmware/doc/md/hlk-ld2410s-serial-communication-protocol-v1.00-cn.md) |
-| Operation Guide 1.0, kineski (razlike u odnosu na engleski) | 1.1.0 i 1.1.1 | [firmware/doc/md/hlk-ld2410s-operation-guide-v1.0-cn.md](firmware/doc/md/hlk-ld2410s-operation-guide-v1.0-cn.md) |
-| Korisničko uputstvo V1.3 (2023-11-29, kineski, razlike) | 1.1.0 | [firmware/doc/md/hlk-ld2410s-user-manual-v1.3-cn.md](firmware/doc/md/hlk-ld2410s-user-manual-v1.3-cn.md) |
-| Uputstvo za ažuriranje firmvera, kineski (preveden) | 1.1.1 | [firmware/doc/md/hlk-ld2410s-firmware-update-cn.md](firmware/doc/md/hlk-ld2410s-firmware-update-cn.md) |
-| Napomena uz HLK alat (kineski, preveden) | 1.0.1–1.1.1 | [firmware/doc/md/hlk-ld2410s-tool-notice-cn.md](firmware/doc/md/hlk-ld2410s-tool-notice-cn.md) |
+| Serial Communication Protocol V1.00, kineski (razlike u odnosu na engleski) | 1.1.1 | [firmware/doc/md/hlk-ld2410s-serial-communication-protocol-v1.00-zh.md](firmware/doc/md/hlk-ld2410s-serial-communication-protocol-v1.00-zh.md) |
+| Operation Guide 1.0, kineski (razlike u odnosu na engleski) | 1.1.0 i 1.1.1 | [firmware/doc/md/hlk-ld2410s-operation-guide-v1.0-zh.md](firmware/doc/md/hlk-ld2410s-operation-guide-v1.0-zh.md) |
+| Korisničko uputstvo V1.3 (2023-11-29, kineski, razlike) | 1.1.0 | [firmware/doc/md/hlk-ld2410s-user-manual-v1.3-zh.md](firmware/doc/md/hlk-ld2410s-user-manual-v1.3-zh.md) |
+| Uputstvo za ažuriranje firmvera, kineski (preveden) | 1.1.1 | [firmware/doc/md/hlk-ld2410s-firmware-update-zh.md](firmware/doc/md/hlk-ld2410s-firmware-update-zh.md) |
+| Napomena uz HLK alat (kineski, preveden) | 1.0.1–1.1.1 | [firmware/doc/md/hlk-ld2410s-tool-notice-zh.md](firmware/doc/md/hlk-ld2410s-tool-notice-zh.md) |
 
 Pretraga 29. 11. 2026. (sajt proizvođača `hlktech.com`, preuzimanje sa `h.hlktech.com`, forum `ask.hlktech.com`,
 GitHub, Tasmota): **novijeg firmvera od 1.1.1 i novijeg protokola od V1.00 nema**. Firmver sa sajta je bajt-za-bajt

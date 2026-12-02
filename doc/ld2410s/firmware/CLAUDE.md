@@ -27,14 +27,15 @@ firmware/
 │                                   calibration, factory reset, firmware defects found in the code
 ├── HLK-LD2410S(new_1.1.1).bin    ← unmodified firmware image (50,944 B)
 ├── doc/                          ← Hi-Link documents
-│   ├── raw/   unmodified originals, each once: serial protocol V1.00 (EN, CN), User manual V1.3 (EN, CN)
-│   │          and V1.04 (CN), Operation Guide 1.0 (EN, CN), firmware update .doc (EN) and PDF (CN),
-│   │          tool notice .txt (CN)
+│   ├── raw/   unmodified originals, each once: serial protocol V1.00 (en, zh), User manual V1.3 (en, zh)
+│   │          and V1.04 (zh), Operation Guide 1.0 (en, zh), firmware update .doc (en) and PDF (zh),
+│   │          tool notice .txt (zh); names: <title>-<lang>-<version>, lang = en|zh
 │   └── md/    Markdown conversions, figures in md/img/; Chinese editions are a translation or a list of
 │              differences from the English one
 ├── hlk-tools/                    ← downloaded tools and archives, byte-for-byte: HLK tool 1.3.0.1 English
 │                                   (unpacked), upper computer.zip, hlktech.com archives (tool, reference
 │                                   code, firmware, older versions), 3D model, SHA256SUMS-hlktech.com-2026-11-29
+│                                   (local paths); file names are English, original names in doc/md/
 ├── decompiled/
 │   ├── fw_disasm_functions.txt           annotated disassembly of all identified functions
 │   ├── rw_section_0x20000000.bin         decompressed RW data image (0x20000000..+0x288)

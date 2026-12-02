@@ -1,7 +1,7 @@
 # HLK-LD2410S — The introduction of Updating Firmware (V1.1.1)
 
 - **Vendor:** Shenzhen Hi-Link Electronic Co., Ltd.
-- **Source:** [The_introduction_of_Updating_Firmware.doc](../raw/The_introduction_of_Updating_Firmware.doc), from the
+- **Source:** [The_introduction_of_Updating_Firmware-en.doc](../raw/The_introduction_of_Updating_Firmware-en.doc), from the
   public Google Drive folder <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg>,
   archive `HLK-LD2410S-The introduction of Updating Firmware(V1.1.1).zip`.
 - **Archive contents:** `HLK-LD2410S升级固件(V1.1.1)/` ("HLK-LD2410S firmware upgrade (V1.1.1)" [translated]) with

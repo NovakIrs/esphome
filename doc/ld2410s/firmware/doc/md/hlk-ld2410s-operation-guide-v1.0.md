@@ -5,7 +5,7 @@
 | **Title** | HLK-LD2410S Operation Guide |
 | **Vendor** | Shenzhen Hi-Link Electronic Co., Ltd. |
 | **Version** | 1.0 (file name "HLK-LD2410S Operation Guide1.0 .pdf") |
-| **Source** | [HLK-LD2410S_Operation_Guide-1.0.pdf](../raw/HLK-LD2410S_Operation_Guide-1.0.pdf); downloaded from the public Google Drive folder <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg> as "HLK-LD2410S Operation Guide1.0 .pdf" |
+| **Source** | [HLK-LD2410S_Operation_Guide-en-1.0.pdf](../raw/HLK-LD2410S_Operation_Guide-en-1.0.pdf); downloaded from the public Google Drive folder <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg> as "HLK-LD2410S Operation Guide1.0 .pdf" |
 
 > Converted to Markdown from the vendor PDF; content unchanged except formatting. Anything not in English was
 > translated to English and marked [translated].
@@ -148,18 +148,19 @@ commands within 3 seconds. If no command is sent within 3 seconds, it will autom
 ![SSCOM: enable configuration command and its ACK](img/operation_guide/06_sscom_enable_config_ack.png)
 
 *Figure: SSCOM serial terminal log (transcribed below; the send/reply pair is highlighted in the screenshot).
-"收" = received, "发" = sent [translated].*
+SSCOM marks received lines with a Chinese "received" and sent lines with "sent"; shown here as RX and TX
+[translated].*
 
 ```text
-[16:57:49.528]收←◆6E 00 00 00 62
-[16:57:51.898]收←◆6E 00 00 00 62
-[16:57:53.613]收←◆6E 00 00 00 62
-[16:57:55.655]收←◆6E 00 00 00 62
-[16:57:55.908]发→◇FD FC FB FA 04 00 FF 00 01 00 04 03 02 01
-[16:57:55.914]收←◆FD FC FB FA 08 00 FF 01 00 00 03 00 80 00 04 03 02 01
-[16:57:58.933]收←◆6E 00 00 00 62
-[16:58:00.975]收←◆6E 00 00 00 62
-[16:58:03.017]收←◆6E 00 00 00 62
+[16:57:49.528]RX←◆6E 00 00 00 62
+[16:57:51.898]RX←◆6E 00 00 00 62
+[16:57:53.613]RX←◆6E 00 00 00 62
+[16:57:55.655]RX←◆6E 00 00 00 62
+[16:57:55.908]TX→◇FD FC FB FA 04 00 FF 00 01 00 04 03 02 01
+[16:57:55.914]RX←◆FD FC FB FA 08 00 FF 01 00 00 03 00 80 00 04 03 02 01
+[16:57:58.933]RX←◆6E 00 00 00 62
+[16:58:00.975]RX←◆6E 00 00 00 62
+[16:58:03.017]RX←◆6E 00 00 00 62
 ```
 
 Normal sending and receiving indicates that the module is working properly.
@@ -413,8 +414,8 @@ Next, click "Get Firmware Information", then select the path to the bin file, an
 serial port and baud rate" [translated] (the "Connect device" button is greyed out). The page shows "Currently running
 firmware: App0", "Device ID: 0x41503430" [translated], the buttons "Get firmware information", "Select bin file path",
 "Burn", "Clear messages" [translated], and the file path
-`E:\HLK资料汇总\雷达模块资料\2410S\HLK-LD2410S_(1.1.1)(2)\HLK-LD2410S_(1.1.1)\HLK-LD2410S(new_1.1.1)\HLK-LD2410S(new_1.1.1).bin`
-("HLK资料汇总\雷达模块资料" = "HLK documents collection\radar module documents" [translated]).*
+`E:\HLK documents collection\Radar module documents\2410S\HLK-LD2410S_(1.1.1)(2)\HLK-LD2410S_(1.1.1)\HLK-LD2410S(new_1.1.1)\HLK-LD2410S(new_1.1.1).bin`
+(the first two folder names are Chinese in the screenshot; translated here).*
 
 ![Step 1: "Click Get firmware information"; step 2: "The device ID is now shown here" - current running firmware App0, device ID 0x41503430 (translated)](img/operation_guide/17_ota_get_firmware_info.png)
 
@@ -485,12 +486,12 @@ FD FC FB FA 08 00 7A 00 00 00 01 00 00 00 04 03 02 01
 [translated]; the send box contains the switching command. The command part of the log reads:*
 
 ```text
-[16:21:22.204]收←◆6E 02 74 00 62
-[16:21:24.230]收←◆6E 02 74 00 62
-[16:21:26.140]发→◇FD FC FB FA 04 00 FF 00 01 00 04 03 02 01
-[16:21:26.145]收←◆FD FC FB FA 08 00 FF 01 00 00 03 00 80 00 04 03 02 01
-[16:21:27.411]发→◇FD FC FB FA 08 00 7A 00 00 00 01 00 00 00 04 03 02 01
-[16:21:27.427]收←◆FD FC FB FA 04 00 7A 01 00 00 04 03 02 01
+[16:21:22.204]RX←◆6E 02 74 00 62
+[16:21:24.230]RX←◆6E 02 74 00 62
+[16:21:26.140]TX→◇FD FC FB FA 04 00 FF 00 01 00 04 03 02 01
+[16:21:26.145]RX←◆FD FC FB FA 08 00 FF 01 00 00 03 00 80 00 04 03 02 01
+[16:21:27.411]TX→◇FD FC FB FA 08 00 7A 00 00 00 01 00 00 00 04 03 02 01
+[16:21:27.427]RX←◆FD FC FB FA 04 00 7A 01 00 00 04 03 02 01
 ```
 
 *It is followed by several long standard data frames starting with `F4 F3 F2 F1 46 00 01 02` and ending with
@@ -599,49 +600,49 @@ FD FC FB FA 02 00 FE 00 04 03 02 01                      (Disable enable configu
 progress frames labelled "Automatic threshold generation progress" [translated]. Transcription:*
 
 ```text
-[16:13:37.153]收←◆6E 00 00 00 62
-[16:13:38.170]收←◆6E 00 00 00 62
-[16:13:38.959]发→◇FD FC FB FA 04 00 FF 00 01 00 04 03 02 01
-[16:13:38.965]收←◆FD FC FB FA 08 00 FF 01 00 00 03 00 80 00 04 03 02 01
-[16:13:39.993]发→◇FD FC FB FA 08 00 09 00 02 00 01 00 78 00 04 03 02 01
-[16:13:40.007]收←◆FD FC FB FA 04 00 09 01 00 00 04 03 02 01
-[16:13:42.807]发→◇FD FC FB FA 02 00 FE 00 04 03 02 01
-[16:13:42.823]收←◆FD FC FB FA 04 00 FE 01 00 00 04 03 02 01
-[16:13:42.938]收←◆F4 F3 F2 F1 03 00 03 00 00 F8 F7 F6 F5   (partly hidden behind the highlight box)
-[16:13:43.196]收←◆F4 F3 F2 F1 03 00 03 00 00 F8 F7 F6 F5
-[16:13:43.455]收←◆F4 F3 F2 F1 03 00 03 00 00 F8 F7 F6 F5
-[16:13:43.716]收←◆F4 F3 F2 F1 03 00 03 00 00 F8 F7 F6 F5
-[16:13:43.973]收←◆F4 F3 F2 F1 03 00 03 01 00 F8 F7 F6 F5
-[16:13:44.233]收←◆F4 F3 F2 F1 03 00 03 01 00 F8 F7 F6 F5
-[16:13:44.490]收←◆F4 F3 F2 F1 03 00 03 01 00 F8 F7 F6 F5
-[16:13:44.749]收←◆F4 F3 F2 F1 03 00 03 01 00 F8 F7 F6 F5
-[16:13:45.009]收←◆F4 F3 F2 F1 03 00 03 01 00 F8 F7 F6 F5
-[16:13:45.268]收←◆F4 F3 F2 F1 03 00 03 02 00 F8 F7 F6 F5
-[16:13:45.527]收←◆F4 F3 F2 F1 03 00 03 02 00 F8 F7 F6 F5
-[16:13:45.786]收←◆F4 F3 F2 F1 03 00 03 02 00 F8 F7 F6 F5
-[16:13:46.046]收←◆F4 F3 F2 F1 03 00 03 02 00 F8 F7 F6 F5
-[16:13:46.306]收←◆F4 F3 F2 F1 03 00 03 02 00 F8 F7 F6 F5
-[16:13:46.566]收←◆F4 F3 F2 F1 03 00 03 03 00 F8 F7 F6 F5
-[16:13:46.827]收←◆F4 F3 F2 F1 03 00 03 03 00 F8 F7 F6 F5
-[16:13:47.087]收←◆F4 F3 F2 F1 03 00 03 03 00 F8 F7 F6 F5
-[16:13:47.348]收←◆F4 F3 F2 F1 03 00 03 03 00 F8 F7 F6 F5
-[16:13:47.609]收←◆F4 F3 F2 F1 03 00 03 03 00 F8 F7 F6 F5
-[16:13:47.873]收←◆F4 F3 F2 F1 03 00 03 04 00 F8 F7 F6 F5
-[16:13:48.132]收←◆F4 F3 F2 F1 03 00 03 04 00 F8 F7 F6 F5
-[16:13:48.393]收←◆F4 F3 F2 F1 03 00 03 04 00 F8 F7 F6 F5
-[16:13:48.655]收←◆F4 F3 F2 F1 03 00 03 04 00 F8 F7 F6 F5
-[16:13:48.918]收←◆F4 F3 F2 F1 03 00 03 05 00 F8 F7 F6 F5
-[16:13:49.176]收←◆F4 F3 F2 F1 03 00 03 05 00 F8 F7 F6 F5
-[16:13:49.435]收←◆F4 F3 F2 F1 03 00 03 05 00 F8 F7 F6 F5
-[16:13:49.693]收←◆F4 F3 F2 F1 03 00 03 05 00 F8 F7 F6 F5
-[16:13:49.953]收←◆F4 F3 F2 F1 03 00 03 05 00 F8 F7 F6 F5
-[16:13:50.212]收←◆F4 F3 F2 F1 03 00 03 06 00 F8 F7 F6 F5
-[16:13:50.471]收←◆F4 F3 F2 F1 03 00 03 06 00 F8 F7 F6 F5
-[16:13:50.730]收←◆F4 F3 F2 F1 03 00 03 06 00 F8 F7 F6 F5
-[16:13:50.988]收←◆F4 F3 F2 F1 03 00 03 06 00 F8 F7 F6 F5
-[16:13:51.249]收←◆F4 F3 F2 F1 03 00 03 06 00 F8 F7 F6 F5
-[16:13:51.507]收←◆F4 F3 F2 F1 03 00 03 07 00 F8 F7 F6 F5
-[16:13:51.767]收←◆F4 F3 F2 F1 03 00 03 07 00 F8 F7 F6 F5
+[16:13:37.153]RX←◆6E 00 00 00 62
+[16:13:38.170]RX←◆6E 00 00 00 62
+[16:13:38.959]TX→◇FD FC FB FA 04 00 FF 00 01 00 04 03 02 01
+[16:13:38.965]RX←◆FD FC FB FA 08 00 FF 01 00 00 03 00 80 00 04 03 02 01
+[16:13:39.993]TX→◇FD FC FB FA 08 00 09 00 02 00 01 00 78 00 04 03 02 01
+[16:13:40.007]RX←◆FD FC FB FA 04 00 09 01 00 00 04 03 02 01
+[16:13:42.807]TX→◇FD FC FB FA 02 00 FE 00 04 03 02 01
+[16:13:42.823]RX←◆FD FC FB FA 04 00 FE 01 00 00 04 03 02 01
+[16:13:42.938]RX←◆F4 F3 F2 F1 03 00 03 00 00 F8 F7 F6 F5   (partly hidden behind the highlight box)
+[16:13:43.196]RX←◆F4 F3 F2 F1 03 00 03 00 00 F8 F7 F6 F5
+[16:13:43.455]RX←◆F4 F3 F2 F1 03 00 03 00 00 F8 F7 F6 F5
+[16:13:43.716]RX←◆F4 F3 F2 F1 03 00 03 00 00 F8 F7 F6 F5
+[16:13:43.973]RX←◆F4 F3 F2 F1 03 00 03 01 00 F8 F7 F6 F5
+[16:13:44.233]RX←◆F4 F3 F2 F1 03 00 03 01 00 F8 F7 F6 F5
+[16:13:44.490]RX←◆F4 F3 F2 F1 03 00 03 01 00 F8 F7 F6 F5
+[16:13:44.749]RX←◆F4 F3 F2 F1 03 00 03 01 00 F8 F7 F6 F5
+[16:13:45.009]RX←◆F4 F3 F2 F1 03 00 03 01 00 F8 F7 F6 F5
+[16:13:45.268]RX←◆F4 F3 F2 F1 03 00 03 02 00 F8 F7 F6 F5
+[16:13:45.527]RX←◆F4 F3 F2 F1 03 00 03 02 00 F8 F7 F6 F5
+[16:13:45.786]RX←◆F4 F3 F2 F1 03 00 03 02 00 F8 F7 F6 F5
+[16:13:46.046]RX←◆F4 F3 F2 F1 03 00 03 02 00 F8 F7 F6 F5
+[16:13:46.306]RX←◆F4 F3 F2 F1 03 00 03 02 00 F8 F7 F6 F5
+[16:13:46.566]RX←◆F4 F3 F2 F1 03 00 03 03 00 F8 F7 F6 F5
+[16:13:46.827]RX←◆F4 F3 F2 F1 03 00 03 03 00 F8 F7 F6 F5
+[16:13:47.087]RX←◆F4 F3 F2 F1 03 00 03 03 00 F8 F7 F6 F5
+[16:13:47.348]RX←◆F4 F3 F2 F1 03 00 03 03 00 F8 F7 F6 F5
+[16:13:47.609]RX←◆F4 F3 F2 F1 03 00 03 03 00 F8 F7 F6 F5
+[16:13:47.873]RX←◆F4 F3 F2 F1 03 00 03 04 00 F8 F7 F6 F5
+[16:13:48.132]RX←◆F4 F3 F2 F1 03 00 03 04 00 F8 F7 F6 F5
+[16:13:48.393]RX←◆F4 F3 F2 F1 03 00 03 04 00 F8 F7 F6 F5
+[16:13:48.655]RX←◆F4 F3 F2 F1 03 00 03 04 00 F8 F7 F6 F5
+[16:13:48.918]RX←◆F4 F3 F2 F1 03 00 03 05 00 F8 F7 F6 F5
+[16:13:49.176]RX←◆F4 F3 F2 F1 03 00 03 05 00 F8 F7 F6 F5
+[16:13:49.435]RX←◆F4 F3 F2 F1 03 00 03 05 00 F8 F7 F6 F5
+[16:13:49.693]RX←◆F4 F3 F2 F1 03 00 03 05 00 F8 F7 F6 F5
+[16:13:49.953]RX←◆F4 F3 F2 F1 03 00 03 05 00 F8 F7 F6 F5
+[16:13:50.212]RX←◆F4 F3 F2 F1 03 00 03 06 00 F8 F7 F6 F5
+[16:13:50.471]RX←◆F4 F3 F2 F1 03 00 03 06 00 F8 F7 F6 F5
+[16:13:50.730]RX←◆F4 F3 F2 F1 03 00 03 06 00 F8 F7 F6 F5
+[16:13:50.988]RX←◆F4 F3 F2 F1 03 00 03 06 00 F8 F7 F6 F5
+[16:13:51.249]RX←◆F4 F3 F2 F1 03 00 03 06 00 F8 F7 F6 F5
+[16:13:51.507]RX←◆F4 F3 F2 F1 03 00 03 07 00 F8 F7 F6 F5
+[16:13:51.767]RX←◆F4 F3 F2 F1 03 00 03 07 00 F8 F7 F6 F5
 ```
 
 > Note (converter): the guide does not explain the progress frame (`F4 F3 F2 F1 03 00 03 xx 00 F8 F7 F6 F5`). The

@@ -5,7 +5,7 @@
   ("HLK-LD2410S report parsing reference code" [translated]), server date 2024-09-12, downloaded 2026-11-29,
   sha256 `e9fdf9a01885cb742fa9fb901d05fca9e32caacd6fafca80e6b05b4998626f56` (see
   [SHA256SUMS-hlktech.com-2026-11-29](../../hlk-tools/SHA256SUMS-hlktech.com-2026-11-29)). Original archive:
-  [HLK-LD2410S上报解析参考代码.zip](../../hlk-tools/HLK-LD2410S上报解析参考代码.zip).
+  [HLK-LD2410S_report_parsing_reference_code.zip](../../hlk-tools/HLK-LD2410S_report_parsing_reference_code.zip).
 - This is a summary written while analysing the code, not a vendor document. Code is quoted exactly.
 
 ## What it is

@@ -8,7 +8,7 @@
 | Version | V1.00 |
 | Revised date | 2024-8-23 |
 | Copyright | Copyright by @ Hi-Link Electronic Co., Ltd. |
-| Source | [HLK-LD2410S_serial_communication_protocol-V1.00.pdf](../raw/HLK-LD2410S_serial_communication_protocol-V1.00.pdf); downloaded from the public Google Drive folder <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg> as "HLK-LD2410S serial communication protocol-V1.00.pdf" |
+| Source | [HLK-LD2410S_serial_communication_protocol-en-V1.00.pdf](../raw/HLK-LD2410S_serial_communication_protocol-en-V1.00.pdf); downloaded from the public Google Drive folder <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg> as "HLK-LD2410S serial communication protocol-V1.00.pdf" |
 
 > Converted to Markdown from the vendor PDF; content unchanged except formatting. Anything not in English was translated
 > to English and marked [translated].

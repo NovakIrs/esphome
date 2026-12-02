@@ -2,24 +2,24 @@
 
 | | |
 | --- | --- |
-| Title (as printed) | HLK-LD2410S 低功耗人体存在感应模组用户手册 (HLK-LD2410S low-power human presence sensing module user manual) |
-| Vendor | 深圳市海凌科电子有限公司 (Shenzhen Hi-Link Electronic Co., Ltd.) |
+| Title (as printed) | HLK-LD2410S low-power human presence sensing module user manual |
+| Vendor | Shenzhen Hi-Link Electronic Co., Ltd. |
 | Version (as printed) | V1.04 |
 | Revised date (as printed) | 2024-8-23 |
-| Copyright (as printed) | 版权所有@深圳市海凌科电子有限公司 (Copyright @ Shenzhen Hi-Link Electronic Co., Ltd.) |
-| Source file name | `HLK-LD2410S-用户手册_V1.04  .pdf` (19 PDF pages: cover, table of contents and 17 numbered pages); stored as [HLK-LD2410S-用户手册_V1.04.pdf](../raw/HLK-LD2410S-用户手册_V1.04.pdf) |
+| Copyright (as printed) | Copyright @ Shenzhen Hi-Link Electronic Co., Ltd. |
+| Source file name | `HLK-LD2410S-用户手册_V1.04  .pdf` ("HLK-LD2410S user manual V1.04"; 19 PDF pages: cover, table of contents and 17 numbered pages); stored as [HLK-LD2410S_User_manual-zh-V1.04.pdf](../raw/HLK-LD2410S_User_manual-zh-V1.04.pdf) |
 | Downloaded | 2026-11-29 from <https://h.hlktech.com/download/HLK-LD2410S-24G/1/> |
 | Product page | <https://www.hlktech.com/en/Goods-224.html> |
-| sha256 | `3fc2d884ace04f86a8ea41e5c2da34f69efc0340612713b4c4f08712d792f174` (listed under the original name in [SHA256SUMS-hlktech.com-2026-11-29](../../hlk-tools/SHA256SUMS-hlktech.com-2026-11-29)) |
+| sha256 | `3fc2d884ace04f86a8ea41e5c2da34f69efc0340612713b4c4f08712d792f174` (listed under its local path in [SHA256SUMS-hlktech.com-2026-11-29](../../hlk-tools/SHA256SUMS-hlktech.com-2026-11-29)) |
 
 Translated from Chinese and converted to Markdown; content unchanged except translation and formatting. Everything in
 this file is translated [translated] unless marked otherwise.
 
-Page headers and footers ("Hi-Link", "HLK-LD2410S", "深圳市海凌科电子有限公司", "用户手册" (User manual), "第 N 页 共 17
-页" (page N of 17)) were removed. Figures are replaced with a short italic description. Lines starting with
-"> Note (converter):" were added by the converter and are not part of the vendor document. Terminology follows the
-English conversion of manual V1.2 ([hlk-ld2410s-user-manual-v1.3.md](hlk-ld2410s-user-manual-v1.3.md)): 上位机 = host computer, 上位机工具 = host tool,
-距离门 = distance gate, 触发门限 = trigger threshold, 保持门限 = hold threshold, 无人上报时间 = no-one reporting time.
+Page headers and footers ("Hi-Link", "HLK-LD2410S", "Shenzhen Hi-Link Electronic Co., Ltd.", "User manual", "Page N
+of 17") were removed. Figures are replaced with a short italic description. Lines starting with "> Note (converter):"
+were added by the converter and are not part of the vendor document. Terminology follows the English conversion of
+manual V1.2 ([hlk-ld2410s-user-manual-v1.3.md](hlk-ld2410s-user-manual-v1.3.md)): host computer, host tool, distance
+gate, trigger threshold, hold threshold, no-one reporting time.
 
 > Note (converter): this V1.04 manual contains no communication protocol chapter (no serial frame formats and no
 > command words). Its own version history says that V1.03 "added a description of the energy value output" and V1.04
@@ -51,8 +51,8 @@ English conversion of manual V1.2 ([hlk-ld2410s-user-manual-v1.3.md](hlk-ld2410s
 
 ---
 
-*Cover: Hi-Link logo, company name "深圳市海凌科电子有限公司" (Shenzhen Hi-Link Electronic Co., Ltd.), title
-"HLK-LD2410S 低功耗人体存在感应模组用户手册" (low-power human presence sensing module user manual), and a photo of the
+*Cover: Hi-Link logo, company name "Shenzhen Hi-Link Electronic Co., Ltd.", title
+"HLK-LD2410S low-power human presence sensing module user manual", and a photo of the
 module (blue PCB with two gold patch antennas, the radar chip in the middle and a 5-pin header labelled 3V3, GND, OT1,
 RX, OT2). Bottom line: "Version: V1.04  Revised date: 2024-8-23  Copyright @ Shenzhen Hi-Link Electronic Co.,
 Ltd."*
@@ -107,7 +107,7 @@ The main features of HLK-LD2410S are:
 - Carries a single-chip smart millimeter wave sensor SoC and intelligent algorithm firmware
 - Ultra-small sensor size: 20 mm × 20 mm
 - Loads a default sensing configuration, plug and play
-- 24 GHz ISM band, can pass FCC, CE and SRRC (无委会, China radio regulatory committee) spectrum regulation certification
+- 24 GHz ISM band, can pass FCC, CE and SRRC (China radio regulatory committee) spectrum regulation certification
 - 3.3 V power supply, supports a wide voltage range of 3.0 V ~ 3.6 V
 - Average working current 0.1 mA @ 1 Hz reporting frequency
 - Detection targets are moving, micro-moving and stationary human bodies
@@ -177,12 +177,13 @@ The HLK-LD2410S specifications are shown in Table 2-1.
 | Data refresh period | 1 | 40 | 60 | s | Configurable |
 
 > Note (converter): in the PDF, "Distance detection range (wall mounted, mounting height 1.5 m)" is one merged cell
-> spanning the two rows. "Data refresh period" is printed as "数据刷周期" (a character is missing from "数据刷新周期").
+> spanning the two rows. "Data refresh period" is printed with one character missing (the word for "refresh"
+> lacks its second character).
 > The 10 m moving-target range differs from the 8 m given in section 1, section 5 and section 8.
 
 ### Power consumption of each parameter setting
 
-> Note (converter): this table has a page title ("各个参数设置的功耗", power consumption of each parameter setting) but
+> Note (converter): this table has a page title ("Power consumption of each parameter setting") but
 > no table number. Distances and frequencies in the "Test content" column are printed without units (from Table 4-2
 > they are m and Hz). In the PDF, the "Test item" cells are merged over rows 1-6 and rows 7-12, and the "Remark"
 > column is empty.
@@ -447,8 +448,8 @@ gate" with y axis "dB" 0-100 and x axis distance gates 0-15; a green curve (lege
 energy curve stays at or below the thresholds after gate 2. Box d: chart "Distance VS time" with y axis "Distance (m)"
 0.0, 2.1, 4.2, 6.3, 8.4 and x axis "Time (s)" T0-60 to T0, a green-then-red state bar at the top and a red distance
 line near 0 at the bottom. Box e: "Save data" check box, the path
-"D:\HLK_Project\HLK-LD2410S\上位机工具\HLK-LD2410S_TOOL_13..." (上位机工具 = host tool) and a "Select path" button. Left
-side: Serial port COM12, Baud rate 115200, "Refresh" and "Disconnect device" buttons, "Version: v1.1.1",
+"D:\HLK_Project\HLK-LD2410S\host tool\HLK-LD2410S_TOOL_13..." (Chinese folder name translated) and a "Select path"
+button. Left side: Serial port COM12, Baud rate 115200, "Refresh" and "Disconnect device" buttons, "Version: v1.1.1",
 "SN:12345678".*
 
 > Note (converter): the legend says 0.7 m per distance gate. With 16 gates (0-15) this would reach 11.2 m, while the
@@ -469,7 +470,8 @@ The zones of the "Target information" function page are described in Table 4-3.
 | e | Save data | Lets the user choose whether to save the detection data and set the save path of the detection data | This zone can only be operated when the "Start/Stop" button in zone b shows "Start";<br>After ticking the "Data save" option, the save path of the detection data can be chosen with the "Select path" button; if no save path is chosen, the detection data is saved in the directory of the host software. |
 
 > Note (converter): in the PDF, the "Page zone" letters a and b each span two merged rows. The description of zone e
-> says "Data save" ("数据保存") while the check box in Figure 4-5 and in the steps below is "Save data" ("保存数据").
+> says "Data save" while the check box in Figure 4-5 and in the steps below is "Save data" (the same two Chinese
+> words in reverse order).
 
 The "Target information" function page lets the user view, save and play back detection data; the steps are described
 below.
@@ -580,7 +582,7 @@ Note under the drawings: "Unit: millimeter".*
 
 If the millimeter wave sensor needs a housing, the housing must have good wave transmission in the 24 GHz band and must
 not contain metal or materials that shield electromagnetic waves. For more precautions, see the "Millimeter wave sensor
-radome design guide_Hi-Link" (《毫米波传感器天线罩设计指南_海凌科》, link in the original).
+radome design guide_Hi-Link" (link in the original).
 
 **Installation environment requirements**
 

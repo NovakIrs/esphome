@@ -7,7 +7,7 @@
 | Revised date (as printed) | 2023-10-31 |
 | Copyright (as printed) | Copyright by @ Hi-Link Electronic Co., Ltd. |
 | Source file name | `HLK-LD2410S User manual-V1.3.pdf` (37 PDF pages) |
-| Source | [HLK-LD2410S_User_manual-V1.3.pdf](../raw/HLK-LD2410S_User_manual-V1.3.pdf); downloaded from the public Google Drive folder <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg> |
+| Source | [HLK-LD2410S_User_manual-en-V1.3.pdf](../raw/HLK-LD2410S_User_manual-en-V1.3.pdf); downloaded from the public Google Drive folder <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg> |
 
 > Note (converter): the source file is named "V1.3", but the document itself says "Version: V1.2, Revised date:
 > 2023-10-31", and its own version history (section 12) ends at 1.2. The content describes the older firmware
@@ -1364,7 +1364,7 @@ thickness of 1.2mm with a tolerance of ±10%.
 
 If the millimeter wave sensor needs to be installed with a housing, the housing must have good transmittance in the
 24 GHz band and must not contain metals or materials that shield electromagnetic waves. For more precautions, please
-refer to 《MMWAVE Sensor Radome Design Guide_Hi-Link》.
+refer to "MMWAVE Sensor Radome Design Guide_Hi-Link".
 
 **Installation environment requirements**
 

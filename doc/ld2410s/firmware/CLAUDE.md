@@ -79,9 +79,12 @@ Documented: 0xFF/0xFE (config), 0x00 (version), 0x10/0x11 (serial), 0x09 (auto-t
 0x7A (output mode), 0x70–0x73 (generic/trigger params), 0x76/0x77 (hold params).
 
 **Undocumented / engineering (all gated by config mode 0x200010E0):**
-- **0x01** — SPI radar register **write-with-verify**, per gate. Payload `sel(2B)+{u8 gate,u16 val}×N`.
-- **0x02** — SPI radar register **bulk read**. Payload `sel(2B)+u8 reg×N` (N<501) → ACK `N×u16`.
-- **0x12** — write 3 internal engineering params to `0x200016F0` by sub-code 0/1/2.
+- **0x01** — SPI radar register **write-with-verify**. Payload `sel(2B)+{u8 reg,u8 pad,u16 val}×N`, N=(len−4)/4;
+  overwritten by the next register-table write (0xFE, state change, every wake).
+- **0x02** — SPI radar register **bulk read, broken in V1.1.1**: payload `sel(2B)+{u8 reg,u8 pad}×N` (N<501), but the
+  handler writes the values onto its stack instead of the ACK buffer (stale ACK; N ≥ 11 likely HardFault).
+- **0x12** — write 3 internal engineering params to `0x200016F0`: records `{u16 id,u32 val}`, id 0/1/2, low 16 bits
+  stored; RAM only.
 - **0x74/0x75, 0x78/0x79** — thresholds of detection states 1 and 3 (`0x200014AC`, `0x200014CC`); see
   LD2410S-firmware-analysis.md section 13. 0x70 also has undocumented params p0, p1, p3, p4, p7, p8, p9, p13 (section 12.2).
   0x75/0x79 are reads in the 0x73/0x77 format (verified on hardware, see below).
@@ -113,7 +116,8 @@ registered from flash descriptor `0x0800ED58` into callback table `0x20001640`.
   - 0x74 (state 1): `43 40 35 35 33 33 30×10`
   - 0x76 (state 2, hold): `45 42 36 33 32 28×11`
   - 0x78 (state 3): `42 38 29 28 28 25×11`
-- **`0xFF` → `0x64` = factory reset + reboot**: erases `0x0800F400` and the 7 param pages at `0x0800F800`; SN at
+- **`0xFF` → `0x64` = factory reset + reboot** (the Hi-Link tool's upgrade start; whether the bootloader then runs the
+  app or waits for new firmware is unchecked — safest full reset is an upgrade with the official .bin): erases `0x0800F400` and the 7 param pages at `0x0800F800`; SN at
   `0x0800FB80` is kept; no ACK.
 - Auto-threshold 0x09: threshold = `round(dB(max energy during scan)) + factor` for all four arrays, saved, then
   **MCU reset** (output returns to minimal). Empty gates get ~40–41 dB + factor.

@@ -5,7 +5,7 @@ See **CLAUDE.md** for the full index and findings, and **LD2410S-firmware-analys
 for the detailed write-up.
 
 - `LD2410S-firmware-analysis.md` — detailed report (protocol, signal chain, detection, lock-up, factory reset, engineering/IAP commands), and the processes in sections 12–17 (config and flash, per-state thresholds 0x72/0x74/0x76/0x78, energy, auto-threshold, state machine and distance, decompiled functions)
-- `ICL1112-radar.md` — the ICL1112 radar chip: hardware, SPI link to the MCU, register tables, access over the LD2410S protocol
+- `../hardware/radar/ICL1112-radar.md` — the ICL1112 radar chip: hardware, SPI link to the MCU, register tables, access over the LD2410S protocol (moved to `../hardware/` with the chip vendor documents)
 - `LD2410S-protocol-v1.1.1.md` — complete UART protocol reference from the firmware (English): hardware and wiring, frames, every official and undocumented command, gate logic, calibration, factory reset, firmware defects
 - `HLK-LD2410S(new_1.1.1).bin` — unmodified Hi-Link firmware image
 - `doc/raw/` — unmodified Hi-Link documents (PDF, .doc, .txt), each kept once

@@ -13,7 +13,8 @@ firmware, used to improve the ESPHome LD2410S integration and to understand fiel
 ## Hardware
 - **Radar SoC:** Iclegend **ICL1112** (24 GHz, delivers 16 complex range bins; MCU does no FFT).
 - **MCU:** Puya **PY32F030K28** (chip marking `F030K28` on the J1 side, photo `doc/md/img/serial_protocol/fig1-1b_ld2410s_back_j1.png`; 64 KB flash, 8 KB RAM; Cortex‑M0+, Thumb; `PY32_SPI_*` strings in the image, 128 B flash pages), SWD on header **J1**, UART (5 pins) on **J2**.
-- **MCU↔radar link:** two SPI links: SPI2 control (MCU master, register read/write, driver context RAM `0x200015D0`) and SPI1 data (MCU slave, DMA); details in [ICL1112-radar.md](ICL1112-radar.md).
+- **MCU↔radar link:** two SPI links: SPI2 control (MCU master, register read/write, driver context RAM `0x200015D0`) and SPI1 data (MCU slave, DMA); details in [ICL1112-radar.md](../hardware/radar/ICL1112-radar.md).
+- **Chip vendor documents** (ICL1112 radar, PY32F030 datasheet/reference manual/app notes): [../hardware/](../hardware/README.md).
 - **Firmware image base:** `0x08002C00` (IAP bootloader ~11 KB sits *before* it, not in the .bin).
 - **No watchdog** (no IWDG/WWDG) — a corrupted state never self‑recovers.
 
@@ -22,7 +23,6 @@ firmware, used to improve the ESPHome LD2410S integration and to understand fiel
 firmware/
 ├── CLAUDE.md                     ← this file
 ├── LD2410S-firmware-analysis.md  ← full write-up, sections 1–17 (12–17: processes, rev. 3)
-├── ICL1112-radar.md              ← the ICL1112 radar chip: hardware, SPI link, registers, access over the LD2410S protocol
 ├── LD2410S-protocol-v1.1.1.md    ← protocol reference (English): hardware, frames, all commands, gates,
 │                                   calibration, factory reset, firmware defects found in the code
 ├── HLK-LD2410S(new_1.1.1).bin    ← unmodified firmware image (50,944 B)

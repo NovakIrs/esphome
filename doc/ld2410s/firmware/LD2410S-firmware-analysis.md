@@ -7,9 +7,9 @@ Static analysis of the official Hi-Link firmware `HLK-LD2410S(new_1.1.1).bin` (5
 - Analysis date: 1 Dec 2026
 - Status: static analysis, compared with the official protocol V1.00. Not tested on a device.
 - Revision 2 (1 Dec 2026): full analysis of the engineering commands (0x01/0x02/0x12 = SPI access to the radar; 0x74/0x78; IAP 0x60–0x65). Correction: a software reset DOES EXIST (0x64), see [9.4](#94-a-software-reset-does-exist-correction-of-the-earlier-analysis).
-- Revision 3 (2 Dec 2026): processes from the Ghidra decompilation, sections [12](#12-configuration-structure-0x2000149c-and-flash)–[17](#17-decompiled-functions): configuration and flash, the four per-state threshold arrays (0x72/0x74/0x76/0x78), energy, calibration 0x09, state machine and distance. Corrections: thresholds **are stored in flash** ([11.2](#112-persistence-in-flash)), 0x64 **erases the parameters** and restores factory values ([9.4](#94-a-software-reset-does-exist-correction-of-the-earlier-analysis), [11.4](#114-deterministic-restore-of-factory-values)), calibration ends with an MCU reset ([15.4](#154-threshold-calculation-when-counter--p13--4)).
-- Revision 4: IAP command 0x61 only reads a flag word; 0x60/0x65/0x61/0x64 are the upgrade start sequence of the Hi-Link tool ([9.3](#93-iap-group-0x60-0x61-0x64-0x65-firmware-update-over-uart), [11.4](#114-deterministic-restore-of-factory-values)).
-- Revision 5 (2 Dec 2026): aligned with [LD2410S-protocol-v1.1.1.md](LD2410S-protocol-v1.1.1.md); each point was checked in `decompiled/c/ld2410s_fw_v1.1.1.c` and the disassembly: record format of 0x01 and 0x12 and the 0x02 defect ([9.2](#92-engineering-commands-0x01-0x02-0x12--spi-access-to-the-radar-icl1112)); 0x65 does not set the ACK length ([9.3](#93-iap-group-0x60-0x61-0x64-0x65-firmware-update-over-uart)); new sections [9.5](#95-other-command-defects-revision-5) and [10.5](#105-wake-up-parser-and-uart-revision-5) with defects of the commands, wake-up, parser and UART; 0x20001648 is the wake flag ([10.1](#101-how-the-firmware-receives-bytes)); p5 and p10 have no upper limit ([12.2](#122-parameters-of-command-0x70-write--0x71-read)); the short-range threshold correction works only in locked states ([13.2](#132-where-it-is-written-and-when-it-takes-effect)); calibration keeps maxima from the 24th frame ([15.2](#152-frame-processing-0x080039a8)); the 0x080067B4 loop and the hold time, as a conclusion ([14.3](#143-report), [16.3](#163-state-machine-0x0800c9dc--0x0800c830), [17.3](#173-unresolved)); PA12 ([16.4](#164-reported-state-and-pin-ot2)).
+- Revision 3 (2 Dec 2026): processes from the Ghidra decompilation, sections [12](#12-configuration-structure-0x2000149c-and-flash)–[17](#17-decompiled-functions): configuration and flash, the four per-state threshold arrays (0x72/0x74/0x76/0x78), energy, calibration 0x09, state machine and distance. Corrections: thresholds **are stored in flash** ([11.2](#112-persistence-in-flash)), 0x64 **erases the parameters** and restores factory values ([9.4](#94-a-software-reset-does-exist-correction-of-the-earlier-analysis), [11.4](#113-recalibration-restore-methods-and-checks)), calibration ends with an MCU reset ([15.4](#154-threshold-calculation-when-counter--p13--4)).
+- Revision 4: IAP command 0x61 only reads a flag word; 0x60/0x65/0x61/0x64 are the upgrade start sequence of the Hi-Link tool ([9.3](#93-iap-group-0x60-0x61-0x64-0x65-firmware-update-over-uart), [11.4](#113-recalibration-restore-methods-and-checks)).
+- Revision 5 (2 Dec 2026): aligned with [ld2410s.md](../ld2410s.md); each point was checked in `decompiled/c/ld2410s_fw_v1.1.1.c` and the disassembly: record format of 0x01 and 0x12 and the 0x02 defect ([9.2](#92-engineering-commands-0x01-0x02-0x12--spi-access-to-the-radar-icl1112)); 0x65 does not set the ACK length ([9.3](#93-iap-group-0x60-0x61-0x64-0x65-firmware-update-over-uart)); new sections [9.5](#95-other-command-defects-revision-5) and [10.5](#105-wake-up-parser-and-uart-revision-5) with defects of the commands, wake-up, parser and UART; 0x20001648 is the wake flag ([10.1](#101-how-the-firmware-receives-bytes)); p5 and p10 have no upper limit ([12.2](#122-parameters-of-command-0x70-write--0x71-read)); the short-range threshold correction works only in locked states ([13.2](#132-where-it-is-written-and-when-it-takes-effect)); calibration keeps maxima from the 24th frame ([15.2](#152-frame-processing-0x080039a8)); the 0x080067B4 loop and the hold time, as a conclusion ([14.3](#143-report), [16.3](#163-state-machine-0x0800c9dc--0x0800c830), [17.3](#173-unresolved)); PA12 ([16.4](#164-reported-state-and-pin-ot2)).
 - 2 Dec 2026: the English and Serbian versions were merged into this single English document (sections 1–17).
 
 ## 1. Hardware and memory layout
@@ -61,12 +61,7 @@ The names are derived from usage (context), not from symbols.
 
 ### Command frame
 
-```
-FD FC FB FA | len u16 | cmd u16 | payload | 04 03 02 01
-ACK:          len u16 | (cmd | 0x0100) u16 | status u16 (0 = OK) | data
-```
-
-The status word is there only if 0xFF was sent with a value other than 0 (revision 5, [9.5](#95-other-command-defects-revision-5)).
+Frame and ACK format, status codes: [../ld2410s.md](../ld2410s.md) §4.2. Header and tail constants are in RAM at 0x200000CE and 0x200000D2.
 
 ### Dispatcher table (RAM 0x20000150, 12 B entries: `{u32 cmd, u32 handler, u32 0}`)
 
@@ -98,40 +93,9 @@ The header and tail of the command frame are in RAM at 0x200000CE (`FD FC FB FA`
 
 ### Report frames (frame builder: 0x08006D20, TX buffer: 0x2000164B)
 
-The type is selected by function 0x0800775C (0 = minimal).
-
-**Minimal**
-
-```
-6E | state u8 (lower 4 bits) | distance u16 [cm] | 62
-```
-
-State: 0/1 = nobody present, 2/3 = presence.
-
-**Standard (type 0x01, len = 70)**
-
-```
-F4 F3 F2 F1 | 46 00 | 01 | state u8 | distance u16 | raw_distance u16 | E[0..15] u32 × 16 | F8 F7 F6 F5
-```
-
-- `distance`: averaged (see [section 4](#distance-0x080070e4))
-- `raw_distance`: the PDF says "reserved", but it is actually `gate × 70` cm, without averaging
-- `E[i]` = `(uint32)(energy_float[i] × 100.0f)`
-
-**Type 0x02 (len = 89), undocumented.** The same frame as the standard one, with additions:
-- after the state comes a configuration byte (`cfg[0]`);
-- after the distance come 15 B of internal fields: bytes of the structure at 0x2000149C (+0x42, +0x44, +0x40, +0x41), three u16 obtained from floats (+0x48, +0x4C, +0x50) through function 0x0800C144 (table `512/k` at 0x20000130), the values 0x20000C0A and 0x20000C0C, and `(0x20000C09 << 8) | 0x20001623`.
-
-The exact field layout is in [17.2](#172-report-type-2-len-89-engineering--layout) (revision 3; the earlier text said
-the meaning of these fields was not determined).
-
-**Type 0x03 (auto-threshold progress)**
-
-```
-F4 F3 F2 F1 | len | 03 | progress×100 u16 | F8 F7 F6 F5
-```
-
-The progress is a percentage 0–100, see [15.3](#153-progress-report-type-3).
+The type is selected by function 0x0800775C (0 = minimal). The report formats (minimal, standard, engineering,
+calibration progress) are in [../ld2410s.md](../ld2410s.md) §4.2; the engineering layout with RAM sources is in
+[17.2](#172-report-type-2-len-89-engineering--layout).
 
 ## 3. Signal processing chain: from radar to energy
 
@@ -204,11 +168,7 @@ The full distance calculation, including the peak interpolation, is in [16.5](#1
 
 ## 5. Practical conversion on the host side
 
-```c
-// v = u32 energy from the standard report
-float E  = v / 100.0f;
-float dB = 20.0f * log10f(E + 0.001f);   // directly comparable with the trigger/hold thresholds (0x72/0x76)
-```
+Moved to [../ld2410s.md](../ld2410s.md) §2.3 (energy and dB).
 
 ## 6. Key RAM addresses
 
@@ -286,9 +246,9 @@ timeout 5000), in 3-byte frames:
 
 | cmd | handler | Function |
 |---|---|---|
-| 0x0001 | 0x08005028 | **Register write with verification.** Payload: `sel u16 + {u8 reg, u8 padding, u16 value} × N`, `N=(len−4)/4` (revision 5; earlier wrongly "{u8 gate, u16 value}"). `sel << 1` is passed on as a "device address", which the SPI functions 0x0800ABC0/0x0800AB64 do not use; for `sel << 1 == 0x40` the empty function 0x0800BDD0 is also called. For each record: write through write_fn (0x0800DF38), a 10 ms pause, a read through read_fn (0x0800DF04) and a comparison (`value != read → status 1`, the loop goes on). A written register lasts only until the radar register table is written again: on `0xFE`, on a state change and after every wake-up (0x0800BED8, 0x080067B4). See [protocol 4.16](LD2410S-protocol-v1.1.1.md#416-0x0001-radar-register-write). |
-| 0x0002 | 0x08004B78 | **Bulk register read, broken in V1.1.1.** Payload: `sel u16 + {u8 reg, u8 padding} × N`, `N=(len−4)/2`, limit `N < 501`. The intent is an ACK with `N × u16`, but the handler writes the values starting at the address of the local variable at sp+0x28 (which holds the output buffer pointer), not into the buffer (disasm 0x08004BFE–0x08004C46, revision 5). So the ACK carries N old words from 0x200010E4; N ≥ 5 overwrites the pointer to the input frame (sp+0x30), and N ≥ 11 also the return address (sp+0x3C), so a HardFault is expected. Do not use. See [protocol 4.17](LD2410S-protocol-v1.1.1.md#417-0x0002-radar-register-read). |
-| 0x0012 | 0x08004F24 | **Write of 3 internal engineering parameters** (0x200016F0, 3×u16). Payload: `{u16 id, u32 value} × N`, `N=(len−2)/6`; the low 16 bits of the value go to 0x200016F0[id] for id 0, 1, 2 (revision 5; earlier wrongly "the sum of two bytes"). Any other id gives status 1, and the loop goes on. Not stored in flash. The only references to 0x200016F0 are in this handler, so the command has no visible effect. See [protocol 4.18](LD2410S-protocol-v1.1.1.md#418-0x0012-engineering-parameters). |
+| 0x0001 | 0x08005028 | **Register write with verification.** Payload: `sel u16 + {u8 reg, u8 padding, u16 value} × N`, `N=(len−4)/4` (revision 5; earlier wrongly "{u8 gate, u16 value}"). `sel << 1` is passed on as a "device address", which the SPI functions 0x0800ABC0/0x0800AB64 do not use; for `sel << 1 == 0x40` the empty function 0x0800BDD0 is also called. For each record: write through write_fn (0x0800DF38), a 10 ms pause, a read through read_fn (0x0800DF04) and a comparison (`value != read → status 1`, the loop goes on). A written register lasts only until the radar register table is written again: on `0xFE`, on a state change and after every wake-up (0x0800BED8, 0x080067B4). See [ld2410s.md §4.3.8](../ld2410s.md#438-engineering-commands). |
+| 0x0002 | 0x08004B78 | **Bulk register read, broken in V1.1.1.** Payload: `sel u16 + {u8 reg, u8 padding} × N`, `N=(len−4)/2`, limit `N < 501`. The intent is an ACK with `N × u16`, but the handler writes the values starting at the address of the local variable at sp+0x28 (which holds the output buffer pointer), not into the buffer (disasm 0x08004BFE–0x08004C46, revision 5). So the ACK carries N old words from 0x200010E4; N ≥ 5 overwrites the pointer to the input frame (sp+0x30), and N ≥ 11 also the return address (sp+0x3C), so a HardFault is expected. Do not use. See [ld2410s.md §4.3.8](../ld2410s.md#438-engineering-commands). |
+| 0x0012 | 0x08004F24 | **Write of 3 internal engineering parameters** (0x200016F0, 3×u16). Payload: `{u16 id, u32 value} × N`, `N=(len−2)/6`; the low 16 bits of the value go to 0x200016F0[id] for id 0, 1, 2 (revision 5; earlier wrongly "the sum of two bytes"). Any other id gives status 1, and the loop goes on. Not stored in flash. The only references to 0x200016F0 are in this handler, so the command has no visible effect. See [ld2410s.md §4.3.8](../ld2410s.md#438-engineering-commands). |
 
 **Warning:** these commands write/read the radar chip registers directly. Wrong values can
 disturb detection or calibration until the factory values are restored (see [section 11](#11-factory-reset-of-calibration-trigger-and-hold-thresholds)). Use them only with the
@@ -305,7 +265,7 @@ is simply "config mode enabled" (0x200010E0).
 | 0x60 | 0x08006640 | "Ready for IAP" query: in config mode it returns an ACK with value 2, otherwise an error. |
 | 0x61 | 0x0800668C | **Only reads** the word at 0x0800F400 (0x0800751E) and returns bit 0. It writes nothing (revision 4; earlier wrongly "write/erase"). The application never writes 0x0800F400, so the bootloader probably sets that word. |
 | 0x64 | 0x08006744 | **Finalize + reset.** If config mode is enabled: it **erases** flash 0x0800F400 (1 page) and the parameter flash at 0x0800F800 (7 pages × 128 B; revision 3, earlier wrongly "write of a 7-byte record"), then calls 0x0800B4BC, which does **SYSRESETREQ (SCB AIRCR = 0x05FA0004)** — the MCU restarts and does not return an ACK. If config mode is not enabled, it only returns the status. |
-| 0x65 | 0x080066EC | Returns the word at 0x1FFF0E00 (0x080082E0), the **PY32 chip UID** (the "ID" on the Update Firmware page of the Hi-Link tool). Stops the config-mode timer and does not start it again, so after 0x65 config mode does not time out by itself (until `0xFE`). Defect (revision 5): the handler does not write the ACK length to 0x20000DD8, so the ACK goes out with the length of the previous reply (correct by chance after 0xFF or 0x60). See [protocol 4.20](LD2410S-protocol-v1.1.1.md#420-0x0065-iap-read-chip-id). |
+| 0x65 | 0x080066EC | Returns the word at 0x1FFF0E00 (0x080082E0), the **PY32 chip UID** (the "ID" on the Update Firmware page of the Hi-Link tool). Stops the config-mode timer and does not start it again, so after 0x65 config mode does not time out by itself (until `0xFE`). Defect (revision 5): the handler does not write the ACK length to 0x20000DD8, so the ACK goes out with the length of the previous reply (correct by chance after 0xFF or 0x60). See [ld2410s.md §4.3.9](../ld2410s.md#439-firmware-update-iap). |
 
 ### 9.4. A software reset DOES EXIST (correction of the earlier analysis)
 
@@ -316,7 +276,7 @@ It is called by **IAP command 0x64** when config mode is enabled.
 Practical consequences:
 - **There is no "clean" reset command.** 0x64 is part of the IAP flow: before the reset it **erases** 0x0800F400 and the parameter
   flash 0x0800F800 (all thresholds and 0x70 parameters). After the restart the factory values are loaded and saved,
-  so 0x64 is in fact a **factory reset + reboot** ([11.4](#114-deterministic-restore-of-factory-values)), not a simple reboot.
+  so 0x64 is in fact a **factory reset + reboot** ([11.4](#113-recalibration-restore-methods-and-checks)), not a simple reboot.
 - The sequence that causes a reset: `0xFF` (enable config) → `0x64`. The response (ACK) does not arrive because the MCU
   restarts.
 - In the lockup scenario ([section 10](#10-lockup-analysis-and-recovery)) the RX state is already corrupted, so the device will probably not even parse
@@ -330,14 +290,14 @@ Practical consequences:
 
 ### 9.5. Other command defects (revision 5)
 
-From [LD2410S-protocol-v1.1.1.md](LD2410S-protocol-v1.1.1.md#81-firmware-defects), each point checked in the code:
+From [ld2410s.md §4.4](../ld2410s.md#44-firmware-limitations-the-host-must-respect), each point checked in the code:
 
 - **An unknown command gets no ACK** (0x08004240): the dispatcher does not find the command word in its table and sends
   nothing. The host sees a timeout.
 - **The ACK shape depends on the value sent with 0xFF** (0x08004E48, 0x08006AA0): the value is kept in 0x20001620. If
   0xFF was sent without a value (`len` < 3) or with 0, all following ACKs have the old shape without the status word
   (`len = 2 + 2 × word_count`); 0x11 and the IAP commands are the exception, as they build their own ACK. The host
-  should send 0xFF with `01 00`. See [protocol 3.2](LD2410S-protocol-v1.1.1.md#32-command-frame-and-ack).
+  should send 0xFF with `01 00`. See [ld2410s.md §4.2.1](../ld2410s.md#421-command-and-ack).
 - **0x71–0x79 with 22 or more words** (disasm 0x0800468C): the reply buffer is 80 B at sp+0x28 and the word counter is at
   sp+0x7C; the 22nd value overwrites the counter. The result is a wrong ACK or a corrupted stack. Send at most 16 words
   per request.
@@ -401,24 +361,8 @@ of reserve is left before the overflow. Two glued frames or any gapless burst > 
 
 ### 10.3. How to avoid it and recover in software
 
-**Prevention (host side) — reliable:**
-- Send **one command at a time** and wait for the ACK before the next one.
-- Insert an **IDLE pause between frames** (do not send back-to-back; a few ms of silence is enough for
-  the loop to do the "swap" and empty the buffer).
-- Never send a **burst > ~100 B without a pause.** Since the longest frame is 108 B, also respect the upper
-  length limit.
-- On the driver side: after every frame a short silence on TX; on reconnect do not "dump"
-  the accumulated bytes all at once.
-
-**Recovering a stuck device — without switching off power:**
-- **The only reliable in-band reset** is IAP command 0x64 ([section 9.4](#94-a-software-reset-does-exist-correction-of-the-earlier-analysis)), but before the reset it erases
-  all thresholds and parameters (restores the factory values, [11.4](#114-deterministic-restore-of-factory-values)) and works only if the device is "alive" enough to parse it.
-  In the lockup state RX is corrupted, so 0x64 will usually not get processed.
-- If the RAM state is already corrupted, even a long silence will not necessarily restore it (the index does not have to fall back to
-  a correct value).
-- **The only reliable recovery is in hardware:** a power cycle, or the reset/EN line if
-  it is available. In practice: keep the sensor VCC on a GPIO/MOSFET and cycle it in the recovery routine.
-  Pin OT2 is output only (presence); it cannot be used for reset.
+Prevention and recovery on the host side: [../ld2410s.md](../ld2410s.md) §4.4 (L1, L12). 0x64 is not a recovery method: it erases the
+settings and is part of the firmware update ([9.4](#94-a-software-reset-does-exist-correction-of-the-earlier-analysis)).
 
 **Fix in the firmware (for Hi-Link / if a custom build is made):**
 - Add a bounds check in 0x0800A870: `if (idx < 128) buf[idx]=b; else overrun_flag=1;` and on overrun
@@ -437,7 +381,7 @@ of reserve is left before the overflow. Two glued frames or any gapless burst > 
 
 ### 10.5. Wake-up, parser and UART (revision 5)
 
-From [LD2410S-protocol-v1.1.1.md](LD2410S-protocol-v1.1.1.md#311-config-mode-timeout-and-wake-up), each point checked in the
+From [ld2410s.md §4.1.4](../ld2410s.md#414-configuration-mode), each point checked in the
 code:
 
 - **Wake-up loses the frame** (0x08007F88, 0x0800D5B0, 0x080065D4): outside config mode the MCU sleeps in STOP mode
@@ -503,52 +447,10 @@ are used only when the flash is empty (header 0xFFFFFFFF). Details:
 Consequence: **a power cycle does NOT restore the factory thresholds.** The output mode (0x7A), on the other hand, is
 not stored: after every boot the device sends minimal reports.
 
-### 11.3. Recalibration: auto-threshold (0x09)
+### 11.3. Recalibration, restore methods and checks
 
-Command **0x0009** measures the room and builds **all four** threshold arrays from the measured maxima
-(`round(dB(max energy seen)) + factor`), saves them to flash and **resets the MCU**. Gates with no energy get
-~40–41 dB + factor. It does not restore factory values. The whole algorithm is in
-[section 15](#15-calibration-auto-threshold-0x09).
-
-```
-FD FC FB FA | 08 00 | 09 00 | 02 00 | 01 00 | 78 00 | 04 03 02 01
-             len      cmd     trig.f  hold.f  scan(s)
-```
-
-### 11.4. Deterministic restore of factory values
-
-In order of reliability:
-
-> Revision 4: 0x60/0x65/0x61/0x64 are the order in which the Hi-Link tool starts an upgrade (query, UID, flag,
-> erase + reset). 0x64 also erases the flag at 0x0800F400, which the application only reads. The bootloader (about
-> 11 KB before 0x08002C00) is not in the .bin file, so it is **not checked** whether after 0x64 it starts the
-> application or stays in the bootloader and waits for new firmware. If it stays, the radar does not run until
-> firmware is loaded with the tool. The safest way to the factory state is therefore an **upgrade with the official
-> .bin file through the Hi-Link tool** (which sends 0x64 itself): new firmware, empty parameter flash, factory
-> values on the first boot, serial number kept.
-
-1. **`0xFF` → `0x64`** (IAP finalize, [section 9.4](#94-a-software-reset-does-exist-correction-of-the-earlier-analysis)).
-   Handler 0x08006744 erases the IAP page 0x0800F400 (1 page) and the **parameter flash 0x0800F800 (7 pages × 128 B,
-   up to 0x0800FB80)**, then resets the MCU. On the next boot the flash is empty, so `load_default_thresholds` loads
-   the factory values from the table in [11.1](#111-built-in-factory-thresholds) and the factory 0x70 parameters
-   ([12.2](#122-parameters-of-command-0x70-write--0x71-read)) and saves them right away. The serial number
-   (0x0800FB80) is kept. No ACK arrives. This is the only command that restores **all** factory values.
-2. **Explicit write** of all four arrays (0x72, 0x74, 0x76, 0x78) with the values from
-   [11.1](#111-built-in-factory-thresholds), and of the 0x70 parameters from
-   [12.2](#122-parameters-of-command-0x70-write--0x71-read). It does not restart the device; `0xFE` applies the new
-   thresholds.
-3. **Auto-threshold 0x09**, when the goal is not the factory state but thresholds for the current room.
-
-A power cycle does **not** restore factory values ([11.2](#112-persistence-in-flash)).
-
-### 11.5. Check on a device
-
-1. Read 0x73, change it with 0x72, read 0x73 again. Switch the power off and read 0x73: the changed value is
-   expected (flash).
-2. `0xFF` → `0x64`, wait for the restart, then `0xFF` → `0x73/0x75/0x77/0x79`: the values from the table in
-   [11.1](#111-built-in-factory-thresholds) are expected.
-
-> Static analysis; confirm on a device before relying on it.
+Moved to [../ld2410s.md](../ld2410s.md): calibration §2.8, factory values and restore methods §5. The internal flow of 0x64 is in
+[9.3](#93-iap-group-0x60-0x61-0x64-0x65-firmware-update-over-uart) and [9.4](#94-a-software-reset-does-exist-correction-of-the-earlier-analysis).
 
 ---
 
@@ -680,24 +582,14 @@ The active array is a copy at **0x20000D3C** (`g_active_thresholds`), and only d
   has no correction). This correction is lost at the first state change, because `0x0800C830` copies the array
   without it. Since `0xFE` and boot outside the locked states always build state 0
   ([9.5](#95-other-command-defects-revision-5)), in practice the correction works only in the locked states
-  0x11–0x13 (p0) (revision 5, [protocol 5.3](LD2410S-protocol-v1.1.1.md#53-nearest-and-farthest-gate)).
+  0x11–0x13 (p0) (revision 5, [ld2410s.md §2.2](../ld2410s.md#22-gates-and-distance)).
 
 So **a threshold write takes effect only after `0xFE`** (or when detection next enters that state), but it is saved to
 flash right away.
 
 ### 13.3. Effect on measurement
 
-- A gate counts as a target when `20·log10(E + 0.001) ≥ threshold[gate]` ([14.3](#143-report)). A higher threshold
-  makes that gate less sensitive, and a lower one makes it more sensitive (and increases false triggers).
-- **0x72** sets how strong a movement must be to "wake" the sensor from the empty state. `p1` gates beyond the
-  farthest gate are also checked.
-- **0x74** decides whether a candidate is confirmed (state 1, ~5.7 s, 4 chirps). A 0x74 that is too low turns any
-  noise from state 0 into presence; one that is too high sends the sensor back to state 0 even though someone is there.
-- **0x76** sets how long presence is **held**: every frame above 0x76 renews the hold timer. From the factory it is
-  0–3 dB lower than 0x72 (gate 0: 45 against 48 dB, gates 5–15: 28 against 31 dB).
-- **0x78** decides whether a still person (breathing) brings the sensor back from the countdown to presence. It is
-  applied to the energy averaged over up to 16 frames and only to gates below 8
-  ([16.2](#162-detection-per-state-detect_target-0x0800cdbc)), with the extra condition `E ≥ 10` (20 dB).
+Moved to [../ld2410s.md](../ld2410s.md) §2.5 (thresholds).
 
 ---
 
@@ -740,7 +632,7 @@ Consequences visible in the report:
   ([12.2](#122-parameters-of-command-0x70-write--0x71-read)): 0.5 Hz when empty, ~4.2 Hz in states 1 and 3, p2
   (factory 4 Hz) in state 2. In state 2 the loop 0x080067B4 wakes the MCU at rate p2, but it processes a new radar
   frame only on every `p2/p12`-th wake-up (integer division, factory 8); in between it sends the last report from the
-  TX buffer again (revision 5, [protocol 3.9](LD2410S-protocol-v1.1.1.md#39-report-rate)). So from the factory 7 of 8
+  TX buffer again (revision 5, [ld2410s.md §2.7.1](../ld2410s.md#271-measurement-and-report-rate)). So from the factory 7 of 8
   reports in state 2 are a copy of the previous one. Consequence for hold: [16.3](#163-state-machine-0x0800c9dc--0x0800c830).
 - Host: `E = v/100`, `dB = 20·log10(E + 0.001)` is **the same** quantity the firmware compares with the thresholds.
   `v = 0` gives −60 dB, and `v ≤ 100` (E ≤ 1) gives ≤ 0 dB.
@@ -800,13 +692,7 @@ threshold_0x78[g] = dB(max_B[g]) + p9   (factory 1)
 
 Then it saves the structure to flash, waits ~10 units and **resets the MCU** (0x080084E8 → SYSRESETREQ 0x0800B4D0).
 
-Consequences for the host:
-- The threshold is "the strongest energy seen during the scan + factor". If someone moved during the scan, the
-  thresholds of those gates will be too high. The room must be empty.
-- Gates with no energy at all (max ≤ 1, that is raw ≤ 100) get **~40–41 dB + factor**, at random, not a low value.
-- After calibration the device restarts: the output goes back to minimal, config mode is off, and the host must turn
-  the standard output on again if it uses it. The end of calibration shows as the last type 3 frame (~100 %),
-  followed by a break in the reports.
+What this means for the host: [../ld2410s.md](../ld2410s.md) §2.8.
 
 ---
 
@@ -855,7 +741,7 @@ after the warm-up it takes a few frames to reach the threshold.
 - **Hold timer** T (0x20000C0A) = `p6 × p12/10` frames (0x0800E154; at least 1, and 0 when p6 = 0). Factory:
   40 s × 0.5 Hz = **20 frames**. In state 2 the MCU wakes at rate p2 (4 Hz), but the loop 0x080067B4 processes a new
   radar frame only on every `p2/p12`-th wake-up ([14.3](#143-report)). **Conclusion from the code, not measured on a
-  device** (revision 5, [protocol 5.5](LD2410S-protocol-v1.1.1.md#55-state-machine)): the real frame rate in state 2
+  device** (revision 5, [ld2410s.md §2.4.1](../ld2410s.md#241-state-machine)): the real frame rate in state 2
   is p12 (factory 0.5 Hz), so 20 frames last ≈ 40 s = p6, and from the last movement to "nobody" it takes ≈ p6 + the
   duration of state 3 (≈ 5.7 s). If p2 is not a whole multiple of p12, a frame lasts `⌊p2/p12⌋` periods and hold is
   shorter than p6; for p12 > p2 the ratio is 0 and the firmware divides by zero (behavior not checked). Measure it
@@ -1014,3 +900,91 @@ counters are visible live).
 5. Zero energies in the first frame after a state change.
 
 > Everything in sections 12–17 is static analysis of V1.1.1; it was not tested on a device.
+
+
+---
+
+## 18. Hardware internals
+
+Moved from the protocol reference (deleted on 3 Dec 2026; its user-level content is now in
+[../ld2410s.md](../ld2410s.md)). Markers: C = read in the code (with the function address), D = Hi-Link document,
+I = inference, N = not checked.
+
+### 18.1. Chips and memory
+
+| Item | Value | Source |
+|---|---|---|
+| MCU | Puya **PY32F030K28** (ARM Cortex-M0+, 64 KB flash, 8 KB RAM). The marking "F030K28" can be seen on the chip in `doc/md/img/serial_protocol/fig1-1b_ld2410s_back_j1.png`. | D (photo), C (Puya HAL, strings `PY32_SPI_Read_Regs Error`, 0x0800AB64) |
+| Radar SoC | Iclegend **ICL1112**, 24 GHz; gives 16 complex range bins per chirp, the MCU does no FFT | D (User manual, ch. 1), C (0x0800D230) |
+| MCU clock | HSI with the trim value from 0x1FFF0F10 and PLL; probably 48 MHz (24 MHz × 2) | C 0x0800380C (configuration), I (frequency), N (measure) |
+| LPTIM clock | LSI, prescaler 0xE00 (probably /128), tick ≈ 1/256 s; sleep times in table 0x20000130 are in these ticks | C 0x080037A0, 0x0800380C, I |
+| Bootloader (IAP) | about 11 KB before 0x08002C00; **not** in the .bin file | I (layout), C (the application copies the vectors from 0x08002C00 to RAM and sets VTOR, 0x08003748) |
+| Application | 0x08002C00 to about 0x0800F300 | C (size of the .bin) |
+| IAP flag | 0x0800F400 (1 page of 128 B) | C 0x0800668C, 0x08006744 |
+| Parameter flash | 0x0800F800 (length word) + 0x0800F804 (data), 7 pages × 128 B up to 0x0800FB7F | C 0x0800529C |
+| Serial number | 0x0800FB80 (length) + 0x0800FB84 (32 B) | C 0x08005254 |
+| Compiler | ARM Compiler, without optimization (-O0), soft-float, Puya HAL | C (code structure, `__aeabi_*`) |
+| Watchdog | **does not exist** (IWDG and WWDG are not used) | C (analysis, section 10.2) |
+
+### 18.2. Block diagram with peripherals
+
+```
+                  24 GHz antenna
+                        │
+             ┌──────────┴──────────┐
+             │  ICL1112 (radar SoC) │
+             └──┬───────────────┬──┘
+   registers    │ SPI2 master   │ SPI1 slave + DMA (circular)
+   {reg,hi,lo}  │ 0x40003800    │ 0x40013000, frames 0xAA … 0x55,
+                │ PB2, PA8–PA10 │ PA5–PA7, PB0; 16 bins × I/Q int16 (BE)
+             ┌──┴───────────────┴──┐
+             │  PY32F030K28 (MCU)   │── PA12 (output, role in 2.4)
+             │  detection, protocol │
+             └──┬─────────┬──────┬─┘
+        USART2  │ PA4 TX  │ PA3 RX (and EXTI wake-up)
+       115200   │         │       └── PA2 → OT2 (presence)
+                ▼         ▲
+              J2 pin 3  J2 pin 4            J1: SWD (DIO, CLK)
+              (OT1)     (RX)
+```
+
+Sources: C 0x08005E30 (SPI2 pins), C 0x080093B0 (SPI1 pins and DMA channel 0x4002001C), C 0x0800D2F8 (USART2
+pins), C 0x0800752C (EXTI on PA3), C 0x0800BE68 (PA2), C 0x08006094 (SPI frame 0xAA … 0x55, based on the function
+naming). The role of each SPI pin (SCK, MOSI, MISO, NSS) has not been found (N).
+
+### 18.3. MCU GPIO and peripherals
+
+| Resource | Use | Source |
+|---|---|---|
+| USART2 0x40004400 | host UART, 115200 8N1, receive by interrupt (RXNEIE), blocking transmit (`HAL_UART_Transmit`, timeout 1000 ms) | C 0x0800D374, 0x0800DFD0 |
+| PA4 | USART2 TX, mode 0x12 (by the PY32 HAL convention AF open-drain), internal pull-up | C 0x0800D2F8; I (meaning of 0x12) |
+| PA3 | USART2 RX, internal pull-up; before sleep EXTI on both edges (IRQ6) | C 0x0800D2F8, 0x0800752C |
+| PA2 | OT2: low when the reported state is 0 or 1, high when it is 2 or 3; set on every report | C 0x0800BEB8, 0x0800BEC8, 0x08006D20 |
+| PA12 | push-pull, low at boot; high at the start of radar frame processing, low after wake-up, before the radar is initialized again. The pin is high during the whole sleep, so it probably turns off or blocks the ICL1112 | C 0x0800B6E8, 0x0800C804, 0x0800C81E, 0x080067B4; I (purpose) |
+| SPI2 0x40003800 | master, ICL1112 registers: write `{reg, hi, lo}`, read `{reg|0x80, 0, 0}`, timeout 5000 | C 0x0800ABC0, 0x0800AB64, 0x0800C514 |
+| SPI1 0x40013000 | slave, DMA channel 2 in circular mode, receives chirps | C 0x080093B0, 0x0800C4A8 |
+| TIM14 0x40002000 | config mode timeout timer: PSC 4799, ARR 29999 (3 s at a 48 MHz clock) | C 0x0800D1B8, 0x0800A7CE; D (Operation Guide 2.2.2: "3 seconds") |
+| LPTIM1 0x40007C00 | wake-up from STOP mode; ARR = period of the current state (`cfg+2`) | C 0x080037A0, 0x080037C8 |
+| SysTick | HAL tick (1 ms) and detection of a pause on the RX line | C 0x0800D3AC |
+
+## 19. Open questions and checks on a device
+
+Collected from the protocol reference (deleted on 3 Dec 2026); see also [17.3](#173-unresolved) and
+[17.4](#174-to-check-on-a-device).
+
+| # | Question | How to check |
+|---|---|---|
+| O1 | Does the bootloader start the application after 0x64 | `0xFF` → `0x64`, wait 5 s, watch the reports; or read the bootloader over SWD (0x08000000–0x08002BFF) and analyze it |
+| O2 | Real frequencies (48 MHz clock, LSI 32 kHz) and config mode duration (3 s) | logic analyzer on OT1: spacing of the reports in state 0 (expected ≈ 2 s), time from the 0xFF ACK until the reports start again without 0xFE |
+| O3 | Repetition of reports in state 2 and hold duration | type 2, a person stands and then leaves; count identical frames and measure the time to state 0 (expected ≈ p6 + 5.7 s) |
+| O4 | Behavior with `p12 > p2` (division by zero) | write p2 = 5, p12 = 10 on a test module and watch state 2 |
+| O5 | Loss of the first command on wake-up | send 0x73 from idle; an ACK for 0xFF is expected |
+| O6 | Lock-up hypothesis (D1) | send 200 B without a pause, then 0xFF; no reply is expected until the power is turned off |
+| O7 | Persistence of thresholds | 0x72 → turn off the power → 0x73 (the changed value is expected) |
+| O8 | Calibration | after 100 % a restart and a minimal report; empty gates ≈ 41–42 dB in 0x72 |
+| O9 | What 0x20001623 in type 2 is and what flag 0x0800F400 means | follow type 2 through all states; read 0x61 before and after an update |
+| O10 | Meaning of the radar registers (tables 0x0800EDE0, 0x0800EF48, 0x0800F0B0, 0x0800F0D0) and role of PA12 | ICL1112 register map from Iclegend; measure the ICL1112 current together with PA12 |
+| O11 | Is the word at 0x1FFF0E00 unique per chip | 0x65 on two modules |
+| O12 | Behavior when config mode times out after 0x09 without 0xFE | test module, type 2 and 3 reports |
+| O13 | Electrical properties of the TX pin (open-drain with pull-up) | oscilloscope on OT1, edges at 115200 |
+| O14 | Number of flash erase cycles of the PY32F030 | Puya datasheet |

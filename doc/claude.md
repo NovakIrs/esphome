@@ -104,27 +104,12 @@ Factory reset, calibration and thresholds work only on firmware ≥ 1.1.1 (`firm
 
 ## 5. Protocol and hardware: established facts
 
-- Module: LD2410S, firmware **1.1.1** (the latest; no newer one exists — search on 29 Nov 2026). Manufacturer
-  documentation in [ld2410s/firmware/doc/md/](ld2410s/firmware/doc/md/), originals in
-  [ld2410s/firmware/doc/raw/](ld2410s/firmware/doc/raw/).
-- Analysis of firmware 1.1.1 (static, Ghidra/capstone): [ld2410s/firmware/](ld2410s/firmware/CLAUDE.md); the original
-  `.bin`, documents (`doc/raw`, `doc/md`) and the manufacturer's tools (`hlk-tools/`) are in the same folder.
-- Firmware 1.1.1 has **four** threshold tables, one for each detection state: trigger `0x72`/`0x73` (empty),
-  undocumented `0x74`/`0x75` ("check" after triggering), hold `0x76`/`0x77` (present), undocumented
-  `0x78`/`0x79` ("countdown" after the hold time runs out). Reads of `0x75`/`0x79` were checked to be the same as
-  `0x73`/`0x77` (2 Dec 2026, temporary button with `uart.write` in the local configuration). In older firmware
-  `0x74`/`0x75` were SNR thresholds.
-- The only module reset command is `0x64` (IAP): it erases flash pages `0x0800F400` and the parameters, then does
-  SYSRESETREQ; it is not a safe reset. End config `0xFE` resets signal processing (the MTI background) without flash.
-- The ACK to `0xFF` reports a buffer of 128 B (protocol 3); the module's RX buffer has no bounds check, so do not send
-  sequences > ~100 B.
-- **Thresholds are dB as a plain number on the wire** (48 = 48 dB), not `10^(dB/10)`; a write persists after restart.
-- **Calibration:** ACK `09 01`, progress frames of type `0x03` also in minimal mode, ~every 260 ms; a command sent
-  right after 100 % locks up the module until power is switched off → the component waits 5 s.
-- The real factory hold thresholds are from manual V1.04 (45 42 **36 33 32** 28…), not from the Operation Guide. After
-  the component's factory reset (2 Dec 2026), all four sets read from the module are the factory values from the
-  firmware binary (trigger 48 42 36 34 32 31…, `0x74` 43 40 35 35 33 33 30…, hold 45 42 36 33 32 28…, `0x78` 42 38 29
-  28 28 25…).
+- **The module reference is [ld2410s/ld2410s.md](ld2410s/ld2410s.md)** (since 3 Dec 2026): principle of operation,
+  detection states, the four threshold arrays (trigger, confirm, hold, still), configuration parameters with names,
+  calibration, hardware, the whole UART protocol, firmware limitations, factory values. Read it instead of repeating
+  facts here. Firmware internals and open questions: [ld2410s/firmware/](ld2410s/firmware/CLAUDE.md).
+- Firmware 1.1.1 is the latest (search on 29 Nov 2026). Manufacturer documentation in
+  [ld2410s/firmware/doc/md/](ld2410s/firmware/doc/md/), originals in [ld2410s/firmware/doc/raw/](ld2410s/firmware/doc/raw/).
 - Measurement on 2 Dec 2026 (new scale, after OTA of dev-2 `dc9a86271d`, no person in front of the radar): gate 0 is
   still always 0, gate 1 came back (52–61 dB), gates 2–15 38–63 dB — above the factory thresholds (31–48); presence
   not checked.

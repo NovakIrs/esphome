@@ -8,7 +8,7 @@ marked as such.
 - Code sources: `decompiled/c/ld2410s_fw_v1.1.1.c`, `decompiled/c/py32f0xx_hal_*.c`,
   `decompiled/fw_disasm_functions.txt`, and the raw image (tables dumped with a small Python script).
 - File paths in backticks are relative to [`doc/ld2410s/firmware/`](../../firmware/).
-- Companion documents: [LD2410S-protocol-v1.1.1.md](../../firmware/LD2410S-protocol-v1.1.1.md) (UART protocol),
+- Companion documents: [ld2410s.md](../../ld2410s.md) (UART protocol),
   [LD2410S-firmware-analysis.md](../../firmware/LD2410S-firmware-analysis.md) (signal chain, detection), [CLAUDE.md](../../firmware/CLAUDE.md).
 - Written 2 Dec 2026. No ICL1112 datasheet or register map is publicly available (searched 2 Dec 2026), so all
   register names below are guesses unless marked otherwise.
@@ -22,8 +22,7 @@ marked as such.
 - [2. Summary](#2-summary)
 - [3. Chip identity and role](#3-chip-identity-and-role)
   - [3.1. What the ICL1112 does and what the MCU does](#31-what-the-icl1112-does-and-what-the-mcu-does)
-  - [3.2. Public specifications](#32-public-specifications)
-  - [3.3. Other products with the ICL1112](#33-other-products-with-the-icl1112)
+  - [3.2. Public specifications and other products](#32-public-specifications-and-other-products)
 - [4. Hardware interface](#4-hardware-interface)
   - [4.1. Two SPI links](#41-two-spi-links)
   - [4.2. Control link: SPI2 master](#42-control-link-spi2-master)
@@ -112,41 +111,14 @@ interfaces (WEB). The LD2410S does not use the on-chip detection: it uses only t
 
 The signal chain after the bins is described in [LD2410S-firmware-analysis.md, section 3](../../firmware/LD2410S-firmware-analysis.md#3-signal-processing-chain-from-radar-to-energy).
 
-### 3.2. Public specifications
+### 3.2. Public specifications and other products
 
-From an Iclegend product presentation (PDF on elecfans.com, May 2025, slide "ICL1112") and from iclegend.com. These
-values are for the chip, not measured on this module. (WEB)
-
-| Item | Value | Source |
-|---|---|---|
-| Architecture | 24 GHz, 1T1R, fully integrated CMOS SoC: 1 TX, 1 RX, ADC, PLL, DSP, PMIC (power management) | slides, iclegend.com |
-| RF band | 24–25 GHz (chip); the LD2410S uses 24–24.25 GHz, sweep bandwidth 0.25 GHz (DOC: User manual table 2-1) | slides, DOC |
-| TX output power | 12 dBm | slides |
-| Chirp slope | up to 20 MHz/µs (as read from the slide; the slide text is partly lost) | slides |
-| PLL phase noise | −97 dBc @ 1 MHz offset | slides |
-| ADC | 2.5 MHz, 16 bit | slides |
-| On-chip processing | DSP, CFAR | slides |
-| Host interfaces | I2C, SPI, UART | slides |
-| Supply | 3.0–3.6 V | slides |
-| Current | 55 µA at 0.3 % duty cycle (slides); "about 50 µA typical, 60 µA for the whole module" (XenD106L news) | slides, iclegend.com |
-| Package | QFN32, 4 mm × 4 mm | slides |
-| Related chips | ICL1122 (24 GHz 1T2R, 70 µA); S3KM111L (24 GHz FMCW SoC, up to 1 GHz bandwidth, QFN32) | slides, zeptobars |
-
-The slide also shows "0.045 … @250 MHz", ">150" and "10 dB" next to the ICL1112, but the text around these numbers is
-lost in the PDF, so their meaning is unknown (WEB, not usable).
-
-### 3.3. Other products with the ICL1112
-
-| Product | Notes | Source |
-|---|---|---|
-| Iclegend XenD106L | Battery-powered human presence reference design, 20 × 20 mm board, 4 m static and 6 m motion range, trigger within 250 ms, "minimal" protocol (state + distance) and "standard" protocol (with energy), configurable range, report rate and trigger thresholds | WEB (iclegend.com news 48) |
-| Iclegend DEV102 | Development board, ICL1112 with a Cortex-M4 MCU, 25 × 25 mm | WEB (iclegend.com) |
-| Ai-Thinker Rd-03L, Rd-03L_V2 | 24 GHz low-power presence modules; the V2 guide lists the same host parameters as the LD2410S: distance report rate 1–8 Hz, status rate a multiple of it, response speed Normal/Fast, no-presence delay 10–120 s, threshold scan 120–240 s | WEB (DigiKey, Ai-Thinker, Hackaday) |
-| Hi-Link HLK-LD2410S | This module | DOC (User manual ch. 1) |
-
-INF: the LD2410S, the Rd-03L_V2 and the XenD106L very likely share Iclegend's reference firmware. The default serial
-number `ICL_LP` written on a blank module (literal at 0x08005224, SA 0x080051E4) supports this. If the Rd-03L firmware
-or the XenD106L protocol document can be found, it may explain the registers.
+Moved to [ld2410s.md §3.3](../../ld2410s.md#33-radar-chip-iclegend-icl1112) on 3 Dec 2026 (chip specifications,
+products with the same chip). Iclegend's product presentation (sources in [12](#12-sources)) also shows "0.045 …
+@250 MHz", ">150" and "10 dB" next to the ICL1112, but the text around these numbers is lost in the PDF, so their
+meaning is unknown. INF: the LD2410S, the Rd-03L_V2 and the XenD106L very likely share Iclegend's reference firmware;
+the default serial number `ICL_LP` (literal at 0x08005224, SA 0x080051E4) supports this. If the Rd-03L firmware or the
+XenD106L protocol document can be found, it may explain the registers.
 
 ## 4. Hardware interface
 
@@ -180,7 +152,7 @@ SA 0x0800C514 (`spi2_master_init`), register setup in `spi_init` 0x08005D18, MSP
 | Data size | 0x700 | 8 bit | SA |
 | CPOL / CPHA | 0 / 0 | SPI mode 0: clock idle low, data sampled on the rising edge | SA |
 | NSS | 0x40000 | hardware NSS output (SSOE) | SA (value), INF (STM32F0-style HAL constant) |
-| Baud prescaler | 0x18 | PCLK / 16 → **about 3 MHz** if PCLK is 48 MHz | SA (value), INF (clock: 48 MHz is consistent with the TIM14 3 s timeout, see [protocol 2.4](../../firmware/LD2410S-protocol-v1.1.1.md#24-mcu-gpio-and-peripherals)) |
+| Baud prescaler | 0x18 | PCLK / 16 → **about 3 MHz** if PCLK is 48 MHz | SA (value), INF (clock: 48 MHz is consistent with the TIM14 3 s timeout, see [firmware analysis 18.3](../../firmware/LD2410S-firmware-analysis.md#183-mcu-gpio-and-peripherals)) |
 | First bit | 0 | MSB first | SA |
 | Transfer | blocking `HAL_SPI_Transmit` / `HAL_SPI_TransmitReceive`, timeout 5000 ms, no DMA | | SA 0x0800ABC0, 0x0800AB64, 0x0800E1B0 |
 | Pins | PB2: AF1, pull-up, very high speed. PA8, PA9, PA10: AF0, pull-up, very high speed | | SA 0x08005E30 |
@@ -313,7 +285,7 @@ SA 0x080067B4, 0x08003A00, 0x0800AE90 (timing values INF):
 | 8 | UART RX pin set up as wake-up source, SPI1 and SPI2 de-initialized, STOP mode | 0x080067B4 |
 
 In state 2 the MCU may wake several times without starting the radar (`p2 / p12` decimation); it only resends the last
-report then ([protocol 3.9](../../firmware/LD2410S-protocol-v1.1.1.md#39-report-rate)).
+report then ([ld2410s.md §2.7.1](../../ld2410s.md#271-measurement-and-report-rate)).
 
 Power (INF): the radar is on only for steps 3–7 of each measurement. This matches the low average current of the
 module (45 µA at the lowest rate, DOC: User manual) and the "55 µA at 0.3 % duty" figure for the chip (WEB).
@@ -504,15 +476,15 @@ sweep must be measured (for example with a 24 GHz spectrum analyser) or read fro
 
 | Command | What it does with the ICL1112 | Works in V1.1.1 | Protocol reference |
 |---|---|---|---|
-| 0x00FF Enable configuration | Stops the data link (SPI1), re-initializes SPI2; the chip stays powered (INF) | yes | [4.2](../../firmware/LD2410S-protocol-v1.1.1.md#42-0x00ff-enable-configuration) |
-| 0x0001 | Writes registers, reads each one back and compares | yes | [4.16](../../firmware/LD2410S-protocol-v1.1.1.md#416-0x0001-radar-register-write) |
-| 0x0002 | Reads registers, but the values never reach the ACK | **no** | [4.17](../../firmware/LD2410S-protocol-v1.1.1.md#417-0x0002-radar-register-read) |
-| 0x0012 | Stores 3 words that nothing uses | no effect | [4.18](../../firmware/LD2410S-protocol-v1.1.1.md#418-0x0012-engineering-parameters) |
-| 0x007A value 2 | Engineering report (state, periods, energies; no raw radar data) | yes | [3.7](../../firmware/LD2410S-protocol-v1.1.1.md#37-type-2-engineering-report) |
-| 0x00FE End configuration | Rewrites the whole register table, restarts the data link | yes | [4.3](../../firmware/LD2410S-protocol-v1.1.1.md#43-0x00fe-end-configuration) |
+| 0x00FF Enable configuration | Stops the data link (SPI1), re-initializes SPI2; the chip stays powered (INF) | yes | [4.3.2](../../ld2410s.md#432-session) |
+| 0x0001 | Writes registers, reads each one back and compares | yes | [4.3.8](../../ld2410s.md#438-engineering-commands) |
+| 0x0002 | Reads registers, but the values never reach the ACK | **no** | [4.3.8](../../ld2410s.md#438-engineering-commands) |
+| 0x0012 | Stores 3 words that nothing uses | no effect | [4.3.8](../../ld2410s.md#438-engineering-commands) |
+| 0x007A value 2 | Engineering report (state, periods, energies; no raw radar data) | yes | [4.2.5](../../ld2410s.md#425-engineering-report-type-2) |
+| 0x00FE End configuration | Rewrites the whole register table, restarts the data link | yes | [4.3.2](../../ld2410s.md#432-session) |
 
-Frame format, ACK forms and status codes: [protocol 3.2](../../firmware/LD2410S-protocol-v1.1.1.md#32-command-frame-and-ack) and
-[3.3](../../firmware/LD2410S-protocol-v1.1.1.md#33-status-codes-and-errors). All numbers in UART frames are **little-endian**; the
+Frame format, ACK forms and status codes: [ld2410s.md §4.2.1](../../ld2410s.md#421-command-and-ack) and
+[4.2.1](../../ld2410s.md#421-command-and-ack). All numbers in UART frames are **little-endian**; the
 ICL1112 register values are big-endian only on the SPI wire.
 
 ### 9.2. Enter and leave config mode
@@ -520,7 +492,7 @@ ICL1112 register values are big-endian only on the SPI wire.
 - **Enter** (SA 0x08004E48, HW for the ACK): `FD FC FB FA 04 00 FF 00 01 00 04 03 02 01` →
   `FD FC FB FA 08 00 FF 01 00 00 03 00 80 00 04 03 02 01`. Send the value `01 00`: it makes all later ACKs carry a
   status word. The module is usually asleep; the first edge only wakes it, the frame is lost, and the module sends this
-  same ACK by itself ([protocol 3.11](../../firmware/LD2410S-protocol-v1.1.1.md#311-config-mode-timeout-and-wake-up)). Send 0xFF,
+  same ACK by itself ([ld2410s.md §4.1.4](../../ld2410s.md#414-configuration-mode)). Send 0xFF,
   wait for the ACK, and only then send register commands. (SA, HW for the ACK bytes)
 - **State of the chip in config mode** (INF): the wake-up path powers the chip (PA12 low) and writes the table for the
   current state before config mode starts; 0xFF then only stops the data link. So the chip is powered and holds the
@@ -594,12 +566,12 @@ read the SPI2 bus with a logic analyser.
 
 SA 0x08004F24. Request `{id u16, value u32} × N`; the low 16 bits go to 0x200016F0[id] for id 0–2; other ids give status
 1. Nothing in the firmware reads 0x200016F0, and nothing is sent to the ICL1112. No effect on the radar. Details:
-[protocol 4.18](../../firmware/LD2410S-protocol-v1.1.1.md#418-0x0012-engineering-parameters).
+[ld2410s.md §4.3.8](../../ld2410s.md#438-engineering-commands).
 
 ### 9.6. Report type 2
 
-Turned on with 0x7A value 2 ([protocol 4.7](../../firmware/LD2410S-protocol-v1.1.1.md#47-0x007a-switch-output-mode), field list in
-[3.7](../../firmware/LD2410S-protocol-v1.1.1.md#37-type-2-engineering-report)). Fields that relate to the radar (SA 0x08006D20):
+Turned on with 0x7A value 2 ([ld2410s.md §4.3.4](../../ld2410s.md#434-output-mode), field list in
+[4.2.5](../../ld2410s.md#425-engineering-report-type-2)). Fields that relate to the radar (SA 0x08006D20):
 
 | Field | Radar meaning |
 |---|---|
@@ -622,7 +594,7 @@ The report carries **no raw I/Q data** and no register values. There is no repor
 | Config mode timeout | 3 s after the last register command | SA 0x0800D1F0, DOC |
 | Recommended | ≤ 8 records per 0x01 frame, one frame at a time, wait for each ACK | INF |
 
-Timing rules in general: [protocol 3.10](../../firmware/LD2410S-protocol-v1.1.1.md#310-timing-rules).
+Timing rules in general: [ld2410s.md §4.1.3](../../ld2410s.md#413-timing).
 
 ### 9.8. Worked example
 
@@ -695,7 +667,7 @@ Safe procedure:
 4. Probe first: write the table value and check status 0. This shows the register reads back what is written.
 5. Write the new value (one record per frame), check the status, and finish all work within 3 s per command.
 6. Leave with **0xFE**, never by timeout. 0xFE restores all table registers.
-7. Watch the reports for a few seconds (detection restarts in state 0, [protocol 4.3](../../firmware/LD2410S-protocol-v1.1.1.md#43-0x00fe-end-configuration)).
+7. Watch the reports for a few seconds (detection restarts in state 0, [ld2410s.md §4.3.2](../../ld2410s.md#432-session)).
    If something is wrong, power-cycle.
 
 Note: because the table is written before every measurement, a changed value is in effect **only while the module is in
@@ -743,7 +715,7 @@ Local ([`doc/ld2410s/firmware/`](../../firmware/)):
 - `HLK-LD2410S(new_1.1.1).bin`, `decompiled/c/ld2410s_fw_v1.1.1.c`, `decompiled/c/py32f0xx_hal_spi.c`,
   `decompiled/c/py32f0xx_hal_msp.c`, `decompiled/c/py32f0xx_hal_gpio.c`, `decompiled/c/py32f0xx_hal_dma.c`,
   `decompiled/fw_disasm_functions.txt`.
-- [LD2410S-protocol-v1.1.1.md](../../firmware/LD2410S-protocol-v1.1.1.md), [LD2410S-firmware-analysis.md](../../firmware/LD2410S-firmware-analysis.md),
+- [ld2410s.md](../../ld2410s.md), [LD2410S-firmware-analysis.md](../../firmware/LD2410S-firmware-analysis.md),
   [CLAUDE.md](../../firmware/CLAUDE.md).
 - `doc/md/hlk-ld2410s-user-manual-v1.3.md` (chapter 1 names the ICL1112; table 2-1: 24–24.25 GHz, 0.25 GHz bandwidth).
 

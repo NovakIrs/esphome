@@ -1,9 +1,25 @@
 # ld2410s — what to improve in the ESPHome component after the analysis of firmware 1.1.1
 
 Status: 2 Dec 2026. The code was read on branch `ld2410s-dev-2`, commit `dc9a86271d` (v3 + v4 + v6 + v7 + v5 + v8).
-The findings about the module come from [firmware/LD2410S-protocol-v1.1.1.md](firmware/LD2410S-protocol-v1.1.1.md) (labels D1–D14 are
-firmware defects from §8.1, R1–R25 differences between the documentation and the firmware from §9, O1–O14 open questions from §10) and from checks
-on the device `esp32-829d5c` ([firmware/CLAUDE.md](firmware/CLAUDE.md), "Verified on hardware").
+The findings about the module come from [ld2410s.md](ld2410s.md) and from checks on the device `esp32-829d5c`
+([firmware/CLAUDE.md](firmware/CLAUDE.md), "Verified on hardware").
+
+The labels D1–D14, R1–R25, O1–O14 and the "firmware §…" section numbers in this file refer to the former protocol
+reference `firmware/LD2410S-protocol-v1.1.1.md`, which was merged into [ld2410s.md](ld2410s.md) on 3 Dec 2026. Where they
+are now:
+
+| Old label | Now |
+| --- | --- |
+| D1, D2, D3, D4 | [ld2410s.md §4.4](ld2410s.md#44-firmware-limitations-the-host-must-respect) L1, L2, L3, L4 |
+| D5 (0x65), D6 (0x02) | [ld2410s.md §4.3.9](ld2410s.md#439-firmware-update-iap), [§4.3.8](ld2410s.md#438-engineering-commands) |
+| D7, D8, D9, D10, D11, D12, D13, D14 | §4.4 L5, L7, L6, L8, L9, L10, L11, L12 |
+| R1–R23 | [ld2410s.md §4.5](ld2410s.md#45-differences-between-the-hi-link-documents-and-the-firmware) D1–D23 (same order) |
+| R24 (0xFF buffer size) | [ld2410s.md §4.3.2](ld2410s.md#432-session) |
+| R25 | §4.5 D24 |
+| O1–O14 | [firmware analysis §19](firmware/LD2410S-firmware-analysis.md#19-open-questions-and-checks-on-a-device) (same numbers) |
+| firmware §3.x, §4.x, §5.x, §6.x, §7.x | ld2410s.md §4.1–4.2, §4.3, §2.2–2.5, §2.8, §5 |
+
+R1–R6 in [section 3](#3-robustness-against-module-defects) are this file's own labels.
 
 Reliability labels:
 
@@ -25,27 +41,25 @@ Contents:
 
 ## 0. Module parameters p0–p13
 
-`pN` is the parameter with key `N` in commands `0x70` (write) and `0x71` (read); each entry is a key (u16) and a value
-(u32). The manufacturer documents only six (column "Doc."); the others exist in the firmware and are saved in flash. `p3`, `p8` and
-`p13` are also written as the values of the calibration command `0x09`. Ranges and checks in the firmware:
-[firmware/LD2410S-protocol-v1.1.1.md §4.11](firmware/LD2410S-protocol-v1.1.1.md#411-parameters-p0-to-p13).
+Names, meaning, factory values and valid ranges: [ld2410s.md §2.6](ld2410s.md#26-configuration-parameters). `pN` below is
+the parameter with word `N` in `0x70`/`0x71`.
 
-| Label | Key | Meaning | Factory | Doc. | In the component |
-| --- | --- | --- | --- | --- | --- |
-| p0 | 0x00 | locks the detection state (test only); a read returns the current state | 0 | no | — |
-| p1 | 0x01 | range extension in state 0: the module wakes up up to gate `p5 + p1` | 4 | no | — |
-| p2 | 0x02 | reporting frequency in state 2 (present), 0.1 Hz | 40 = 4 Hz | yes | `status_reporting_frequency` |
-| p3 | 0x03 | dB that calibration adds for the trigger table (`0x72`) | 2 | no | `trigger_factor` (through `0x09`) |
-| p4 | 0x04 | the same, for the table of the "check" state (`0x74`) | 2 | no | — |
-| p5 | 0x05 | farthest gate (gates `< p5` are used); 12 = 8.4 m | 12 | yes | `max_distance` |
-| p6 | 0x06 | no-presence time (hold), s | 40 | yes | `no_delay` |
-| p7 | 0x07 | length of the "countdown" state, in units of 4 frames | 6 (≈ 5.7 s) | no | — |
-| p8 | 0x08 | dB that calibration adds for the hold table (`0x76`) | 1 | no | `hold_factor` (through `0x09`) |
-| p9 | 0x09 | the same, for the table of the "countdown" state (`0x78`) | 1 | no | — |
-| p10 | 0x0A | nearest gate | 0 | yes | `min_distance` |
-| p11 | 0x0B | measurement frequency in state 0 (empty), 0.1 Hz | 5 = 0.5 Hz (Normal; 10 = Fast) | yes | `response_speed` |
-| p12 | 0x0C | measurement frequency in state 2; the hold length is also calculated from it | 5 = 0.5 Hz | yes | `distance_reporting_frequency` |
-| p13 | 0x0D | calibration length, s | 120 | no | `scan_time` (through `0x09`) |
+| Label | Word | Name (ld2410s.md) | In the component |
+| --- | --- | --- | --- |
+| p0 | 0x00 | state lock | — |
+| p1 | 0x01 | wake-up range extension | — |
+| p2 | 0x02 | status reporting frequency | `status_reporting_frequency` |
+| p3 | 0x03 | trigger calibration factor | `trigger_factor` (through `0x09`) |
+| p4 | 0x04 | confirm calibration factor | — |
+| p5 | 0x05 | farthest gate | `max_distance` |
+| p6 | 0x06 | no-presence time | `no_delay` |
+| p7 | 0x07 | absence check length | — |
+| p8 | 0x08 | hold calibration factor | `hold_factor` (through `0x09`) |
+| p9 | 0x09 | still calibration factor | — |
+| p10 | 0x0A | nearest gate | `min_distance` |
+| p11 | 0x0B | response speed | `response_speed` |
+| p12 | 0x0C | distance reporting frequency | `distance_reporting_frequency` |
+| p13 | 0x0D | calibration scan time | `scan_time` (through `0x09`) |
 
 ## 1. Already done
 
@@ -143,11 +157,11 @@ Contents:
 
 | # | Feature | What the user gets | YAML proposal | Reliability | Effort |
 | --- | --- | --- | --- | --- | --- |
-| F1 | Thresholds of state 1 ("check", `0x74`/`0x75`) and state 3 ("countdown", `0x78`/`0x79`) | tuning of false wake-ups (state 1 looks at **all 16** gates) and of losing a still person (state 3 uses an average of 16 frames) | `gate_N: check_threshold`, `countdown_threshold` as `number` (config category, disabled by default); init reads `0x75`/`0x79` | device (read and factory values) | medium (extension of v7, `THRESHOLD_COUNT` 2 → 4) |
-| F2 | Calibration factors `p4` (for `0x74`) and `p9` (for `0x78`) | calibration produces all four sets; today only `p3`/`p8` are chosen through `0x09` | `auto_calibration`: `check_factor`, `countdown_factor`; write `0x70` before `0x09` in the same session | firmware | small |
-| F3 | `p7`: length of state 3 (in units of 4 frames, factory 6 ≈ 5.7 s) | shorter/longer wait before "nobody there" after the hold time expires | `number: countdown_time` (s) | firmware | small |
+| F1 | Thresholds of state 1 ("presence check", `0x74`/`0x75`) and state 3 ("absence check", `0x78`/`0x79`) | tuning of false wake-ups (state 1 looks at **all 16** gates) and of losing a still person (state 3 uses an average of 16 frames) | `gate_N: check_threshold`, `countdown_threshold` as `number` (config category, disabled by default); init reads `0x75`/`0x79` | device (read and factory values) | medium (extension of v7, `THRESHOLD_COUNT` 2 → 4) |
+| F2 | Calibration factors `p4` (for `0x74`) and `p9` (for `0x78`) | calibration produces all four sets; today only `p3`/`p8` are chosen through `0x09` | `auto_calibration`: `confirm_factor`, `still_factor`; write `0x70` before `0x09` in the same session | firmware | small |
+| F3 | `p7`: length of state 3 (in units of 4 frames, factory 6 ≈ 5.7 s) | shorter/longer wait before "nobody there" after the hold time expires | `number: absence_check_time` (s) | firmware | small |
 | F4 | `p1`: range extension in state 0 (`maxGate = p5 + p1`, factory 4) | fewer false wake-ups from far away (`p1` = 0) | `number: wake_extension` (gates) | firmware | small |
-| F5 | Engineering report, type 2 (`0x7A` = 2, 89 B) | internal state 0–3 ("check" and "countdown" become visible), remaining hold, state 3 counter, return flag; energies as in type 1 | `select: output_mode` (minimal / standard / engineering) instead of the switch; `text_sensor: detection_state`, `sensor: hold_remaining` | firmware | medium; the frame is 99 B, and `RX_BUFFER_SIZE` is 96 B, so the buffer must be made larger |
+| F5 | Engineering report, type 2 (`0x7A` = 2, 89 B) | internal state 0–3 ("presence check" and "absence check" become visible), remaining hold, state 3 counter, return flag; energies as in type 1 | `select: output_mode` (minimal / standard / engineering) instead of the switch; `text_sensor: detection_state`, `sensor: hold_remaining` | firmware | medium; the frame is 99 B, and `RX_BUFFER_SIZE` is 96 B, so the buffer must be made larger |
 | F6 | The "Reserved" field in the standard frame = detected gate × 70 cm (R5) | the gate where the target is, without interpolation | `sensor: detection_gate` or `raw_distance` | firmware | small |
 | F7 | Serial number (`0x11`, documented) | module identification | `text_sensor: serial_number` | firmware | small |
 | F8 | Factory reset of parameters `p1`, `p3`, `p4`, `p7`, `p8`, `p9`, `p13` | a full return to factory settings (today only the 6 documented parameters) | extend `DEFAULT_PARAMETERS` with the keys from firmware §7.4 (90 B frame) | firmware | small |
@@ -168,8 +182,8 @@ Contents:
 
 - Energy and thresholds are on the same scale: `dB = 20·log10(v/100)`; hold is an **absolute** threshold (R8, R25), not a difference from
   the trigger. The dashboard "hold offset" is only a display.
-- Four threshold sets and detection states (firmware §5.4–5.5): trigger wakes up, "check" confirms (up to ~5.7 s), hold
-  keeps, "countdown" gives ~5.7 s more before "nobody there". Total from the last movement: `no_delay` + ~5.7 s.
+- Four threshold sets and detection states ([ld2410s.md §2.4](ld2410s.md#24-detection-states)): trigger wakes up,
+  the presence check confirms (up to ~5.7 s), hold keeps, the absence check gives ~5.7 s more before "nobody there". Total from the last movement: `no_delay` + ~5.7 s.
 - After every settings change the module briefly reports "no presence" (K5), unless K5 is fixed in the code.
 - A gate that always gives energy 0 (on the test device gate 0, on 1 Dec also gate 1) is most likely saturated because of
   a strong reflection at < 0.7 m (firmware: MTI `(int16)(x − bg)`); mounting advice: nothing in front of the radar closer than ~0.7 m.

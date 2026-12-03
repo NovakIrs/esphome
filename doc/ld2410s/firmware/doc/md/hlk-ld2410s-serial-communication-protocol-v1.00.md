@@ -362,7 +362,7 @@ Table 2-2 describes the parameters and value ranges of common parameters.
 
 > Note (converter, not part of the vendor document): firmware V1.1.1 accepts parameter words 0x00 to 0x0D in 0x0070
 > and 0x0071, not only the six in Table 2-2. Our firmware analysis names them p0 to p13 after the word
-> ([LD2410S-protocol-v1.1.1.md §4.11](../../LD2410S-protocol-v1.1.1.md#411-parameters-p0-to-p13), static analysis,
+> ([ld2410s.md §2.6](../../../ld2410s.md#26-configuration-parameters), static analysis,
 > not checked on a device except where that file says so). Values are in the units the firmware stores.
 >
 > | p | Word | Meaning | Factory | In Table 2-2 |

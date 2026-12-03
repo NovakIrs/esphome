@@ -45,113 +45,53 @@ The documents from Google Drive are already in English; only the Chinese folder 
 
 ## 2. Two protocol versions
 
-Operation Guide 3.1: firmware 1.1.0 and 1.0.1 work only with the old tool (V1.2.0.15), firmware 1.1.1 only with the new one
-(V1.3.0.1), because the threshold commands are different.
+The module facts (firmware 1.0.1/1.1.0 against 1.1.1, the threshold commands of each) are in
+[ld2410s.md §1.2](ld2410s.md#12-firmware-versions).
 
-| Item | Firmware 1.0.1 / 1.1.0 (User manual V1.2) | Firmware 1.1.1 (Protocol V1.00) |
-| --- | --- | --- |
-| Thresholds | 4 tables: trigger and hold for gates 0–7, trigger SNR and hold SNR for gates 8–15 | 2 tables: trigger and hold for gates 0–15 |
-| Commands | `0x72`/`0x73` trigger+hold gates 0–7, `0x74`/`0x75` SNR gates 8–15 | `0x72`/`0x73` trigger 0–15, `0x76`/`0x77` hold 0–15 |
-| Per-gate energy | none | standard output mode, 16 values |
-
-Guide 3.2.6 and 3.3.1: "trigger threshold" and "trigger SNR threshold" are the same thing with a different range for gates
-0–7 and 8–15; in the new firmware they are merged into one trigger threshold (the same for hold). The HLK tool logs confirm this: on
-firmware v1.1.1 the tool reads and writes only `TriggerThreshold` and `HoldThreshold`, never SNR
-([tool-artifacts §2](firmware/doc/md/hlk-ld2410s-tool-artifacts.md#2-threshold-commands-change-with-the-firmware)).
-
-**Consequence:** the original v2 read and wrote three tables (`0x73`, `0x77`, `0x75`), which is a mix of the two protocols.
-The plan supports only firmware 1.1.1 (two tables). Older firmware can be updated with the manufacturer's tool
-([firmware-update](firmware/doc/md/hlk-ld2410s-firmware-update.md)).
+**Consequence for the component:** the original v2 read and wrote three tables (`0x73`, `0x77`, `0x75`), which is a
+mix of the two protocols. The plan supports only firmware 1.1.1. Older firmware can be updated with the manufacturer's
+tool ([firmware-update](firmware/doc/md/hlk-ld2410s-firmware-update.md)).
 
 ## 3. Calibration in minimal output mode
 
-**Answer: yes, the module sends progress frames in minimal mode too.** Confirmed by the manufacturer's record of the serial
-communication (Guide 4.1.2); not yet checked on our hardware.
+Answer: yes, the module sends progress frames in minimal mode too [HW]. The module side of calibration is in
+[ld2410s.md §2.8](ld2410s.md#28-calibration).
 
-- Protocol V1.00 §2.1: the module has three report formats: minimal, standard and "automatic threshold progress".
-  The third is used "only when automatic thresholds are generated", so independently of the selected output mode.
-- Guide 4.1.2, the official procedure over the serial port: enable config mode, send `0x0009`, disable config mode.
-  The output mode does not change. The next command after enabling config mode must arrive within 3 s.
-- Terminal screenshot with Guide 4.1.2 (transcribed in
-  [firmware/doc/md/hlk-ld2410s-operation-guide-v1.0.md](firmware/doc/md/hlk-ld2410s-operation-guide-v1.0.md#412-automatically-generate-thresholds-using-serial-port-commands)):
-  - before the command the module is in minimal mode (`6E 00 00 00 62` arrive);
-  - to `0x0009` the module replies with the usual ACK `FD FC FB FA 04 00 09 01 00 00 04 03 02 01`;
-  - after leaving config mode only progress frames `F4 F3 F2 F1 03 00 03 xx 00 F8 F7 F6 F5` arrive, about
-    every 260 ms; short presence frames do not arrive during calibration;
-  - progress rises by 1 about every 1.3 s, which matches a percentage with a scan time of 120 s.
-- Progress frame: header `F4 F3 F2 F1`, length `03 00`, type `0x03`, progress 2 bytes (LE), end `F8 F7 F6 F5`.
-  The protocol says "progress \*100": the value is a percentage (0–100); that 100 means the end is not shown in the record.
-- Command `0x0009` carries three `uint16` values: trigger factor (example 2), retention (hold) factor (example 1) and
-  scan time (example `0x78` = 120). Guide 4.1.1: generation takes 120 s. Value ranges are not documented.
-- The current dev receives this frame (standard header) and silently ignores it because it accepts only type `0x01`
-  (`ld2410s.cpp:274-280`). v5 adds handling of type `0x03`.
-
-Field test from PR #8486 (Merikei, 15 Aug 2025): "the gates aren't auto-updating after calibration until I restart the
-node". The cause was not found; dev-2 therefore explicitly reads the thresholds again after calibration.
+- The dev code before v5 received the progress frame (standard header) and silently ignored it because it accepted only
+  type `0x01` (`ld2410s.cpp:274-280`). v5 adds handling of type `0x03`.
+- Field test from PR #8486 (Merikei, 15 Aug 2025): "the gates aren't auto-updating after calibration until I restart
+  the node". The cause was not found; dev-2 therefore explicitly reads the thresholds again after calibration.
 
 ## 4. Factory reset
 
-- Protocol V1.00 has no factory reset command. List of commands: output mode (`0x7A`), version (`0x00`), config mode
-  (`0xFF`/`0xFE`), serial number (`0x10`/`0x11`), general parameters (`0x70`/`0x71`), automatic thresholds (`0x09`),
-  trigger thresholds (`0x72`/`0x73`), hold thresholds (`0x76`/`0x77`).
-- User manual §4.3: the "Reset" button in the tool "will send the default parameters to the sensor". So the reset is a write
-  of the default values, and v4 does the same.
-- The default values are in the "Default parameters" screenshot in Operation Guide §2.3.1 (HLK tool 1.3.0.1,
-  firmware v1.1.1):
+The module has no factory reset command; the factory values and how to restore them are in
+[ld2410s.md §5](ld2410s.md#5-factory-defaults). Hi-Link's Operation Guide §2.3.1 shows wrong hold values for gates
+2–4 ([ld2410s.md §4.5](ld2410s.md#45-differences-between-the-hi-link-documents-and-the-firmware), D21); v4 uses the
+values read from the module ([§8](#8-results-on-hardware-2930-nov-2026)).
 
-  | Parameter | Default (Guide §2.3.1) | On the wire | v2 `factory_reset()` |
-  | --- | --- | --- | --- |
-  | Nearest distance | 0 m | gate 0 | 0 |
-  | Farthest distance | 8.4 m | gate 12 | 16 |
-  | No-presence time | 40 s | 40 | 10 |
-  | Status frequency | 4.0 Hz | 40 | 80 |
-  | Distance frequency | 0.5 Hz | 5 | 80 |
-  | Response speed | Normal | 5 | 5 |
-
-  | Gate | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8–15 |
-  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-  | Trigger (dB) | 48 | 42 | 36 | 34 | 32 | 31 | 31 | 31 | 31 |
-  | Hold (dB) | 45 | 42 | 33 | 32 | 28 | 28 | 28 | 28 | 28 |
-
-- User manual V1.04 (screenshot of tool 1.3.0.1, firmware 1.1.1) gives the same trigger thresholds, but different
-  hold thresholds for gates 2–4: **45, 42, 36, 33, 32**, 28… (Guide §2.3.1: 45, 42, **33, 32, 28**, 28…). Which table is
-  really the factory one can only be found by reading `0x77` from a new module; until then v4 uses Guide §2.3.1 and states
-  the difference in the PR.
-- The thresholds are the same as the trigger and hold tables in v2 (`ld2410s.h:89-101` at `f12579615`), but the parameters differ: v2
-  did not use the documented values. v4 uses the values from Guide §2.3.1. The SNR table from v2 is not used on 1.1.1.
-- `appConfig.xml` from the tool ([tool-artifacts §4](firmware/doc/md/hlk-ld2410s-tool-artifacts.md#4-appconfigxml)) has the same
-  frequencies (4.0 / 0.5 Hz), 8.4 m and 40 s, which confirms the parameter values.
+v2 `factory_reset()` (`f12579615`) did not use the documented parameters: farthest gate 16, no-presence time 10 s,
+status and distance frequency 80 (8 Hz), response speed 5; its trigger and hold tables were the factory ones, its SNR
+table belongs to the old firmware.
 
 ## 5. Standard output mode and per-gate energy
 
-- `0x007A` with the value `00 00 01 00 00 00` turns on standard mode, `00 00 00 00 00 00` minimal mode. Protocol §2.2.1
-  says "00 00 00 01 00 00", and the frame example below it `00 00 01 00 00 00`; v2 used the second form and it worked.
-- Standard frame: type `0x01`, state (1 B), distance (2 B), 2 reserved bytes, then 16 × 4 B of energy, in total
-  70 bytes of data. The whole frame is 80 bytes and fits in the existing 96-byte buffer (`RX_BUFFER_SIZE`).
-- The manufacturer's reference code ([reference-code](firmware/doc/md/hlk-ld2410s-reference-code.md)) calculates the same:
-  `int power_2410s = log10(power) * 10;`.
-- Guide §3.5.4 gives an example frame with energy and calculates dB as `10·log10(v)`: gate 0 = `BC 1B 00 00` = 7100 →
-  38.5 dB. So the conversion from v2 is the one the manufacturer uses too.
-- **Correction (2 Dec 2026, firmware analysis §14):** the firmware compares `20·log10(v/100 + 0.001)` with the threshold, not
-  `10·log10(v)` (for 7100: 37.0 instead of 38.5 dB). Since 2 Dec 2026 the component (v6, v8, dev-2) uses the firmware scale, so
-  the energy, `energy_min`/`energy_max` and the thresholds can be compared. Not checked on the device.
-- Merikei (PR #8486, 14 Jul 2025) asked for the maximum instead of the average and for values in dB, because the thresholds are set in dB.
+The standard report and the energy scale are in [ld2410s.md §4.2.4](ld2410s.md#424-standard-report-type-1) and
+[§2.3](ld2410s.md#23-energy-and-db).
+
+- v2 used `0x7A` with `00 00 01 00 00 00` and it worked. The whole standard frame is 80 bytes and fits in the
+  component's 96-byte buffer (`RX_BUFFER_SIZE`).
+- v2 converted energy as `10·log10(v)`, like Hi-Link's reference code. Since 2 Dec 2026 the component (v6, v8, dev-2)
+  uses the firmware scale `20·log10(v/100 + 0.001)`, so energy, `energy_min`/`energy_max` and the thresholds can be
+  compared.
+- Merikei (PR #8486, 14 Jul 2025) asked for the maximum instead of the average and for values in dB, because the
+  thresholds are set in dB.
 
 ## 6. Per-gate thresholds
 
-- Write (`0x72`, `0x76`): `(2 B key + 4 B value) × N`, the key is the gate number 0–15. N can be less than 16, so
-  only some of the gates can be written.
-- Read (`0x73`, `0x77`): the request carries a list of keys, the response 4 B status + 16 × 4 B values.
-- **The unit on the wire is not clear.** Guide §3.5.4 ("Threshold parameter description" [translated]): the value in the tool is
-  `N` dB, and over the serial port `M`, with `N = 10·log10(M)` and `M = 10^(N/10)`; example: 48 dB ≈ 65536, 70 dB ≈
-  10000000. On the other hand, the examples in Protocol V1.00 §2.2.10–2.2.13 send and receive small numbers (50, 46, 34…; hold 15,
-  9), and v2 wrote dB values directly (48, 42, 36…). If the Guide is right, v2 wrote thresholds of about 17 dB.
-  This must be checked by reading `0x73` from the module before v4 and v7 ([§8](#8-results-on-hardware-2930-nov-2026)).
-- User manual V1.04 (the tool's parameter table) describes the trigger and hold threshold as an "absolute energy threshold for
-  gates 0–15, 10~95 dB"; it has no frame example, so it does not settle the unit on the wire either.
-- The range of values on the wire for firmware 1.1.1 is not documented. Old firmware: 10–95 dB (gates 0–7) and 5–63 dB (SNR, gates
-  8–15). Examples in protocol V1.00: trigger 50, 46, 34, 32…, hold 15…9.
-- For `0x76`, `0x72` and `0x70` the protocol returns a 2 B status (0 success, 1 failure).
+The threshold commands, their format and the unit on the wire (plain dB) are in
+[ld2410s.md §2.5](ld2410s.md#25-thresholds) and [§4.3.6](ld2410s.md#436-thresholds). Before the device test the unit was
+unclear: Operation Guide §3.5.4 suggested `10^(dB/10)` on the wire; v2 wrote plain dB. The test settled it
+([§8](#8-results-on-hardware-2930-nov-2026), point 1).
 
 ## 7. Differences between the current dev code and the documentation
 

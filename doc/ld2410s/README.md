@@ -11,12 +11,13 @@ the changes needed for that feature; files from `doc/` do not go into them.
 
 | File | Content |
 | --- | --- |
+| [ld2410s.md](ld2410s.md) | **the module reference**: principle of operation, hardware, UART protocol, factory defaults |
 | [plan.md](plan.md) | plan for branches v3–v7 and dev-2 |
-| [analysis.md](analysis.md) | analysis of the manufacturer's documentation and open questions |
-| [calibration.md](calibration.md) | automatic calibration 0x0009: inputs, process, results, firmware and component bugs |
+| [analysis.md](analysis.md) | analysis of the manufacturer's documentation for the component plan, results on hardware |
+| [calibration.md](calibration.md) | calibration in the ESPHome component: options, behaviour, bugs, open questions, exposing the four threshold arrays |
 | [min-max.md](min-max.md) | v8-limits: energy limits per gate (logic, decisions, implementation) |
 | [improvements.md](improvements.md) | what to improve in the component after the analysis of firmware 1.1.1 (bugs, robustness, hidden functions) |
-| [firmware/](firmware/) | analysis of firmware 1.1.1 and the original `HLK-LD2410S(new_1.1.1).bin` |
+| [firmware/](firmware/) | firmware 1.1.1 internals, open questions and the original `HLK-LD2410S(new_1.1.1).bin` |
 | [hardware/](hardware/) | vendor documents for the two chips on the module: radar SoC ICL1112 (`radar/`) and MCU PY32F030K28 (`mcu/`), originals in `raw/`, Markdown in `md/` |
 | [hardware/radar/ICL1112-radar.md](hardware/radar/ICL1112-radar.md) | the ICL1112 radar chip: hardware, SPI links to the MCU, register tables, access through the LD2410S protocol |
 | [firmware/doc/md/](firmware/doc/md/) | Hi-Link manufacturer documentation converted to Markdown (English; Chinese editions as a translation or a list of differences) |

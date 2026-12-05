@@ -16,15 +16,14 @@ Contents:
 - [7. Version v4: automatic calibration](#7-version-v4-automatic-calibration)
 - [8. Version v5: standard mode](#8-version-v5-standard-mode)
 - [9. Version v6: manual calibration](#9-version-v6-manual-calibration)
-- [10. Version v7: detection state and target gate](#10-version-v7-detection-state-and-target-gate)
-- [11. Device test after every version](#11-device-test-after-every-version)
-- [12. Pull requests](#12-pull-requests)
-- [13. Separating the radar UART from the logger on the ESP32](#13-separating-the-radar-uart-from-the-logger-on-the-esp32)
-- [14. Open decisions](#14-open-decisions)
+- [10. Device test after every version](#10-device-test-after-every-version)
+- [11. Pull requests](#11-pull-requests)
+- [12. Separating the radar UART from the logger on the ESP32](#12-separating-the-radar-uart-from-the-logger-on-the-esp32)
+- [13. Open decisions](#13-open-decisions)
 
 ## 1. Goal and rules
 
-The ld2410s component in upstream ESPHome is extended in six versions. Each version is **one branch and one pull
+The ld2410s component in upstream ESPHome is extended in five versions. Each version is **one branch and one pull
 request** to `esphome/esphome`, accompanied by **one pull request** to `esphome/esphome.io`.
 
 | Version | Branch | Builds on | Content |
@@ -32,9 +31,8 @@ request** to `esphome/esphome`, accompanied by **one pull request** to `esphome/
 | v2 | `ld2410s-v2-general-improvements` | `upstream/dev` | bug fixes, robustness, firmware check |
 | v3 | `ld2410s-v3-factory-reset` | v2 | factory reset of all parameters and all four threshold sets, calibration status report |
 | v4 | `ld2410s-v4-auto-calibration` | v3 | automatic calibration (`0x0009`) |
-| v5 | `ld2410s-v5-standard-mode` | v4 | standard output, only the plain energy of each gate as the module reports it |
+| v5 | `ld2410s-v5-standard-mode` | v4 | standard output: the plain energy of each gate as the module reports it, detection state, target gate |
 | v6 | `ld2410s-v6-manual-calibration` | v5 | manual calibration: all four threshold sets per gate |
-| v7 | `ld2410s-v7-energy-extended` (name open, D10) | v6 | detection state and target gate |
 
 Rules (from the user, 5 Dec 2026):
 
@@ -48,11 +46,11 @@ Rules (from the user, 5 Dec 2026):
    then why and the details. **Never** mention Claude, AI, assistants or `Co-Authored-By`, and **never** internal
    labels (K2, L1, R6, F1, E1, D3, O4, p5 …): describe the behaviour instead ("write the nearest gate before the
    farthest gate"). The same applies to PR texts and code comments.
-4. **Every finished version is tested in detail on the device** ([§11](#11-device-test-after-every-version)) before
+4. **Every finished version is tested in detail on the device** ([§10](#10-device-test-after-every-version)) before
    its push and PR.
 5. **Every implemented version is included in `ld2410s-dev-2`** ([§3.3](#33-dev-2)).
 6. After the user confirms the version works and the branch is pushed, the development session **opens the PR as a
-   draft**; the user marks it ready for review by hand ([§12](#12-pull-requests)).
+   draft**; the user marks it ready for review by hand ([§11](#11-pull-requests)).
 7. Commit and push only as this plan says or when the user asks; a force push only with the user's approval.
 
 ## 2. Read first
@@ -65,7 +63,7 @@ Rules (from the user, 5 Dec 2026):
   same problems exist in the new chain unless fixed.
 - Repository rules: `CLAUDE.md` in the repository root and the skills `pr-workflow`, `component-tests`,
   `hardware-test`, `config-validation`, `embedded-memory`, `breaking-changes`.
-- The old branches v3–v8 and `dev-2` are the **source of working, hardware-tested code** for v3–v7 of the new chain.
+- The old branches v3–v8 and `dev-2` are the **source of working, hardware-tested code** for v3–v6 of the new chain.
   Take their code where it fits, but cut it to the new version's scope and keep the diff minimal.
 
 ## 3. Branches, repositories and the workflow of one version
@@ -93,12 +91,12 @@ tracking, not checked out, not pushed). The other branches are created when thei
    also `script/clang-tidy` on the component files (it was never run on the old branches).
 5. Keep the PR size in mind: the old branches kept the code change (without tests) under ~1000 lines; a version that
    grows past that is split, after asking the user.
-6. Include the version in `dev-2` ([§3.3](#33-dev-2)), flash and run the device test ([§11](#11-device-test-after-every-version)).
+6. Include the version in `dev-2` ([§3.3](#33-dev-2)), flash and run the device test ([§10](#10-device-test-after-every-version)).
 7. The documentation change in `esphome-docs` ([§3.4](#34-documentation)).
 8. Report to the user with the test results; after the user's confirmation push the branch and the docs branch
-   (`git push -u origin <branch>`, outside the sandbox) and open both PRs as drafts ([§12](#12-pull-requests)).
+   (`git push -u origin <branch>`, outside the sandbox) and open both PRs as drafts ([§11](#11-pull-requests)).
 9. Update [§0 status of plan.md](plan.md), [../claude.md](../claude.md) §2 (branch table) and this file's
-   [§14](#14-open-decisions); commit on `ld2410s-doc` with `docs(ld2410s): …` (Serbian description), only own files.
+   [§13](#13-open-decisions); commit on `ld2410s-doc` with `docs(ld2410s): …` (Serbian description), only own files.
 
 After a PR is open, changes go in **new commits** only (no rewriting of pushed history). A later branch that depends
 on an open earlier one is rebased onto it when the earlier one changes; that force push needs the user's approval.
@@ -107,17 +105,21 @@ on an open earlier one is rebased onto it when the earlier one changes; that for
 
 `ld2410s-dev-2` is the branch the test device and Home Assistant use
 (`github://NovakIrs/esphome@ld2410s-dev-2`). It stays and today holds the old v3–v8 features. The user decided
-(6 Dec 2026) that **`dev-2` is rebuilt** after every version, so that after v7 it is practically the same as v7.
+(6 Dec 2026) that **`dev-2` is rebuilt** after every version, so that after v6, the last version, it is practically the same as v6.
 
 - **Once, before v2:** the `dev-2` worktree (`../esphome-ld2410s-dev-2`) has uncommitted work from 5 Dec 2026 that was
   tested on the device ([../claude.md](../claude.md) §8 point 3). Commit it on `dev-2` (title `[ld2410s] …`, ask the
   user first) and tag the result locally as `ld2410s-dev-2-old`. That tag is the source of the old features from now on.
 - **After every version vN:** reset `dev-2` to vN, then add **one** commit `[ld2410s] Add the features not yet in the
   version branches` that ports onto vN the old features the new chain does not have yet (taken from
-  `ld2410s-dev-2-old`, adapted to vN's code). Each version shrinks that commit; after v7 it should be empty or only
-  hold what the user decided to keep on `dev-2` alone (`git diff ld2410s-v7-energy-extended ld2410s-dev-2`).
+  `ld2410s-dev-2-old`, adapted to vN's code). Each version shrinks that commit; after v6 it should be empty
+  (`git diff ld2410s-v6-manual-calibration ld2410s-dev-2`). The old sensors that are dropped (energy of the last
+  second, `energy_min`, `energy_max`, `energy_delta`) are not ported; they disappear from `dev-2` at its first
+  rebuild. The Home Assistant "Gates" table uses them (rows highest of the last second, change, max, min): tell the
+  user when that happens and change the table only on request ([../claude.md](../claude.md) §7,
+  `ha-dashboard-gates.py`).
 - Run the unit, integration and build tests on `dev-2`, flash it and run the device test
-  ([§11](#11-device-test-after-every-version)).
+  ([§10](#10-device-test-after-every-version)).
 - Rebuilding needs a force push of `dev-2` (`git push --force-with-lease origin ld2410s-dev-2`). The user approved
   the rebuild; still say in the report to the user that `dev-2` was force-pushed and to which commit.
 - The device is flashed from a **local** configuration with `dev-2`'s worktree ([../claude.md](../claude.md) §6),
@@ -147,7 +149,7 @@ Review the staged change (`git diff --cached`) before each commit, with all of t
 
 Fix the real findings in the same commit (or in a separate commit if it is a separate logical unit), run the tests
 again, then commit. Report the findings and what was done with them to the user in the version's report. The device
-test ([§11](#11-device-test-after-every-version)) does not replace the review.
+test ([§10](#10-device-test-after-every-version)) does not replace the review.
 
 ## 4. Before the first version
 
@@ -179,9 +181,9 @@ Do these once, in this order.
    with `esphome/esphome.io` `next`.
 5. `gh` 2.106.1 is installed in `~/.local/bin/gh` (6 Dec 2026; that folder is not on `PATH`, call it with the full
    path). Before the first PR the user must log in once: `~/.local/bin/gh auth login`. Check with
-   `~/.local/bin/gh auth status`; without a login use compare links ([§12](#12-pull-requests)).
+   `~/.local/bin/gh auth status`; without a login use compare links ([§11](#11-pull-requests)).
 6. Hardware: the radar stays on the logger's UART pins for now; the user moves it later
-   ([§13](#13-separating-the-radar-uart-from-the-logger-on-the-esp32)). Until then, flash only over OTA and expect
+   ([§12](#12-separating-the-radar-uart-from-the-logger-on-the-esp32)). Until then, flash only over OTA and expect
    that an ESP reset can lock the radar up (power it off and on).
 
 ## 5. Version v2: general improvements
@@ -297,7 +299,7 @@ On the component page:
   ESP32 the logger uses UART0 (GPIO1/GPIO3) at 115 200 baud, the radar's own speed; the boot messages after every
   ESP reset and a USB upload then reach the radar's receive input as one long burst, which can lock the radar up
   until its power is switched off. Give the radar its own UART (on the ESP32 e.g. GPIO16/GPIO17), with a YAML
-  example ([§13](#13-separating-the-radar-uart-from-the-logger-on-the-esp32)); `logger: baud_rate: 0` alone does not
+  example ([§12](#12-separating-the-radar-uart-from-the-logger-on-the-esp32)); `logger: baud_rate: 0` alone does not
   stop the boot messages;
 - nothing in front of the radar closer than about 0.7 m; a module that stops answering needs its power switched off.
 
@@ -351,17 +353,21 @@ fixed.
 ## 8. Version v5: standard mode
 
 Branch `ld2410s-v5-standard-mode`, on v4. Source: old `ld2410s-v6-standard-mode` and `dev-2`
-(`USE_LD2410S_STANDARD_OUTPUT`), **cut down** to the user's scope: only the plain energy of each gate as the module
-reports it.
+(`USE_LD2410S_STANDARD_OUTPUT`), **cut down** to the user's scope: the plain energy of each gate as the module
+reports it, the detection state and the target gate.
 
 - `switch: standard_output` (output mode `0x7A`), restored after an ESP restart.
-- `sensor: gate_0 … gate_15: energy_frame` (the `dev-2` key, kept so Home Assistant entities do not change): the
-  energy of each **new** frame on the module's own threshold scale,
-  `dB = 20·log10(v / 100 + 0.001)`, whole dB, as `energy_frame` in `ld2410s-dev-2-old` does it: a frame identical to
+- `sensor: gate_0 … gate_15: energy` (user, 6 Dec 2026; in `dev-2-old` this behaviour is the `energy_frame` key,
+  and `energy` there is the dropped maximum of the last second): the energy of each **new** frame on the module's own
+  threshold scale, `dB = 20·log10(v / 100 + 0.001)`, whole dB, as `energy_frame` in `ld2410s-dev-2-old` does it: a frame identical to
   the previous one (the module repeats the last frame between measurements in presence) is not a new reading and is
   skipped, and a gate with 0 dB (raw 0: the signal was cancelled out, e.g. the first frame after a state change) is
   not published (user, 6 Dec 2026).
-- No maximum, minimum, delta, detection state or target gate here; see v7 and D9.
+- `sensor: detection_state` and `text_sensor: detection_state`: the module's state 0 clear, 1 presence check,
+  2 presence, 3 absence check (minimal and standard frames both carry it), as in `ld2410s-dev-2-old`.
+- `sensor: target_gate`: the gate of the detected target from the standard frame (0 counts as gate 0 only in
+  states 2 and 3), `unknown` without standard output, as in `ld2410s-dev-2-old`.
+- No maximum, minimum or delta of the energy (dropped, D9).
 - **Module restart:** the module returns to minimal output after every restart (calibration, power dip). If
   `standard_output` is on and minimal frames arrive after init, run init again (it sends the output mode).
 - Docs: the switch, the energy sensors, the scale and how to compare them with the thresholds.
@@ -383,25 +389,7 @@ Branch `ld2410s-v6-manual-calibration`, on v5. Source: old `ld2410s-v7-manual-ca
   together with the trigger thresholds.
 - Docs: what each set does (wake-up, confirmation, hold, still person), units, valid range, flash wear.
 
-## 10. Version v7: detection state and target gate
-
-Branch `ld2410s-v7-energy-extended` (the name no longer fits the content; decision D10), on v6. Source:
-`ld2410s-dev-2-old`.
-
-Scope changed by the user on 6 Dec 2026: the extended energy (highest energy of the last second, `energy_min`,
-`energy_max`, `energy_delta`) is **dropped** and is not carried over. v7 holds only:
-
-- `sensor: detection_state` and `text_sensor: detection_state`: the module's state 0 clear, 1 presence check,
-  2 presence, 3 absence check (minimal and standard frames both carry it);
-- `sensor: target_gate`: the gate of the detected target from the standard frame (0 counts as gate 0 only in
-  states 2 and 3), `unknown` without standard output.
-
-Because `dev-2` ends equal to v7 ([§3.3](#33-dev-2)), the dropped sensors disappear from `dev-2` too. The Home
-Assistant "Gates" table on the "DS ESP32 LD2410S" view uses them (rows highest of the last second, change, max, min):
-after the `dev-2` rebuild that removes them, tell the user, and change the table only on the user's request
-([../claude.md](../claude.md) §7, `ha-dashboard-gates.py`).
-
-## 11. Device test after every version
+## 10. Device test after every version
 
 Device `esp32-829d5c` ([../claude.md](../claude.md) §6), local configuration in
 `doc/ld2410s/tools/work/ha-config/esphome/` (not committed), build with the venv of the worktree, **OTA only**
@@ -428,7 +416,7 @@ after the merge. For each, record in the report to the user:
 
 Report the results to the user and wait for the confirmation before the push.
 
-## 12. Pull requests
+## 11. Pull requests
 
 - Code PR to `esphome/esphome` `dev`, from `NovakIrs:<branch>`, title `[ld2410s] <summary>`, the repository's
   `.github/PULL_REQUEST_TEMPLATE.md` filled in completely (no section removed), the docs PR linked, the breaking
@@ -442,7 +430,7 @@ Report the results to the user and wait for the confirmation before the push.
 - Do not mention people with `@` in PR texts or comments; no internal labels; no AI attribution.
 - The device test results as a comment on the code PR.
 
-## 13. Separating the radar UART from the logger on the ESP32
+## 12. Separating the radar UART from the logger on the ESP32
 
 The user moves the radar later (6 Dec 2026); the warning in the documentation is mandatory from v2 on.
 
@@ -471,18 +459,18 @@ The ESP32 has three UARTs; give the radar its own:
 3. If rewiring is not possible: `logger: baud_rate: 0` stops the logger's own output on GPIO1, but not the boot ROM
    output, so the lock-up risk at every ESP reset stays.
 
-## 14. Open decisions
+## 13. Open decisions
 
 | # | Question | Status |
 | --- | --- | --- |
 | D1 | Firmware check | decided 5 Dec 2026: everything except exactly 1.1.1 gets reports only |
 | D2 | Short "no presence" after each configuration session | decided 6 Dec 2026: masked in v2 ([§5.11](#511-keep-presence-through-a-configuration-session)) |
-| D3 | How versions get into `dev-2` | decided 6 Dec 2026: rebuilt after every version, equal to v7 at the end ([§3.3](#33-dev-2)) |
+| D3 | How versions get into `dev-2` | decided 6 Dec 2026: rebuilt after every version, equal to v6 at the end ([§3.3](#33-dev-2)) |
 | D4 | Confirm and still calibration factors in v4 | decided 6 Dec 2026: not exposed, not written |
 | D5 | v5 energy | decided 6 Dec 2026: `energy_frame`, each new frame, repeats and 0 dB skipped |
 | D6 | v6 keys | decided 6 Dec 2026: `trigger_threshold`, `confirm_threshold`, `hold_threshold`, `still_threshold`, plus `wake_up_range_extension` in v6 |
-| D7 | v7 "max in 1 s" | decided 6 Dec 2026, then dropped the same day with D9 |
-| D9 | Extra sensors from `dev-2-old` | decided 6 Dec 2026: `detection_state` and `target_gate` in v7; `energy_delta`, max in 1 s, `energy_min`, `energy_max` dropped |
-| D10 | v7 branch name (it holds no energy any more), e.g. `ld2410s-v7-detection-state` | waiting for the user |
-| D11 | v5 key: `energy_frame` (the `dev-2` key) or plain `energy` now that no other energy sensor remains | waiting for the user |
-| D8 | Version numbering | decided 5 Dec 2026: v2–v7 without gaps |
+| D7 | "Max in 1 s" | decided 6 Dec 2026, then dropped the same day with D9 |
+| D9 | Extra sensors from `dev-2-old` | decided 6 Dec 2026: `detection_state` and `target_gate` in v5; `energy_delta`, max in 1 s, `energy_min`, `energy_max` dropped |
+| D10 | v7 | decided 6 Dec 2026: no v7; its content moved to v5, v6 is the last version |
+| D11 | v5 energy key | decided 6 Dec 2026: `energy` |
+| D8 | Version numbering | decided: v2–v6 without gaps |

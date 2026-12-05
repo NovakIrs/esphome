@@ -16,7 +16,7 @@ Contents:
 - [7. Version v4: automatic calibration](#7-version-v4-automatic-calibration)
 - [8. Version v5: standard mode](#8-version-v5-standard-mode)
 - [9. Version v6: manual calibration](#9-version-v6-manual-calibration)
-- [10. Version v7: extended energy](#10-version-v7-extended-energy)
+- [10. Version v7: detection state and target gate](#10-version-v7-detection-state-and-target-gate)
 - [11. Device test after every version](#11-device-test-after-every-version)
 - [12. Pull requests](#12-pull-requests)
 - [13. Separating the radar UART from the logger on the ESP32](#13-separating-the-radar-uart-from-the-logger-on-the-esp32)
@@ -34,7 +34,7 @@ request** to `esphome/esphome`, accompanied by **one pull request** to `esphome/
 | v4 | `ld2410s-v4-auto-calibration` | v3 | automatic calibration (`0x0009`) |
 | v5 | `ld2410s-v5-standard-mode` | v4 | standard output, only the plain energy of each gate as the module reports it |
 | v6 | `ld2410s-v6-manual-calibration` | v5 | manual calibration: all four threshold sets per gate |
-| v7 | `ld2410s-v7-energy-extended` | v6 | extended energy: maximum of the last second, minimum, maximum |
+| v7 | `ld2410s-v7-energy-extended` (name open, D10) | v6 | detection state and target gate |
 
 Rules (from the user, 5 Dec 2026):
 
@@ -383,16 +383,23 @@ Branch `ld2410s-v6-manual-calibration`, on v5. Source: old `ld2410s-v7-manual-ca
   together with the trigger thresholds.
 - Docs: what each set does (wake-up, confirmation, hold, still person), units, valid range, flash wear.
 
-## 10. Version v7: extended energy
+## 10. Version v7: detection state and target gate
 
-Branch `ld2410s-v7-energy-extended`, on v6. Source: old `ld2410s-v8-limits`, `dev-2` (`USE_LD2410S_ENERGY_LIMITS`) and
-[min-max.md](min-max.md).
+Branch `ld2410s-v7-energy-extended` (the name no longer fits the content; decision D10), on v6. Source:
+`ld2410s-dev-2-old`.
 
-- Per gate: the highest energy of the last second, `energy_min` and `energy_max` (quietest peak and strongest
-  sustained level), skipping raw zeros and **repeated reports** (`ld2410s-dev-2-old` still counts repeats in the
-  min/max history; fix that here).
-- Keys as in `dev-2` (user, 6 Dec 2026): `energy` = the highest energy of the last second, an **additional** sensor
-  next to the v5 `energy_frame`; `energy_min`, `energy_max`.
+Scope changed by the user on 6 Dec 2026: the extended energy (highest energy of the last second, `energy_min`,
+`energy_max`, `energy_delta`) is **dropped** and is not carried over. v7 holds only:
+
+- `sensor: detection_state` and `text_sensor: detection_state`: the module's state 0 clear, 1 presence check,
+  2 presence, 3 absence check (minimal and standard frames both carry it);
+- `sensor: target_gate`: the gate of the detected target from the standard frame (0 counts as gate 0 only in
+  states 2 and 3), `unknown` without standard output.
+
+Because `dev-2` ends equal to v7 ([§3.3](#33-dev-2)), the dropped sensors disappear from `dev-2` too. The Home
+Assistant "Gates" table on the "DS ESP32 LD2410S" view uses them (rows highest of the last second, change, max, min):
+after the `dev-2` rebuild that removes them, tell the user, and change the table only on the user's request
+([../claude.md](../claude.md) §7, `ha-dashboard-gates.py`).
 
 ## 11. Device test after every version
 
@@ -474,6 +481,8 @@ The ESP32 has three UARTs; give the radar its own:
 | D4 | Confirm and still calibration factors in v4 | decided 6 Dec 2026: not exposed, not written |
 | D5 | v5 energy | decided 6 Dec 2026: `energy_frame`, each new frame, repeats and 0 dB skipped |
 | D6 | v6 keys | decided 6 Dec 2026: `trigger_threshold`, `confirm_threshold`, `hold_threshold`, `still_threshold`, plus `wake_up_range_extension` in v6 |
-| D7 | v7 "max in 1 s" | decided 6 Dec 2026: additional sensor `energy`, keys as in `dev-2` |
-| D9 | `energy_delta`, `detection_state` (sensor and text sensor) and `target_gate` from `dev-2-old`: drop or add to v7? (`dev-2` ends equal to v7, so "only on `dev-2`" is not possible) | waiting for the user |
+| D7 | v7 "max in 1 s" | decided 6 Dec 2026, then dropped the same day with D9 |
+| D9 | Extra sensors from `dev-2-old` | decided 6 Dec 2026: `detection_state` and `target_gate` in v7; `energy_delta`, max in 1 s, `energy_min`, `energy_max` dropped |
+| D10 | v7 branch name (it holds no energy any more), e.g. `ld2410s-v7-detection-state` | waiting for the user |
+| D11 | v5 key: `energy_frame` (the `dev-2` key) or plain `energy` now that no other energy sensor remains | waiting for the user |
 | D8 | Version numbering | decided 5 Dec 2026: v2–v7 without gaps |

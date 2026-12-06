@@ -95,7 +95,7 @@ unclear: Operation Guide §3.5.4 suggested `10^(dB/10)` on the wire; v2 wrote pl
 
 ## 7. Differences between the current dev code and the documentation
 
-Fixed in v3 of the new chain ([ld2410s-plan.md §5.3](ld2410s-plan.md#53-number-ranges-the-module-accepts): farthest gate 0.7–11.2 m,
+Fixed in v3 of the new chain ([ld2410s-plan.md §7.1.3](ld2410s-plan.md#713-number-ranges-the-module-accepts): farthest gate 0.7–11.2 m,
 nearest gate 0–10.5 m, `no_delay` 10–120 s).
 
 | Parameter | Documentation (Protocol Table 2-2) | dev `number.py` |
@@ -135,7 +135,7 @@ Module with firmware 1.1.1 on `esp32-829d5c`, code from branch `ld2410s-dev-2` (
 1. How the module compares energy with the threshold (point 6 above); test with a person in front of the radar
    (still open, [../claude.md](../claude.md) §8 point 1).
 2. Answered: the module checks no range; factors and scan time are limited by the component in v5
-   ([ld2410s.md §2.8](ld2410s.md#28-calibration), [ld2410s-plan.md §7](ld2410s-plan.md#7-version-v5-automatic-calibration)).
+   ([ld2410s.md §2.8](ld2410s.md#28-calibration), [ld2410s-plan.md §7.3](ld2410s-plan.md#73-v5-automatic-calibration)).
 3. Answered: thresholds are 0–255 on the wire, a calibration gives at most about 93 dB + factor
    ([ld2410s.md §2.5](ld2410s.md#25-thresholds)); the v7 numbers cover up to 103 dB.
 4. Answered: no, the output mode is lost on every module restart

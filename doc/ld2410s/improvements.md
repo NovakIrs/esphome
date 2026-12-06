@@ -63,8 +63,8 @@ All 13 stored parameters (all but the state lock) are written by the factory res
 
 ## 1. Where each item went
 
-The details of each item are in the version section of [ld2410s-plan.md](ld2410s-plan.md) (v3 §5, v4 §6, v5 §7,
-v6 §8, v7 §9, v8 §10).
+The details of each item are in the version section of [ld2410s-plan.md](ld2410s-plan.md) (v3 §7.1, v4 §7.2, v5 §7.3,
+v6 §7.4, v7 §7.5, v8 §7.6).
 
 | Label | Item | Version |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ v6 §8, v7 §9, v8 §10).
 | K5 | short "no presence" after every configuration session | v3 (masked for the component's own sessions) |
 | K6 | threshold writes wear the flash | v7 (only changed gates of changed sets, merged over ~1 s) |
 | K7 | energy sensor of a gate that only gives 0 | v6 (`unknown` after 3 zero frames, D17) |
-| R1 | locked-up module, no watchdog | v3: error after 4 failed inits; power switch: plan §15.1 (later, D20) |
+| R1 | locked-up module, no watchdog | v3: error after 4 failed inits; power switch: plan §9.1 (later, D20) |
 | R2 | error text on the UART | v3 (logged once) |
 | R3 | wake-up acknowledgement of `0xFF` | v3 (resend, test) |
 | R3a | first session after a module restart drops out | v3 (resend on the wake-up acknowledgement), v5 (after calibration) |
@@ -86,17 +86,17 @@ v6 §8, v7 §9, v8 §10).
 | F2 | confirm and still calibration factors | v8 option (not in v5, D4) |
 | F3 | absence check length | v8 |
 | F4 | wake-up range extension | v7 |
-| F5 | engineering report (type 2) | plan §15.2 (later) |
+| F5 | engineering report (type 2) | plan §9.2 (later) |
 | F6 | target gate from the standard report | v6 (`target_gate`) |
 | F7 | serial number | v8 option |
-| — | state lock as a test action | plan §15.3 (later) |
+| — | state lock as a test action | plan §9.3 (later) |
 | F8 | factory reset of all 13 parameters | v4 |
 | §6 (old) | user documentation points | the "Docs" items of v3 (no-presence time, mounting), v5 (calibration), v6 (energy scale, gate stuck at 0), v7 (thresholds, flash wear) |
 | §8 (old) | device checks | the device tests of v3 (range order), v5 (calibration end, OTA during a scan), v6 (energy after a calibration), v7 (thresholds); K3 (distance frequency above status) is no longer needed, since v3 refuses that setting |
 
 ## 2. Not planned yet
 
-What the analysis proposed and neither a version nor [ld2410s-plan.md §15](ld2410s-plan.md#15-for-later-consideration) (for later
+What the analysis proposed and neither a version nor [ld2410s-plan.md §9](ld2410s-plan.md#9-for-later-consideration) (for later
 consideration) takes.
 
 | # | Item | What the user would get | Size and risk |

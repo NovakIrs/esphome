@@ -1,5 +1,9 @@
 # ld2410s issue & task tracker
 
+> **Historical (6 Dec 2026).** This tracker of Aug 2026 belongs to PRs #10452 (v1) and #8486 (v2), both merged in Oct 2026; the component code has been rewritten upstream since. It is kept as history; the current work is in
+> [ld2410s-plan.md](../ld2410s-plan.md) (v3–v8), and what is still open from the analysis is in
+> [improvements.md §2](../improvements.md#2-not-planned-yet).
+
 Nomenclature: **v1** = PR [#10452](https://github.com/esphome/esphome/pull/10452) / branch `ld2410s_v1`. **v2** = PR [#8486](https://github.com/esphome/esphome/pull/8486) / branch `ld2410s`. See `esphome-history.md` for full background. **v2 is live, used by real people — its items are its own backlog, not just "candidates to backport."**
 
 All file:line references are current as of this document (verified via `git show`/`git diff`, no working-tree changes made to v2 this session). Scope for all work below: only `esphome/components/ld2410s/` and `tests/components/ld2410s/`, on these two branches.

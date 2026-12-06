@@ -1,7 +1,8 @@
 # Instructions for Claude sessions — ld2410s (state as of 6 Dec 2026)
 
 Read this file first, then [ld2410s/README.md](ld2410s/README.md), [ld2410s/ld2410s.md](ld2410s/ld2410s.md) (the
-module reference), [ld2410s/plan.md](ld2410s/plan.md) (§0 status), [ld2410s/improvements.md](ld2410s/improvements.md)
+module reference), [ld2410s/ld2410s-plan.md](ld2410s/ld2410s-plan.md) (the plan of versions v3–v8),
+[ld2410s/improvements.md](ld2410s/improvements.md)
 and [ld2410s/calibration.md](ld2410s/calibration.md) (component bugs and proposals),
 [ld2410s/analysis.md](ld2410s/analysis.md) (§8 results from the hardware) and [ld2410s/hardware.md](ld2410s/hardware.md). The older tracking files ([ld2410s/tracking/](ld2410s/tracking/)) describe
 the state from August 2026, before the merge, and serve only as history.
@@ -58,10 +59,10 @@ Main checkout: `/home/novaki/Dev/git/github/NovakIRs/esphome` (on `ld2410s-doc`)
 | Branch | Local | `origin` | Content |
 | --- | --- | --- | --- |
 | `ld2410s-doc` | — | pushed | documentation, tools (`doc/`) |
-| `ld2410s-dev-2` | `259fa7f0bf` (tag `ld2410s-dev-2-old`) | `dc9a86271d` (not pushed since) | old features: v3 + v4 + v6 + v7 + v5 + v8, plus all four threshold tables, wake-up range extension, `energy_frame`/`energy_delta`, detection state, target gate |
-| `ld2410s-v2-general-improvements` | `884448b9ff` (upstream `dev`) | — | first version of the new chain ([ld2410s/ld2410s-plan.md](ld2410s/ld2410s-plan.md)) |
+| `ld2410s-dev-2` | `160543f6bb` (rebuilt on v3 before its last fixes; old state: tag `ld2410s-dev-2-old` `259fa7f0bf`) | `dc9a86271d` (not pushed since) | old features: v3 + v4 + v6 + v7 + v5 + v8, plus all four threshold tables, wake-up range extension, `energy_frame`/`energy_delta`, detection state, target gate |
+| `ld2410s-v3-general-improvements` | `7d373012a3` (worktree `../esphome-ld2410s-v2-general-improvements`) | pushed; draft PRs esphome/esphome#23853 and esphome/esphome.io#8374 (they replace the closed #23852 and #8373, closed when the branch was renamed from `ld2410s-v2-general-improvements`) | v3, the first version of the new chain ([ld2410s/ld2410s-plan.md](ld2410s/ld2410s-plan.md)) |
 
-6 Dec 2026: the new chain v2–v6 of [ld2410s/ld2410s-plan.md](ld2410s/ld2410s-plan.md) replaces the old model
+6 Dec 2026: the new chain v3–v7 of [ld2410s/ld2410s-plan.md](ld2410s/ld2410s-plan.md) replaces the old model
 (feature branches generated from `dev-2` with `split.py`). The old branches `ld2410s-v3-fw-check` …
 `ld2410s-v8-limits` and their worktrees were deleted locally and on `origin`; local `ld2410s_v1` was deleted too
 (`origin/ld2410s_v1`, `origin/ld2410s` and `origin/ld2410s_dev` stay). v3 is in the history of
@@ -192,12 +193,13 @@ Factory reset, calibration and thresholds work only on firmware ≥ 1.1.1 (`firm
 1. Detection test with a person in front of the radar (§5): confirm the firmware dB scale (the moment presence
    switches on compared with energy and threshold) and why gates 2–15 are now above the factory thresholds with no
    person.
-2. PRs: follow [ld2410s/ld2410s-plan.md](ld2410s/ld2410s-plan.md) (v2–v6, one code PR and one docs PR each,
-   drafts). `gh` is in `~/.local/bin/gh`; the user must run `gh auth login` once before the first PR.
+2. PRs: follow [ld2410s/ld2410s-plan.md](ld2410s/ld2410s-plan.md) (v3–v7; v1 = esphome/esphome#10452 and
+   v2 = esphome/esphome#8486 are merged; one code PR and one docs PR each, drafts). `gh` is in `~/.local/bin/gh`
+   and logged in.
 3. Done 6 Dec 2026: the 5 Dec work plus the fixes of three code reviews committed on `dev-2` (`259fa7f0bf`, tag
    `ld2410s-dev-2-old`): unit 47, build 4/4, integration 3/3; flashed over OTA and checked on the device (all values
    read, a two-table gate 15 write in one session and no empty session after it, values restored). `dev-2` is not
-   pushed; it is rebuilt after v2 (plan §3.3).
+   pushed; it is rebuilt after v3 is pushed (plan §3.3, D16).
 4. Cause of the module's occasional silence (§5).
 5. BMP280 NA on the test device (not ld2410s).
 6. Gate 0: until 21:38 UTC on 1 Dec 2026 energy 58–64 dB (old scale, with zeros in between), since then the module
@@ -205,12 +207,13 @@ Factory reset, calibration and thresholds work only on firmware ≥ 1.1.1 (`firm
    (End config `0xFE` resets the MTI background) do not help. Hypothesis from the firmware analysis: MTI
    `(int16)(x − bg)` gives an exact 0 when the input is saturated (strong reflection < 0.7 m); check: move objects in
    front of the radar, switch off power to the radar.
-7. The `energy` sensor keeps the old value when only raw zeros arrive in the window (it is published only when the
-   maximum is ≠ 0); proposal: `unknown` for such a window — waiting for the user's decision.
-8. Component bugs found by the firmware analysis, not fixed yet: calibration E1–E9
-   ([calibration.md §3.2](ld2410s/calibration.md#32-esphome-component-dev-2-dc9a86271d); E1 = standard output is
-   not restored after calibration, high priority) and K1–K7, robustness R1–R6 and hidden features F1–F8
-   ([improvements.md](ld2410s/improvements.md), suggested order in §7).
+7. Decided 6 Dec 2026: a gate whose energy stays at 0 gets `unknown` after 3 zero frames (v6, D17 in
+   [ld2410s/ld2410s-plan.md](ld2410s/ld2410s-plan.md)).
+8. Component bugs and proposals from the firmware analysis (calibration E1–E9, K1–K7, R1–R6, F1–F8) are taken by
+   versions v3–v8 of [ld2410s/ld2410s-plan.md](ld2410s/ld2410s-plan.md); the label index is in
+   [improvements.md §1](ld2410s/improvements.md#1-where-each-item-went) and
+   [calibration.md §3.2](ld2410s/calibration.md#32-esphome-component-dev-2-dc9a86271d), what no version takes in
+   [improvements.md §2](ld2410s/improvements.md#2-not-planned-yet).
 9. Fixed on 1 Dec 2026 (v6, pushed): `standard_output` was not restored after a restart (`ApplySwitch` has no
    `setup()`, and the hub had no pointer to the switch, so nobody called `restore()`). Now `SUB_SWITCH(standard_output)`
    and `restore(false)` before the first init sequence in `loop()`; checked on the device (on → OTA → stayed on).

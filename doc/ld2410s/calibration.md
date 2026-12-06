@@ -50,11 +50,11 @@ Validation in `button.py:28-35` [C]. The ranges do not match what the firmware c
  ESPHome                                   LD2410S
    │ FF 00 01 00  (config on) ───────────────▶│ stops the radar, config mode
    │◀─────────────────────── FF 01 ACK ───────│
-   │ 09 00 p3 p8 p13 ────────────────────────▶│ p3, p8, p13 to RAM, report type = 3
+   │ 09 00 trig hold scan ───────────────────▶│ factors and scan time to RAM, report type = 3
    │◀─────────────────────── 09 01 00 00 ─────│ plain ACK (no progress in it)
    │ FE 00 (config off) ─────────────────────▶│ type 3 → calibration start (0x0800BB38)
    │◀─────────────────────── FE 01 ACK ───────│
-   │◀──── F4..F1 03 00 03 pp pp F8..F5 ───────│ progress frame every ≈ 238–260 ms
+   │◀──── F4..F1 03 00 03 pp pp F8..F5 ───────│ progress frame every ≈ 254 ms
    │              ...                         │ (no presence frames during the scan)
    │◀──── progress 100 % ─────────────────────│ thresholds computed, saved to flash,
    │                                          │ 10 ms pause, SYSRESETREQ
@@ -91,44 +91,37 @@ documents.
 | F1 | A config command sent within ≈ 1 s after the 100 % frame gets no answer, and the module stays silent until power off | §2.8 (after the 100 % report), §4.4 L13 |
 | F2 | Calibration ends with a reset and drops the output mode to minimal | §2.8, §4.4 L14 |
 | F3 | Every movement during the scan sets the thresholds of those gates to that movement + factor (insensitive gates) | §2.8 (before) |
-| F4 | An empty gate gets 40–41 dB + factor, at random, higher than the factory far-gate values | §2.8 (results) |
+| F4 | An empty gate gets 40 or 41 dB + factor from a fixed pseudo-random sequence (the same after every restart), higher than the factory far-gate values | §2.8 (results) |
 | F5 | `dB + factor` above 255 wraps (e.g. 60 + 200 = 4 dB: the gate triggers on anything) | §2.8 (limits) |
 | F6 | A factor above 255 is silently cut to its low byte (256 → 0) | §2.8 (limits) |
-| F7 | Scan time below 6 s: no maxima are collected, all gates get the random 40–41 dB + factor | §2.8 (limits) |
-| F8 | Scan time 0: division by zero in the progress, calibration ends on the first frame with random thresholds | §2.8 (limits) |
+| F7 | Scan time below 6 s: no maxima are collected, all gates get 40 or 41 dB + factor [HW: 5 s scan] | §2.8 (limits) |
+| F8 | Scan time 0: calibration ends on the first frame (progress is a float division by 0, no crash), gates as in F7 | §2.8 (limits) |
 | F9 | Scan time ≥ 16 384 s: calibration never ends, progress wraps | §2.8 (limits) |
-| F10 | 0x74 and 0x78 factors (p4, p9) and the p7 reset period cannot be given with 0x09 | §2.8 (what the host must do) |
+| F10 | The confirm and still factors (0x04, 0x09) and the absence check length (0x07, reset period of the still measurement) cannot be given with 0x09 | §2.8 (what the host must do) |
 | F11 | An aborted calibration leaves its maxima in RAM; a second calibration in the same power-on cycle starts from them | §2.8 (other facts) |
 | F12 | Any byte sent during the scan wakes the module into config mode and stops the radar; 0x7A + 0xFE then cancels the scan without changing thresholds | §2.8 (during) |
-| F13 | The scan takes ≈ 95 % of the set time | §2.8 (sequence) |
+| F13 | The scan takes slightly more than the set time (≈ 102 %, ≈ 254 ms per frame) [HW] | §2.8 (sequence) |
 | F14 | Every calibration erases and writes 7 flash pages | §2.8, §2.9 |
-| F15 | Hold (0x76) is always trigger (0x72) − (p3 − p8); with the factory factors exactly 1 dB below trigger | §2.8 (results) |
+| F15 | Hold (0x76) is trigger (0x72) − (trigger factor − hold factor); with the factory factors exactly 1 dB below trigger. On the test module only on gates 2–15 [HW] | §2.8 (results) |
+| F16 | The test module's calibration does not match the published image on gates 0–3 and swaps the empty-gate values of confirm and still [HW] | §2.8 |
+| F17 | The first configuration session after the restart that ends calibration drops out right after its first ACK [HW] | §4.1.4 |
 
 ### 3.2. ESPHome component (dev-2 `dc9a86271d`)
 
-| # | Problem | Where [C] | Effect | Proposed fix |
-| --- | --- | --- | --- | --- |
-| E1 | **Standard output is not restored after calibration.** The module comes back in minimal output (F2), but `finish_calibration_()` only re-reads thresholds; `standard_output_` stays true and `WORK_OUTPUT_MODE` is never queued. No link timeout happens either, because minimal frames keep arriving | `ld2410s.cpp:390`; `WORK_OUTPUT_MODE` is requested only from `set_standard_output()` (`:402`) | With `standard_output` on, the gate energy sensors (and v8 limits) stop updating after a calibration until the switch is toggled or the ESP restarts; the switch still shows on | In `finish_calibration_()`, also request `WORK_OUTPUT_MODE` when standard output is on (or add 0x7A to the re-read sequence) |
-| E2 | Validation lets through values the firmware cannot use: factors up to 65535 (F5, F6), scan time 1–5 s (F7) and ≥ 16 384 s (F9) | `button.py:28-35` | Wrong thresholds without a warning; with ≥ 16 384 s the scan never ends and `calibrating_` blocks every other command until the ESP restarts | Factors 0–10 (or at most 0–160 so 93 + factor ≤ 255), scan time 10–600 s, as the HLK tool |
-| E3 | Factor 0 is refused although the firmware accepts it | `button.py:28-29` (`min=1`) | A user cannot set threshold = measured maximum | `min=0` |
-| E4 | After an ESP reboot during a scan the init sequence can send `FF` before the first progress frame is parsed, which stops the scan (F12); the guard in `run_sequence_` only holds once `calibrating_` is set | `ld2410s.cpp:239` then `:515` | Scan cancelled; possible but not seen on the device | Wait for one data frame (or ≈ 500 ms of RX) before the first init command |
-| E5 | 0x74 and 0x78 change with every calibration, but the component neither reads nor shows them | `THRESHOLDS_READ_SEQUENCE` reads 0x73/0x77 only | The user sees only half of the result; a later factory reset restores them | Optional: log 0x75/0x79 after the scan; how to show them: [section 6](#6-exposing-the-four-threshold-arrays-in-esphome) |
-| E6 | The factory reset restores all four threshold arrays (trigger, confirm, hold, still) and six parameters, but not p3, p4, p7, p8, p9, p13 | `FACTORY_RESET_SEQUENCE`, `PARAMETER_KEYS` | Values set by the HLK tool or an earlier 0x09 stay; only p4, p9, p7 affect a later calibration | Optional: add them to the 0x70 write of the factory reset |
-| E7 | Comment says the module "leaves configuration mode" after 0x09; in the firmware the scan starts on the `FE` the component sends | `ld2410s.cpp:123-124` | None (the sequence is right) | Fix the comment |
-| E8 | If the 100 % frame is lost, the end is detected only by the 10 s silence and logged as "progress stopped at 99 %" although the scan finished | `ld2410s.cpp:221-224` | Misleading warning only; thresholds are still re-read | Accept, or log at info level when the module came back with minimal frames |
-| E9 | Threshold numbers are limited to 10–100 dB; a calibrated value above 100 (only with factors > 7) is shown but cannot be set back by the slider | `number.py:40` | Minor | None needed if E2 limits the factors |
+The bugs found in the calibration code of `dev-2` are taken by versions of [ld2410s-plan.md](ld2410s-plan.md), with
+their details there (status 6 Dec 2026):
 
-Already fixed in dev-2 (kept here because they were real):
-
-- The 5 s settle after 100 % (F1) — found on hardware, `CALIBRATION_SETTLE_MS`.
-- Thresholds not updated in HA after calibration until a restart (PR #8486 field report) — fixed by the re-read in
-  `finish_calibration_()`.
-- Time checks counted from `last_progress_at_ = 0` blocked work after boot and after the 32-bit counter wrapped
-  (doc/claude.md §9); the check now runs only while `calibrating_`.
-- Guards described in the v5 commit (`7cb3a86e42`): a second press, a late 100 % frame and the link timeout cannot
-  start anything during the scan, and threshold edits are refused; covered by the unit tests
-  `CalibrationWaitsForTheScan`, `CalibrationDoublePressRunsOnce`, `ThresholdEditDuringCalibrationIsRefused`
-  (`tests/components/ld2410s/ld2410s_parameter_write.cpp`).
+| # | Problem | Version |
+| --- | --- | --- |
+| E1 | standard output not restored after calibration (F2) | v5 (whole init after calibration), v6 (output mode set again) |
+| E2 | factors and scan time not limited (F5–F9) | v5 (factors 0–10, scan time 10–600 s) |
+| E3 | factor 0 refused | v5 |
+| E4 | an ESP restart during a scan can stop it (F12) | v5 |
+| E5 | `0x74` and `0x78` not read after a calibration | v7 (all four sets read back) |
+| E6 | factory reset leaves the calibration factors, absence check length and scan time | v4 (all 13 parameters) |
+| E7 | wrong comment on when the scan starts | v5 |
+| E8 | a lost 100 % frame logged as stopped at 99 % | v5 |
+| E9 | threshold numbers limited to 100 dB | v7 (range up to 103 dB) |
 
 ## 4. Recommendations
 
@@ -140,25 +133,27 @@ For users:
 3. Use 60–120 s. Do not calibrate from an automation (flash wear, F14).
 4. After calibration, check trigger/hold in the gate numbers; lower far gates that got 42–43 dB if they must detect
    (F4).
-5. With `standard_output` on, toggle the switch after calibration until E1 is fixed.
+5. With `standard_output` on, toggle the switch after calibration until E1 is fixed (v5, v6).
 
-For the component (in this order of value): E1, E2 + E3, E4; E5–E9 are optional.
+For the component: see [§3.2](#32-esphome-component-dev-2-dc9a86271d).
 
 ## 5. Open questions and checks on a device
 
+The device checks for the component (output mode after calibration, an ESP restart during a scan, re-reading after
+calibration) are in the device tests of v5 and v6 of [ld2410s-plan.md](ld2410s-plan.md); the questions below are
+about the module.
+
 1. Lockup after 100 % (F1): send one `FF` at +0.1 s, +1 s, +3 s, +4 s after the 100 % frame and see which windows
    lock the module; confirms or rejects the bootloader hypothesis.
-2. Output mode after calibration (F2, E1): with `standard_output` on, run a 30 s scan and check the VV log for
-   standard vs. minimal frames afterwards.
-3. Empty gates (F4): after a scan in an empty room, read 0x73/0x77 and look for 42/43 and 41/42 dB on the far gates.
+3. Empty gates (F4): done with a 5 s scan [HW, hardware.md 3–4 Dec 2026]: trigger 42/43 and hold 41/42 on gates 4–15 as
+   the code predicts; gates 0–3 differ (F16).
 4. The [HW] values trigger 100… / hold 94 on all gates (analysis §8.5) do not fit the formula (maximum ≈ 93 dB + factor,
    hold = trigger − 1). Either an earlier tool used large factors, or the formula/energy range is wrong. Run a scan
    with known factors and compare.
 5. Scan time limits (F7, F9) and factor wrap (F5) are static findings; a 3 s scan and a factor 200 scan on the test
    device would confirm them cheaply (restore afterwards with the factory reset button).
-6. ESP reboot during a scan (E4): OTA in the middle of a 120 s scan and check whether the scan completes.
 7. Background speed of `E_A` (hypothesis, not checked): during the scan the k = 3 background of `E_A` adapts at
-   ≈ 4.2 frames/s (time constant ≈ 1.9 s), but in state 0 the same filter runs at 0.5 Hz (≈ 16 s). Slow changes in
+   ≈ 3.9 frames/s (time constant ≈ 2 s), but in state 0 the same filter runs at 0.5 Hz (≈ 16 s). Slow changes in
    the scene (drift, a curtain) leave a larger residue in state 0 than during the scan, so a calibrated 0x72 may be
    lower than state 0 needs and give false triggers. Check: after a scan in an empty room, watch the reported state
    with report type 2 for false 0 → 1 transitions and compare the energies in state 0 with 0x72.
@@ -168,9 +163,11 @@ For the component (in this order of value): E1, E2 + E3, E4; E5–E9 are optiona
 
 ## 6. Exposing the four threshold arrays in ESPHome
 
-Status: discussion only (3 Dec 2026); no option is chosen and nothing is implemented. Calibration writes all four
-arrays ([ld2410s.md §2.8](ld2410s.md#28-calibration)), but the component shows only two of them (E5 in
-[section 3.2](#32-esphome-component-dev-2-dc9a86271d)).
+Status: **implemented on 5 Dec 2026 in dev-2 (uncommitted), option a** (one `number` per gate and array) with the
+keys `trigger_threshold`, `confirm_threshold`, `hold_threshold` and `still_threshold` (still only `gate_0` …
+`gate_7`). Init and the read after calibration read all four arrays; an edit writes only the arrays and gates that
+changed, so one edit is one command and one flash erase. Sections 6.1–6.4 below are the discussion before the
+decision; 6.1 describes the state before it.
 
 ### 6.1. Current state [C]
 
@@ -194,7 +191,7 @@ follow the same rule. What each threshold does is described in [ld2410s.md §2.4
 | Array | What the threshold does | Proposed key | Key in improvements.md F1 |
 | --- | --- | --- | --- |
 | 0x72 | state 0 → 1: first movement | `trigger_threshold` | — |
-| 0x74 | state 1 → 2: confirms the movement within ≈ 5.7 s, otherwise back to 0 (filters noise spikes) | `confirm_threshold` | `check_threshold` |
+| 0x74 | state 1 → 2: confirms the movement within 23 frames (≈ 6 s), otherwise back to 0 (filters noise spikes) | `confirm_threshold` | `check_threshold` |
 | 0x76 | state 2: every hit restarts the hold timer | `hold_threshold` | — |
 | 0x78 | state 3 → 2: after the hold timer runs out, looks for a still person (16-frame average) | `still_threshold` | `countdown_threshold` |
 

@@ -1,6 +1,8 @@
 # ld2410s — what to improve in the ESPHome component after the analysis of firmware 1.1.1
 
-Status: 2 Dec 2026. The code was read on branch `ld2410s-dev-2`, commit `dc9a86271d` (v3 + v4 + v6 + v7 + v5 + v8).
+Status: 6 Dec 2026. The findings were made on branch `ld2410s-dev-2`, commit `dc9a86271d`. Everything that a version
+of [ld2410s-plan.md](ld2410s-plan.md) takes was moved there, with its details; this file keeps the labels with the
+version that takes each one ([§1](#1-where-each-item-went)), and what no version takes yet ([§2](#2-not-planned-yet)).
 The findings about the module come from [ld2410s.md](ld2410s.md) and from checks on the device `esp32-829d5c`
 ([firmware/CLAUDE.md](firmware/CLAUDE.md), "Verified on hardware").
 
@@ -19,7 +21,7 @@ are now:
 | O1–O14 | [firmware analysis §19](firmware/LD2410S-firmware-analysis.md#19-open-questions-and-checks-on-a-device) (same numbers) |
 | firmware §3.x, §4.x, §5.x, §6.x, §7.x | ld2410s.md §4.1–4.2, §4.3, §2.2–2.5, §2.8, §5 |
 
-R1–R6 in [section 3](#3-robustness-against-module-defects) are this file's own labels.
+K1–K7, R1–R6 and F1–F8 in [§1](#1-where-each-item-went) are this file's own labels.
 
 Reliability labels:
 
@@ -29,188 +31,86 @@ Reliability labels:
 
 Contents:
 
-- [0. Module parameters p0–p13](#0-module-parameters-p0p13)
-- [1. Already done](#1-already-done)
-- [2. Bugs in the component](#2-bugs-in-the-component)
-- [3. Robustness against module defects](#3-robustness-against-module-defects)
-- [4. Hidden module features worth exposing](#4-hidden-module-features-worth-exposing)
-- [5. What not to use](#5-what-not-to-use)
-- [6. User documentation (esphome.io)](#6-user-documentation-esphomeio)
-- [7. Suggested order](#7-suggested-order)
-- [8. Device checks before implementation](#8-device-checks-before-implementation)
+- [0. Module parameters](#0-module-parameters)
+- [1. Where each item went](#1-where-each-item-went)
+- [2. Not planned yet](#2-not-planned-yet)
+- [3. What not to use](#3-what-not-to-use)
 
-## 0. Module parameters p0–p13
+## 0. Module parameters
 
-Names, meaning, factory values and valid ranges: [ld2410s.md §2.6](ld2410s.md#26-configuration-parameters). `pN` below is
-the parameter with word `N` in `0x70`/`0x71`.
+Names, meaning, factory values and valid ranges: [ld2410s.md §2.6](ld2410s.md#26-configuration-parameters). This
+document names the parameters as there; the old labels `p0`–`p13` (word `N` in `0x70`/`0x71`) still appear in older
+notes and in the tracking files.
 
-| Label | Word | Name (ld2410s.md) | In the component |
+| Label | Word | Name (ld2410s.md) | In the component (version of the plan) |
 | --- | --- | --- | --- |
-| p0 | 0x00 | state lock | — |
-| p1 | 0x01 | wake-up range extension | — |
-| p2 | 0x02 | status reporting frequency | `status_reporting_frequency` |
-| p3 | 0x03 | trigger calibration factor | `trigger_factor` (through `0x09`) |
-| p4 | 0x04 | confirm calibration factor | — |
-| p5 | 0x05 | farthest gate | `max_distance` |
-| p6 | 0x06 | no-presence time | `no_delay` |
-| p7 | 0x07 | absence check length | — |
-| p8 | 0x08 | hold calibration factor | `hold_factor` (through `0x09`) |
-| p9 | 0x09 | still calibration factor | — |
-| p10 | 0x0A | nearest gate | `min_distance` |
-| p11 | 0x0B | response speed | `response_speed` |
-| p12 | 0x0C | distance reporting frequency | `distance_reporting_frequency` |
-| p13 | 0x0D | calibration scan time | `scan_time` (through `0x09`) |
+| p0 | 0x00 | state lock | not exposed; locked states in reports are read as 0–3 (v6, D18) |
+| p1 | 0x01 | wake-up range extension | `wake_up_range_extension` (v7) |
+| p2 | 0x02 | status reporting frequency | `status_reporting_frequency` (v2, checks v3) |
+| p3 | 0x03 | trigger calibration factor | `trigger_factor` (through `0x09`, v5) |
+| p4 | 0x04 | confirm calibration factor | — (v8 option) |
+| p5 | 0x05 | farthest gate | `max_distance` (v1/v2, order and checks v3) |
+| p6 | 0x06 | no-presence time | `no_delay` (v2, range v3) |
+| p7 | 0x07 | absence check length | `absence_check_time` (v8) |
+| p8 | 0x08 | hold calibration factor | `hold_factor` (through `0x09`, v5) |
+| p9 | 0x09 | still calibration factor | — (v8 option) |
+| p10 | 0x0A | nearest gate | `min_distance` (v1/v2, order and checks v3) |
+| p11 | 0x0B | response speed | `response_speed` (v2) |
+| p12 | 0x0C | distance reporting frequency | `distance_reporting_frequency` (v2, checks v3) |
+| p13 | 0x0D | calibration scan time | `number: scan_time` (sent with `0x09`, v5) |
 
-## 1. Already done
+All 13 stored parameters (all but the state lock) are written by the factory reset (v4).
 
-| What | Branch | Basis |
+## 1. Where each item went
+
+The details of each item are in the version section of [ld2410s-plan.md](ld2410s-plan.md) (v3 §5, v4 §6, v5 §7,
+v6 §8, v7 §9, v8 §10).
+
+| Label | Item | Version |
 | --- | --- | --- |
-| The firmware version is always read; thresholds, calibration and factory reset only on ≥ 1.1.1 | v3 | older firmware has different threshold commands (R14) |
-| Energy in dB on the firmware scale: `20·log10(v/100 + 0.001)` | v6, v8 | R19, firmware §5.2 |
-| Factory reset writes the parameters and **all four** threshold sets in one config session | v4 | firmware §7.3 (method 2), device (all four sets read after the reset) |
-| Raw energy 0 does not go into `energy_min`/`energy_max` | v8 | the first frame after a state change is all zeros (firmware §5.2) |
-| One command in flight, 300 ms pause after the ACK, a sequence always starts with `0xFF` and ends with `0xFE`, a read has at most 16 keys | v3+ | D2, D3, D4, D7; code: `ld2410s.cpp:141` |
-| `standard_output` is restored after an ESP restart | v6 | code |
+| K1 | standard output lost after calibration | v5 (whole init after calibration), v6 (output mode set again after a module restart) |
+| K2 | nearest gate before farthest gate, min < max check, read back | v3 |
+| K3 | ratio of the two reporting frequencies | v3 (check and docs) |
+| K4 | repeated reports in state 2 | v6 (a repeated frame is not a new reading) |
+| K5 | short "no presence" after every configuration session | v3 (masked for the component's own sessions) |
+| K6 | threshold writes wear the flash | v7 (only changed gates of changed sets, merged over ~1 s) |
+| K7 | energy sensor of a gate that only gives 0 | v6 (`unknown` after 3 zero frames, D17) |
+| R1 | locked-up module, no watchdog | v3: error after 4 failed inits; power switch: plan §15.1 (later, D20) |
+| R2 | error text on the UART | v3 (logged once) |
+| R3 | wake-up acknowledgement of `0xFF` | v3 (resend, test) |
+| R3a | first session after a module restart drops out | v3 (resend on the wake-up acknowledgement), v5 (after calibration) |
+| R4 | configuration mode times out after 3 s | v3 (`0xFE` and a new init after two timeouts) |
+| R5 | longest burst 108 B | v4 (comment on the frame size) |
+| R6 | unexpected module restart | v6 |
+| F1 | confirm and still thresholds | v7 |
+| F2 | confirm and still calibration factors | v8 option (not in v5, D4) |
+| F3 | absence check length | v8 |
+| F4 | wake-up range extension | v7 |
+| F5 | engineering report (type 2) | plan §15.2 (later) |
+| F6 | target gate from the standard report | v6 (`target_gate`) |
+| F7 | serial number | v8 option |
+| — | state lock as a test action | plan §15.3 (later) |
+| F8 | factory reset of all 13 parameters | v4 |
+| §6 (old) | user documentation points | the "Docs" items of v3 (no-presence time, mounting), v5 (calibration), v6 (energy scale, gate stuck at 0), v7 (thresholds, flash wear) |
+| §8 (old) | device checks | the device tests of v3 (range order), v5 (calibration end, OTA during a scan), v6 (energy after a calibration), v7 (thresholds); K3 (distance frequency above status) is no longer needed, since v3 refuses that setting |
 
-## 2. Bugs in the component
+## 2. Not planned yet
 
-### K1. After calibration the standard output is lost (high priority)
+What the analysis proposed and neither a version nor [ld2410s-plan.md §15](ld2410s-plan.md#15-for-later-consideration) (for later
+consideration) takes.
 
-- **Module:** at the end of calibration it does a SYSRESETREQ and after the restart it sends **minimal** frames; the report type
-  (`0x7A`) is not saved in flash (firmware §4.7, §6.4).
-- **Component:** `finish_calibration_()` (`ld2410s.cpp:390`) requests only `WORK_THRESHOLDS_READ` (`FF 73 77 FE`), without
-  `0x7A` (code). The module restart takes about 3 s, less than the `LINK_TIMEOUT_MS` of 5 s (`ld2410s.cpp:143`), so a new
-  init does not start either. Result: the `standard_output` switch is on, but the per-gate energy and `energy_min/max` stop changing.
-  Not checked on the device.
-- **Proposal:** after calibration run the whole init (`restart_init_()`: reads the parameters and thresholds and sends `0x7A`), not
-  only the threshold read. Calibration also writes parameters p3, p8, p13 to flash, so reading the parameters is useful as well.
-- **More broadly (see R6):** every unexpected module restart (calibration, `0x64`, voltage drop) brings back the minimal output.
-
-### K2. Order of `p5` and `p10` and the min < max check (high priority)
-
-- **Module:** every write of `p5` (farthest gate) or `p10` (nearest) is checked against the **current** value of the other;
-  if `p5 ≤ p10`, the firmware silently corrects them (`p5 = p10 + 1` etc.). That is why `p10` should be written before `p5` (firmware §4.9,
-  R10).
-- **Component:** the keys go in the order `0x05, 0x0A, …` (`ld2410s.cpp:63`), so `p5` before `p10`; `set_parameter()`
-  (`ld2410s.cpp:261`) does not check `min_distance < max_distance`, and after the write it publishes its own value, not the one
-  the module kept (code).
-- **Example:** the module has 7 m – 9.8 m (`p10` = 10, `p5` = 14), the user sets 1.4 m – 3.5 m (`p10` = 2, `p5` = 5).
-  Writing `p5` = 5 ≤ 10 → the module sets `p5` = 11; then `p10` = 2. Result 1.4 m – 7.7 m, while HA shows 3.5 m.
-- **Proposal:** in `PARAMETER_KEYS` put `0x0A` before `0x05`; in `set_parameter()` refuse (or move the other parameter)
-  when it would be `min ≥ max`, with a warning in the log; after writing the parameters, read them again (`0x71`) in the same
-  session, so that HA shows the module's state.
-
-### K3. Frequencies `p2` and `p12` without a check of their ratio (medium priority)
-
-- **Module:** in state 2 it measures every `p2 / p12` periods (integer division). `p12 > p2` gives a division by zero
-  (O4, not checked), and a `p2` that is not a multiple of `p12` makes the hold shorter than `p6` (firmware §3.9).
-- **Component:** `status_reporting_frequency` (`p2`) and `distance_reporting_frequency` (`p12`) are independent numbers
-  0.5–8 Hz (`number.py:64`), with no check of their ratio (code).
-- **Proposal:** in `set_parameter()` allow only `p12 ≤ p2` and `p2` divisible by `p12` (e.g. 4 Hz / 0.5 Hz is fine,
-  4 Hz / 1.5 Hz is not); in the documentation explain that `p2` sets how often a report arrives, and `p12` how often
-  a real measurement is made.
-
-### K4. Repeated reports in state 2 spoil the history for `energy_min`/`energy_max` (medium priority)
-
-- **Module:** in state 2 (present), with the factory `p2` = 4 Hz and `p12` = 0.5 Hz, 7 of 8 reports are copies of the
-  previous one (D13, firmware §3.9); real measurements arrive every 2 s.
-- **Component:** v8 counts every frame as a new value (`ld2410s.cpp:888`, `add_energy_`), so the window of 10
-  frames in state 2 is only one or two measurements, and the "held level" (`energy_max`) becomes "one measurement" (code).
-- **Proposal:** skip a frame whose energies are all the same as in the previous one (16 × `uint32` comparison, no new memory
-  except one 64 B buffer or a hash). The same applies to calculating speed or trend if that is ever added.
-- On the device, check O3 (type 2 shows the copies and the hold timer).
-
-### K5. Every config session gives a short "no presence" (medium priority)
-
-- **Module:** `0xFE` always returns detection to state 0 (D12); presence is confirmed again only through state 1 (up to
-  ~5.7 s).
-- **Component:** a config session is opened by init, by every change of a number/switch and by the threshold read after calibration (code).
-  In HA this looks like a short drop in presence, so an automation can turn off the light.
-- **Proposal:** if the target was present before the session, after `0xFE` keep `target` for e.g. 6 s more or until the first frame
-  with state ≥ 2, and only for sessions the component started. Alternative: only document it. User's decision.
-
-### K6. Writing thresholds always erases flash twice (low priority)
-
-- **Module:** every write of `0x70`–`0x78` erases 7 flash pages, even when nothing changes (D8).
-- **Component:** changing one threshold writes both the trigger and the hold table (`THRESHOLDS_WRITE_SEQUENCE`,
-  `ld2410s.cpp:115`); the ±1 buttons on the dashboard can cause dozens of writes (code).
-- **Proposal:** a "changed" bit per table and writing only the changed one; delay the write ~1 s after the last change (one
-  `set_timeout` with an id) so a series of clicks is merged into one write.
-
-### K7. The `energy` sensor stays at an old value when only zeros arrive (low priority)
-
-- Already recorded in [../claude.md](../claude.md) §8 point 7: a window in which a gate's raw energy is always 0 publishes
-  nothing. Proposal: publish `unknown` (NAN) for such a window. Waiting for the user's decision.
-
-## 3. Robustness against module defects
-
-| # | Defect | Today in the component | Proposal |
+| # | Item | What the user would get | Size and risk |
 | --- | --- | --- | --- |
-| R1 | RX lock-up (D1) and no watchdog (D14): the module does not respond until the power is turned off | after 5 s of silence a new init every 15 s (`ld2410s.cpp:142`, `:251`), without end (code) | optional `power_pin` or `power_switch` (e.g. a MOSFET on the radar's 3.3 V): after N failed inits turn the power off for ~1 s, wait 3 s (firmware §3.10), then init; without the option at least one `ESP_LOGE` after N attempts |
-| R2 | The module sends ASCII errors (`Error State`, `PY32_SPI_Read_Regs Error` …) on the same UART and stops (D11) | they are seen only as rejected frames (`ld2410s.cpp:635`) (code) | recognize the start `=====` / `PY32` / `Error` in a byte sequence outside a frame and report an error; with R1 turn the power off |
-| R3 | Waking from sleep: the first bytes are lost, the module sends an ACK for `0xFF` by itself (D3) | the sequence starts with `0xFF`, an unexpected ACK is ignored, the timeout repeats (code) | fine; add a test for the case "ACK `FF` instead of `73`" |
-| R4 | Config mode expires after 3 s without notice (D4) | 300 ms pause, 300 ms timeout, 2 repeats (code) | fine; after two timeouts start the session again from the beginning (`0xFF`), do not send the next command |
-| R5 | Longest burst without a pause 108 B (D1) | the component's longest frame is the threshold write, 108 B (code) | fine; note in the `CMD_FRAME_MAX_SIZE` comment that 108 B is the module's limit |
-| R6 | An unexpected module restart (calibration, `0x64`, voltage drop) brings back the minimal output and the factory `p0` | not detected (code) | if `standard_output_` is on but a minimal frame (`6E … 62`) arrives longer than ~2 s after init, start init again; this also covers K1 |
+| — | Module firmware update from ESPHome (IAP `0x60`–`0x65`) | update without Hi-Link's Windows tool | large and risky: the bootloader is not read (O1), a failed update leaves a module that only the vendor's tool can save |
 
-## 4. Hidden module features worth exposing
-
-| # | Feature | What the user gets | YAML proposal | Reliability | Effort |
-| --- | --- | --- | --- | --- | --- |
-| F1 | Thresholds of state 1 ("presence check", `0x74`/`0x75`) and state 3 ("absence check", `0x78`/`0x79`) | tuning of false wake-ups (state 1 looks at **all 16** gates) and of losing a still person (state 3 uses an average of 16 frames) | `gate_N: check_threshold`, `countdown_threshold` as `number` (config category, disabled by default); init reads `0x75`/`0x79` | device (read and factory values) | medium (extension of v7, `THRESHOLD_COUNT` 2 → 4) |
-| F2 | Calibration factors `p4` (for `0x74`) and `p9` (for `0x78`) | calibration produces all four sets; today only `p3`/`p8` are chosen through `0x09` | `auto_calibration`: `confirm_factor`, `still_factor`; write `0x70` before `0x09` in the same session | firmware | small |
-| F3 | `p7`: length of state 3 (in units of 4 frames, factory 6 ≈ 5.7 s) | shorter/longer wait before "nobody there" after the hold time expires | `number: absence_check_time` (s) | firmware | small |
-| F4 | `p1`: range extension in state 0 (`maxGate = p5 + p1`, factory 4) | fewer false wake-ups from far away (`p1` = 0) | `number: wake_extension` (gates) | firmware | small |
-| F5 | Engineering report, type 2 (`0x7A` = 2, 89 B) | internal state 0–3 ("presence check" and "absence check" become visible), remaining hold, state 3 counter, return flag; energies as in type 1 | `select: output_mode` (minimal / standard / engineering) instead of the switch; `text_sensor: detection_state`, `sensor: hold_remaining` | firmware | medium; the frame is 99 B, and `RX_BUFFER_SIZE` is 96 B, so the buffer must be made larger |
-| F6 | The "Reserved" field in the standard frame = detected gate × 70 cm (R5) | the gate where the target is, without interpolation | `sensor: detection_gate` or `raw_distance` | firmware | small |
-| F7 | Serial number (`0x11`, documented) | module identification | `text_sensor: serial_number` | firmware | small |
-| F8 | Factory reset of parameters `p1`, `p3`, `p4`, `p7`, `p8`, `p9`, `p13` | a full return to factory settings (today only the 6 documented parameters) | extend `DEFAULT_PARAMETERS` with the keys from firmware §7.4 (90 B frame) | firmware | small |
-
-`p0` (locking state 0x10–0x13) is useful only for testing; do not expose it, or only as a debug action.
-
-## 5. What not to use
+## 3. What not to use
 
 - `0x01`, `0x02`, `0x12` (SPI access to the radar chip): `0x02` writes its result to the stack (D6); there is no documented meaning of
   the registers (O10).
-- `0x64` as a "software reset": it erases the IAP flag and the parameters; it is not known whether the bootloader then starts
-  the application (O1, firmware §7.5). Do the factory reset by writing (already done in v4).
+- `0x64` as a "software reset": it erases the IAP flag and the parameters; Hi-Link's tool expects the bootloader to wait
+  for an image afterwards, and it is not known whether it ever starts the application again without one (O1,
+  [hlk-tool §7.3](hlk-tool/HLK-LD2410S-tool-analysis.md#73-what-this-says-about-0x64-and-the-bootloader)). Do the factory reset by writing (v4).
 - `0x65` without `0xFE` after it: it stops the config mode timer (D5).
-- Updating the module's firmware from ESPHome (IAP `0x60`–`0x65`) makes sense only after O1 and the format of the IAP
-  blocks are cleared up; today only as an idea.
-
-## 6. User documentation (esphome.io)
-
-- Energy and thresholds are on the same scale: `dB = 20·log10(v/100)`; hold is an **absolute** threshold (R8, R25), not a difference from
-  the trigger. The dashboard "hold offset" is only a display.
-- Four threshold sets and detection states ([ld2410s.md §2.4](ld2410s.md#24-detection-states)): trigger wakes up,
-  the presence check confirms (up to ~5.7 s), hold keeps, the absence check gives ~5.7 s more before "nobody there". Total from the last movement: `no_delay` + ~5.7 s.
-- After every settings change the module briefly reports "no presence" (K5), unless K5 is fixed in the code.
-- A gate that always gives energy 0 (on the test device gate 0, on 1 Dec also gate 1) is most likely saturated because of
-  a strong reflection at < 0.7 m (firmware: MTI `(int16)(x − bg)`); mounting advice: nothing in front of the radar closer than ~0.7 m.
-- Calibration restarts the module; do not send commands while it runs; after 100 % the module is silent for ~3 s (the component already respects this).
-- Writes wear the flash (D8): do not change thresholds from an automation in a loop.
-
-## 7. Suggested order
-
-| Order | Items | Where | Reason |
-| --- | --- | --- | --- |
-| 1 | K1 + R6, K2, K3 | v5 (K1), v3 or v4 (K2, K3), dev-2 | bugs the user sees or that set up the module wrongly; small and easy to test |
-| 2 | K4, K7 | v8 (K4), v6 (K7) | accuracy of the new energy sensors |
-| 3 | F1 + F2, F8 | v7 (F1), v5 (F2), v4 (F8) | uses the already checked read of `0x75`/`0x79` |
-| 4 | K5, K6 | v7 / shared code | behavior in HA and flash life; K5 needs a decision |
-| 5 | F5, F6, F3, F4, F7 | new branch (e.g. v9-engineering) | new features, more code and entities |
-| 6 | R1, R2 | new branch | needs extra hardware (a power switch) for the full effect |
-
-Each item: change in dev-2 → `split.py` → tests (`test-branches.sh`) → OTA to `esp32-829d5c` → check in the VV log.
-The branches do not have PRs yet, so the change goes into the branch commit (force-push with approval).
-
-## 8. Device checks before implementation
-
-| For | Check | How |
-| --- | --- | --- |
-| K1, R6 | whether minimal frames arrive after calibration while `standard_output` is on | start a calibration, watch the VV log and the energy sensors after 100 % |
-| K2 | silent correction of `p5`/`p10` | from 7–9.8 m set 1.4–3.5 m, then restart the ESP (init reads `0x71`) |
-| K3 | behavior for `p12 > p2` (O4) | only on a test module: `p2` = 0.5 Hz, `p12` = 1 Hz, a person in front of the radar |
-| K4, F5 | report copies in state 2 and the hold length (O3) | a temporary button with `uart.write` for `0x7A` = 2 (like the `0x75`/`0x79` check), VV log |
-| K5 | length of the presence drop after `0xFE` | a person in front of the radar, change one threshold, time until "present" again |
-| F1 | writing `0x74`/`0x78` changes the behavior of states 1 and 3 | type 2 report, a high `0x74` threshold on one gate, movement on that gate |
+- Updating the module's firmware from ESPHome (IAP `0x60`–`0x65`): the sequence and the packet format are now known from
+  Hi-Link's tool ([hlk-tool §7](hlk-tool/HLK-LD2410S-tool-analysis.md#7-firmware-upgrade)); the bootloader itself is not
+  read (O1), so today only as an idea.

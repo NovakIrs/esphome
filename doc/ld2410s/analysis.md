@@ -1,6 +1,6 @@
 # ld2410s — analysis of the manufacturer's documentation
 
-Analysis for the plan of branches v3–v7 and dev-2 ([plan.md](plan.md)). The sources are Hi-Link's documents converted to
+Analysis for the plan of the versions v3–v8 ([ld2410s-plan.md](ld2410s-plan.md)). The sources are Hi-Link's documents converted to
 [firmware/doc/md/](firmware/doc/md/) (originals in the public Google Drive folder
 <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg>, link from PR #8486). Compared with
 upstream `esphome/esphome` `dev`, commit `db3a47784` (29 Nov 2026), and the original v2, commit `f12579615`.
@@ -95,7 +95,8 @@ unclear: Operation Guide §3.5.4 suggested `10^(dB/10)` on the wire; v2 wrote pl
 
 ## 7. Differences between the current dev code and the documentation
 
-Fixed in v3 (`ld2410s-v3-fw-check`, [plan §4.1](plan.md#41-v3--firmware-check-ld2410s-v3-fw-check)).
+Fixed in v3 of the new chain ([ld2410s-plan.md §5.3](ld2410s-plan.md#53-number-ranges-the-module-accepts): farthest gate 0.7–11.2 m,
+nearest gate 0–10.5 m, `no_delay` 10–120 s).
 
 | Parameter | Documentation (Protocol Table 2-2) | dev `number.py` |
 | --- | --- | --- |
@@ -115,7 +116,10 @@ Module with firmware 1.1.1 on `esp32-829d5c`, code from branch `ld2410s-dev-2` (
    100 % all commands work.
 4. **Real factory values:** after the stuck calibration and turning the power off, the module went back by itself to
    8.4 m / 0 / 40 s / 4.0 Hz / 0.5 Hz / Normal, trigger 48, 42, 36, 34, 32, 31… and **hold 45, 42, 36, 33, 32, 28…**
-   (as in manual V1.04, not as in Guide §2.3.1). The factory reset in the code uses these values.
+   (as in manual V1.04, not as in Guide §2.3.1). The factory reset in the code uses these values. Note (3 Dec 2026):
+   the application code empties the settings flash only with `0x64` or an interrupted save, and a power cycle keeps
+   the thresholds, so this return to factory values is not explained; it may be tied to the hang itself (firmware
+   analysis §19, O18).
 5. **Calibration result in this room:** trigger 100, 100, 97, 97, 95…, hold 94 on all gates — the same values
    that were on the module before the tests (so from an earlier calibration).
 6. **Energy and thresholds are not on the same scale.** Energy converted as `10·log10` (like the manufacturer's reference code)
@@ -128,7 +132,11 @@ Module with firmware 1.1.1 on `esp32-829d5c`, code from branch `ld2410s-dev-2` (
 
 ## 9. Open questions
 
-1. How the module compares energy with the threshold (point 6 above); test with a person in front of the radar.
-2. Range of the trigger/hold factors and of the scan time.
-3. Range of thresholds on firmware 1.1.1 (after calibration the module itself wrote 100, above the "10~95 dB" from the tool).
-4. Whether the module remembers the output mode after a power loss.
+1. How the module compares energy with the threshold (point 6 above); test with a person in front of the radar
+   (still open, [../claude.md](../claude.md) §8 point 1).
+2. Answered: the module checks no range; factors and scan time are limited by the component in v5
+   ([ld2410s.md §2.8](ld2410s.md#28-calibration), [ld2410s-plan.md §7](ld2410s-plan.md#7-version-v5-automatic-calibration)).
+3. Answered: thresholds are 0–255 on the wire, a calibration gives at most about 93 dB + factor
+   ([ld2410s.md §2.5](ld2410s.md#25-thresholds)); the v7 numbers cover up to 103 dB.
+4. Answered: no, the output mode is lost on every module restart
+   ([ld2410s.md §2.9](ld2410s.md#29-what-is-stored-and-what-is-lost-on-restart)); v6 sets it again.

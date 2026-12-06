@@ -12,17 +12,18 @@ the changes needed for that feature; files from `doc/` do not go into them.
 | File | Content |
 | --- | --- |
 | [ld2410s.md](ld2410s.md) | **the module reference**: principle of operation, hardware, UART protocol, factory defaults |
-| [plan.md](plan.md) | plan for branches v3–v7 and dev-2 |
 | [analysis.md](analysis.md) | analysis of the manufacturer's documentation for the component plan, results on hardware |
-| [calibration.md](calibration.md) | calibration in the ESPHome component: options, behaviour, bugs, open questions, exposing the four threshold arrays |
+| [calibration.md](calibration.md) | calibration in the ESPHome component: options, behaviour, index of the bugs (in the plan), open questions, exposing the four threshold arrays |
 | [min-max.md](min-max.md) | v8-limits: energy limits per gate (logic, decisions, implementation) |
-| [improvements.md](improvements.md) | what to improve in the component after the analysis of firmware 1.1.1 (bugs, robustness, hidden functions) |
+| [ld2410s-plan.md](ld2410s-plan.md) | plan of the versions v3–v8 (one branch and PR each), rules, decisions, items for later |
+| [improvements.md](improvements.md) | labels of the improvements found by the firmware analysis with the plan version that takes each one, and what no version takes |
 | [firmware/](firmware/) | firmware 1.1.1 internals, open questions and the original `HLK-LD2410S(new_1.1.1).bin` |
 | [hardware/](hardware/) | vendor documents for the two chips on the module: radar SoC ICL1112 (`radar/`) and MCU PY32F030K28 (`mcu/`), originals in `raw/`, Markdown in `md/` |
 | [hardware/radar/ICL1112-radar.md](hardware/radar/ICL1112-radar.md) | the ICL1112 radar chip: hardware, SPI links to the MCU, register tables, access through the LD2410S protocol |
 | [firmware/doc/md/](firmware/doc/md/) | Hi-Link manufacturer documentation converted to Markdown (English; Chinese editions as a translation or a list of differences) |
 | [firmware/doc/raw/](firmware/doc/raw/) | original manufacturer documents (PDF, .doc, .txt), each once |
 | [firmware/hlk-tools/](firmware/hlk-tools/) | downloaded tools and archives: HLK tool 1.3.0.1 English, archives from `hlktech.com`, reference code, 3D model |
+| [hlk-tool/](hlk-tool/HLK-LD2410S-tool-analysis.md) | decompilation of Hi-Link's Windows tool 1.3.0.1: which commands it sends for each button, Reset values, the firmware upgrade protocol |
 | [hardware.md](hardware.md) | test device `esp32-829d5c` and the configurations on Home Assistant |
 | [tracking/esphome-claude.md](tracking/esphome-claude.md) | rules for working on ld2410s (read first) |
 | [tracking/esphome-history.md](tracking/esphome-history.md) | history of v1 and v2 |

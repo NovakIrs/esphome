@@ -773,13 +773,6 @@ user decides; until then nothing here is implemented. The rules of [§1](#1-goal
 - Source: [ld2410s.md §2.4.3](ld2410s.md#243-locked-state-test); the analysis advises not to expose it to users, so
   this is a test aid only.
 
-### 9.4. Writing a whole threshold set from an automation
-
-- From the old plan's "out of scope": an action that writes all gates of one threshold set at once (the pattern of
-  `dfrobot_sen0395`), for users who switch between saved threshold profiles.
-- Cost and risk: every call wears the flash (7 pages per set write), so the docs must warn against calling it in a
-  loop; v7's numbers already cover manual tuning.
-
 ## Appendix A. Separating the radar UART from the logger on the ESP32
 
 The user moves the radar later (6 Dec 2026); the warning in the documentation is mandatory from v3 on

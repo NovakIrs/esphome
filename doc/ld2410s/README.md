@@ -15,7 +15,7 @@ the changes needed for that feature; files from `doc/` do not go into them.
 | [analysis.md](analysis.md) | analysis of the manufacturer's documentation for the component plan, results on hardware |
 | [calibration.md](calibration.md) | calibration in the ESPHome component: options, behaviour, index of the bugs (in the plan), open questions, exposing the four threshold arrays |
 | [min-max.md](min-max.md) | v8-limits: energy limits per gate (logic, decisions, implementation) |
-| [ld2410s-plan.md](ld2410s-plan.md) | plan of the versions v3–v8 (one branch and PR each), rules, decisions, items for later |
+| [ld2410s-plan.md](ld2410s-plan.md) | plan of the versions v3–v9 (one branch and PR each), rules, decisions, items for later |
 | [improvements.md](improvements.md) | labels of the improvements found by the firmware analysis with the plan version that takes each one, and what no version takes |
 | [firmware/](firmware/) | firmware 1.1.1 internals, open questions and the original `HLK-LD2410S(new_1.1.1).bin` |
 | [hardware/](hardware/) | vendor documents for the two chips on the module: radar SoC ICL1112 (`radar/`) and MCU PY32F030K28 (`mcu/`), originals in `raw/`, Markdown in `md/` |

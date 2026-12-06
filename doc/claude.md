@@ -1,7 +1,7 @@
 # Instructions for Claude sessions — ld2410s (state as of 6 Dec 2026)
 
 Read this file first, then [ld2410s/README.md](ld2410s/README.md), [ld2410s/ld2410s.md](ld2410s/ld2410s.md) (the
-module reference), [ld2410s/ld2410s-plan.md](ld2410s/ld2410s-plan.md) (the plan of versions v3–v8),
+module reference), [ld2410s/ld2410s-plan.md](ld2410s/ld2410s-plan.md) (the plan of versions v3–v9),
 [ld2410s/improvements.md](ld2410s/improvements.md)
 and [ld2410s/calibration.md](ld2410s/calibration.md) (component bugs and proposals),
 [ld2410s/analysis.md](ld2410s/analysis.md) (§8 results from the hardware) and [ld2410s/hardware.md](ld2410s/hardware.md). The older tracking files ([ld2410s/tracking/](ld2410s/tracking/)) describe
@@ -199,7 +199,7 @@ Factory reset, calibration and thresholds work only on firmware ≥ 1.1.1 (`firm
 3. Done 6 Dec 2026: the 5 Dec work plus the fixes of three code reviews committed on `dev-2` (`259fa7f0bf`, tag
    `ld2410s-dev-2-old`): unit 47, build 4/4, integration 3/3; flashed over OTA and checked on the device (all values
    read, a two-table gate 15 write in one session and no empty session after it, values restored). `dev-2` is not
-   pushed; it is rebuilt after v7 is pushed, then after v8 (plan §6).
+   pushed; it was rebuilt on v7 (`bc1debec29`) and is rebuilt again after v8 and after v9 (plan §6).
 4. Cause of the module's occasional silence (§5).
 5. BMP280 NA on the test device (not ld2410s).
 6. Gate 0: until 21:38 UTC on 1 Dec 2026 energy 58–64 dB (old scale, with zeros in between), since then the module
@@ -210,7 +210,7 @@ Factory reset, calibration and thresholds work only on firmware ≥ 1.1.1 (`firm
 7. Decided 6 Dec 2026: a gate whose energy stays at 0 gets `unknown` after 3 zero frames (v6, D17 in
    [ld2410s/ld2410s-plan.md](ld2410s/ld2410s-plan.md)).
 8. Component bugs and proposals from the firmware analysis (calibration E1–E9, K1–K7, R1–R6, F1–F8) are taken by
-   versions v3–v8 of [ld2410s/ld2410s-plan.md](ld2410s/ld2410s-plan.md); the label index is in
+   versions v3–v9 of [ld2410s/ld2410s-plan.md](ld2410s/ld2410s-plan.md); the label index is in
    [improvements.md §1](ld2410s/improvements.md#1-where-each-item-went) and
    [calibration.md §3.2](ld2410s/calibration.md#32-esphome-component-dev-2-dc9a86271d), what no version takes in
    [improvements.md §2](ld2410s/improvements.md#2-not-planned-yet).

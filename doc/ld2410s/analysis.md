@@ -1,6 +1,6 @@
 # ld2410s — analysis of the manufacturer's documentation
 
-Analysis for the plan of the versions v3–v8 ([ld2410s-plan.md](ld2410s-plan.md)). The sources are Hi-Link's documents converted to
+Analysis for the plan of the versions v3–v9 ([ld2410s-plan.md](ld2410s-plan.md)). The sources are Hi-Link's documents converted to
 [firmware/doc/md/](firmware/doc/md/) (originals in the public Google Drive folder
 <https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg>, link from PR #8486). Compared with
 upstream `esphome/esphome` `dev`, commit `db3a47784` (29 Nov 2026), and the original v2, commit `f12579615`.

@@ -22,7 +22,8 @@ Contents:
   - [7.3. v5: automatic calibration](#73-v5-automatic-calibration)
   - [7.4. v6: standard mode](#74-v6-standard-mode)
   - [7.5. v7: manual calibration](#75-v7-manual-calibration)
-  - [7.6. v8: absence check length and optional improvements](#76-v8-absence-check-length-and-optional-improvements)
+  - [7.6. v8: absence check length, serial number, confirm and still factors](#76-v8-absence-check-length-serial-number-confirm-and-still-factors)
+  - [7.7. v9: engineering report and state lock](#77-v9-engineering-report-and-state-lock)
 - [8. Decisions](#8-decisions)
 - [9. For later consideration](#9-for-later-consideration)
 - [Appendix A. Separating the radar UART from the logger on the ESP32](#appendix-a-separating-the-radar-uart-from-the-logger-on-the-esp32)
@@ -42,7 +43,8 @@ chain starts at v3 and runs to v8 without gaps.
 | v5 | `ld2410s-v5-auto-calibration` | v4 | automatic calibration (`0x0009`) and its status report | [#23856](https://github.com/esphome/esphome/pull/23856) | [esphome.io#8377](https://github.com/esphome/esphome.io/pull/8377) | open, ready for review |
 | v6 | `ld2410s-v6-standard-mode` | v5 | standard output: the plain energy of each gate as the module reports it, detection state, target gate | not opened yet | not opened yet (docs branch in progress) | pushed (`aeabf12b94`) |
 | v7 | `ld2410s-v7-manual-calibration` | v6 | manual calibration: all four threshold sets per gate | not opened yet | not opened yet (docs branch in progress) | pushed (`bc1debec29`); review fixes in, unit 72, integration 3/3, build 4/4, clang-tidy clean; device test done except the two checks that need the user (§7.5) |
-| v8 | `ld2410s-v8-absence-check` | v7 | absence check length; optional further improvements | not opened yet | not opened yet | not started |
+| v8 | `ld2410s-v8-absence-check` | v7 | absence check length, serial number, confirm and still calibration factors | not opened yet | not opened yet | ready for development |
+| v9 | `ld2410s-v9-engineering` | v8 | engineering report (output mode select, hold and absence check sensors), state lock test actions | not opened yet | not opened yet | ready for development |
 
 The v3 branch was first named `ld2410s-v2-general-improvements` with PRs #23852 and esphome.io#8373; the rename
 (6 Dec 2026) closed both, and they were replaced by #23853 and esphome.io#8374 with the same commits and text (the old
@@ -52,16 +54,16 @@ ones got a comment pointing to the new ones).
 with not yet ported features is empty). Home Assistant's `radar/ld2410s-dev-2.yaml` was replaced by a configuration
 for v7 (backup `tools/work/ha-backup/20261206-131725-ha-ld2410s-dev-2-yaml`), the dashboard was applied (backup
 `20261206-131814-dashboard-gates`); the test device runs a local v7 build. Tag `ld2410s-dev-2-old` = `259fa7f0bf`
-keeps the old features. Next rebuild: after v8.
+keeps the old features. Next rebuilds: after v8 and after v9.
 
 **Next step:** finish the docs branches of v6 and v7; check the earlier PRs ([§3.2](#32-steps) step 1, the open
 review comments on v4, v5 and their docs PRs); after the user's confirmation open the PRs of v6 and v7; the two v7
 device checks that need the user (energy after a calibration with standard output on, the confirm threshold
-check of improvements F1); then v8.
+check of improvements F1); then v8 and v9, both ready for development ([§7.6](#76-v8-absence-check-length-serial-number-confirm-and-still-factors), [§7.7](#77-v9-engineering-report-and-state-lock)).
 
 ## 1. Goal and rules
 
-The ld2410s component in upstream ESPHome is extended in six versions, v3–v8 ([§0](#0-status)). Each version is
+The ld2410s component in upstream ESPHome is extended in seven versions, v3–v9 ([§0](#0-status)). Each version is
 **one branch and one pull request** to `esphome/esphome`, accompanied by **one pull request** to `esphome/esphome.io`.
 
 Rules (from the user, 5–6 Dec 2026):
@@ -79,7 +81,7 @@ Rules (from the user, 5–6 Dec 2026):
    farthest gate"). The same applies to PR texts, PR comments and code comments; do not mention people with `@` in
    them either.
 4. **Every finished version is tested in detail on the device** ([§4](#4-device-test)) before its push and PR.
-5. **The finished versions are included in `ld2410s-dev-2`** ([§6](#6-dev-2)) after v7 and after v8, only once they
+5. **The finished versions are included in `ld2410s-dev-2`** ([§6](#6-dev-2)) after v7, v8 and v9, only once they
    passed all checks and are committed and pushed.
 6. After the user confirms the version works, the development session pushes the branch and opens the PRs
    ([§5.1](#51-opening-the-prs)).
@@ -148,7 +150,7 @@ generated from `dev-2`). Leave them in place; do not use them for the new chain.
 8. The documentation change in `esphome-docs` ([§3.4](#34-documentation)).
 9. Report to the user with the test results; after the user's confirmation push the branch and the docs branch
    (`git push -u origin <branch>`, outside the sandbox) and open both PRs ([§5.1](#51-opening-the-prs)).
-10. After v7 and after v8 only: include the version in `dev-2` ([§6](#6-dev-2)).
+10. After v7, v8 and v9 only: include the version in `dev-2` ([§6](#6-dev-2)).
 11. Update [../claude.md](../claude.md) §2 (branch table) and this file's [§0](#0-status) and
     [§8](#8-decisions); commit on `ld2410s-doc` with `docs(ld2410s): …` (Serbian description), only own files.
 
@@ -313,7 +315,7 @@ Only facts from runs of this session or the development session's report.
 
 ### 5.4. Chain of versions in every open PR
 
-The description of each open code PR and docs PR ends with a list of all versions v1–v8 (version, one-line content,
+The description of each open code PR and docs PR ends with a list of all versions v1–v9 (version, one-line content,
 link to its PR or "not opened yet", state: draft / ready for review / merged), with the version of that PR in
 **bold**; v1 and v2 are the merged PRs of [§0](#0-status). When a PR of the chain is opened, changes state or is
 merged, update the list in every PR of the chain that is still open (`~/.local/bin/gh pr edit --body-file`); a merged
@@ -335,16 +337,16 @@ Each time a version's PRs are opened, or reopened, or get new commits, give the 
 ## 6. dev-2
 
 `ld2410s-dev-2` is the branch the test device and Home Assistant use (`github://NovakIrs/esphome@ld2410s-dev-2`). It
-stays and is rebuilt on the new chain, so that after v8, the last version, it is identical to v8.
+stays and is rebuilt on the new chain, so that after v9, the last version, it is identical to v9.
 
 - **State:** rebuilt on v7 and force-pushed on 6 Dec 2026 (`bc1debec29`, identical to v7). The earlier local
   rebuild on v3 (`160543f6bb`, never pushed) is dropped.
-- **When:** only after v7 and again after v8, each time once the version passed all checks (review, tests, device
+- **When:** only after v7, after v8 and after v9, each time once the version passed all checks (review, tests, device
   test) and is committed and pushed, so a fix found on it does not mean rebuilding `dev-2` twice. Not after every
   version: the old features would otherwise be ported several times (decided 6 Dec 2026).
 - **How:** reset `dev-2` to vN, then add **one** commit `[ld2410s] Add the features not yet in the version branches`
   that ports onto vN the old features the new chain does not have yet (taken from `ld2410s-dev-2-old`, adapted to
-  vN's code). After v7 that commit holds what v8 will add; after v8 it is empty
+  vN's code). After v7 and v8 that commit holds what the later versions will add; after v9 it is empty
   (`git diff ld2410s-v8-absence-check ld2410s-dev-2`).
 - **Dropped sensors:** the energy of the last second, `energy_min`, `energy_max` and `energy_delta` are not ported.
   The Home Assistant "Gates" table is already updated (their rows, highest of the last second, change, max, min,
@@ -558,8 +560,8 @@ was lost is logged at info level, not as stopped at 99 %); E1 belongs to v6, E5 
 - `button: auto_calibration` with `trigger_factor` and `hold_factor` (the scan time comes from `number: scan_time`).
   The calibration command `0x0009` recomputes **all four** threshold sets (threshold = highest energy seen during the
   scan + factor), but it carries only the trigger and hold factors; the confirm factor (`0x04`) and the still factor
-  (`0x09`) are the module's stored parameters (factory 2 and 1 dB). They are **not** exposed and not written
-  (decided 6 Dec 2026; a v8 option, [§7.6](#76-v8-absence-check-length-and-optional-improvements)).
+  (`0x09`) are the module's stored parameters (factory 2 and 1 dB). v5 does not expose or write them
+  (decided 6 Dec 2026); v8 adds them as numbers ([§7.6](#76-v8-absence-check-length-serial-number-confirm-and-still-factors)).
 - **Scan time as a `number`:** `number: scan_time`, 10–600 s, step 10 s, default 120 s, config category, value kept on
   the ESP across restarts. The calibration button sends the current value in its `0x0009` command; the button keeps
   only `trigger_factor` and `hold_factor` as YAML options. Changing the number writes nothing to the module (no flash
@@ -668,30 +670,94 @@ Branch `ld2410s-v7-manual-calibration`, on v6. Source: tag `archive/ld2410s-v7-m
   and confirm of that gate; presence lost while someone sits still: lower hold and still of those gates, or raise
   `no_delay`); do not change thresholds from an automation in a loop.
 
-### 7.6. v8: absence check length and optional improvements
+### 7.6. v8: absence check length, serial number, confirm and still factors
 
-Status: not started.
+Status: ready for development (scope fixed 6 Dec 2026); not started.
 
-Branch `ld2410s-v8-absence-check`, on v7 (v7 is already large, so this goes into its own version).
+Branch `ld2410s-v8-absence-check`, on v7 (v7 is already large, so these go into their own version). Three small
+additions, each one or more commits of its own; all only on firmware 1.1.1 (v3 firmware check).
 
 - **Absence check length** (improvements F3, parameter `0x07`): how long the module looks for a still person in the
-  absence check (state 3) before it reports that nobody is there; factory 6 (24 frames ≈ 6.2 s [HW]), unit 4 frames
-  ([ld2410s.md §2.6](ld2410s.md#26-configuration-parameters)). As `number: absence_check_time` in seconds, converted
-  to the module's unit in the component, range open ([§8](#8-decisions)), written like the other parameters of v3
-  (only on change, merged over ~1 s), included in the factory reset of v4. Note: during calibration the same
-  parameter is the reset period of the still measurement, so a change also changes the still thresholds of the next
-  calibration.
-- **Optional further improvements**: chosen with the user before v8 starts, each only if it stays small; candidates
-  from the analysis that no earlier version takes:
-  - the module's serial number as a text sensor (improvements F7, command `0x11`);
-  - the confirm and still calibration factors (`0x04`, `0x09`) as numbers, written before a calibration
-    (improvements F2; not taken in v5);
-  - anything new found while v3–v7 are tested or reviewed.
-  Not here: the engineering report (F5, larger frame than the receive buffer,
-  [§9.2](#92-engineering-report)) and a power switch for a locked-up module (R1, new hardware,
-  [§9.1](#91-power-switch-for-a-locked-up-module)).
-- Docs: what the absence check is, how its length adds to `no_delay` before "no presence", and each optional item
-  that is taken.
+  absence check (state 3) before it reports that nobody is there ([ld2410s.md §2.6](ld2410s.md#26-configuration-parameters),
+  [§2.4.1](ld2410s.md#241-state-machine)). The module's unit is 4 frames of state 3, about 1.03 s (factory 6 =
+  24 frames ≈ 6.2 s [HW]).
+  - `number: absence_check_time` in whole seconds, 1–60 s, step 1 s, config category. The component writes
+    `round(seconds / 1.03)` units (at least 1) and shows the value read back as `round(units × 1.03)` s; the module
+    accepts 1–255 units, 60 s keeps the hold that follows `no_delay` reasonable.
+  - Read and written with the other parameters (`0x0007` added to the parameter keys of v3: read at init, written only
+    on change, merged over ~1 s, read back); the factory reset of v4 already writes the factory 6.
+  - During calibration the same parameter is the reset period of the still measurement, so a change also changes the
+    still thresholds of the next calibration; say so in the docs.
+- **Serial number** (improvements F7, command `0x0011`, [ld2410s.md §4.3.3](ld2410s.md#433-identification)):
+  `text_sensor: serial_number`, read once in the init session after the version (length u16 + up to 32 bytes),
+  trailing zero bytes cut. A module with an empty serial number page reports `ICL_LP`; publish it as it is. No write
+  (`0x0010` rewrites a flash page and nothing needs it).
+- **Confirm and still calibration factors** (improvements F2, parameters `0x04` and `0x09`): v5 sends only the trigger
+  and hold factors in `0x0009`; calibration takes the other two from the module's stored parameters (factory 2 and
+  1 dB). `number: confirm_factor` and `number: still_factor`, 0–10 dB (the same range as v5's factors, so
+  calibrated thresholds stay ≤ 103 dB, see [§7.5](#75-v7-manual-calibration)), step 1, config category; read and
+  written as parameters like the absence check length; they change nothing until the next calibration. The trigger
+  and hold factors stay YAML options of the calibration button as in v5.
+- **Tests:** unit tests for the conversion seconds ↔ units (1, 6, 60 s and the round trip), the serial number answer
+  (normal, `ICL_LP` with zero bytes, a length above 32 refused), the new keys in the parameter write and read; the
+  uart_mock integration test reads the serial number at init.
+- **Device test:** absence check length set to 2 s and back to the factory value, the time from the last movement to
+  "no presence" changes by the difference; the serial number is shown; confirm and still factors written and read
+  back, then a calibration with the changed factors and the confirm and still sets compared with the trigger set
+  (needs an empty room, the user), then the factory values restored.
+- **Docs:** what the absence check is and that "no presence" comes `no_delay` plus the absence check length after the
+  last movement (replaces the fixed "about 6 s" of v3); the serial number; the two factors and that they act only at
+  the next calibration.
+- Not here: the engineering report and the state lock (v9, [§7.7](#77-v9-engineering-report-and-state-lock)), the
+  power switch ([§9.1](#91-power-switch-for-a-locked-up-module)).
+
+### 7.7. v9: engineering report and state lock
+
+Status: ready for development (scope fixed 6 Dec 2026); not started.
+
+Branch `ld2410s-v9-engineering`, on v8. Two parts that belong together: the engineering report shows the internal
+state, and the state lock holds the detection in one state, which makes the thresholds of that state testable. Both
+only on firmware 1.1.1. Source: improvements F5 and [ld2410s.md §2.4.3](ld2410s.md#243-locked-state-test).
+
+**Engineering report** ([ld2410s.md §4.2.5](ld2410s.md#425-engineering-report-type-2)):
+
+- **Why:** report type 2 shows what the standard report hides: the internal state (presence check and absence check
+  become visible), the hold timer (frames left in presence), the absence check length and counter, the periods the
+  module derived from the settings, and a found-again flag; the best tool to tune `no_delay`, the absence check length
+  (v8) and the still thresholds (v7).
+- **What:** the output mode as `select: output_mode` (minimal / standard / engineering) instead of the
+  `standard_output` switch of v6. If v6 is merged upstream before v9, the switch keeps working with a deprecation
+  warning for the usual window (`breaking-changes` skill) and maps to minimal/standard; otherwise v9 replaces it
+  in the open PR chain. In engineering mode the v6 sensors (energy, detection state, target gate) work as in standard
+  mode, plus `sensor: hold_remaining` (s: the hold timer in frames × the distance period from the same frame) and
+  `sensor: absence_check_progress` (%: counter / (length × 4)), both `unknown` outside engineering mode. Field at
+  offset 29 has no known meaning and is not used.
+- **Cost:** the frame is 99 B (89 B payload), larger than the 96 B receive buffer of v3, so `RX_BUFFER_SIZE` grows to
+  at least 100 B on every platform; reports at up to 8 Hz with 16 energies plus the new sensors (the repeated-frame
+  skip of v6 applies); check RAM and flash on ESP8266 and say it in the PR.
+- **Module rules:** the report type is lost on every module restart like the standard one (v6 sets it again, also for
+  engineering), and the locked states `0x10`–`0x13` appear in the internal state field too (read as 0–3 since v6,
+  [§7.4](#74-v6-standard-mode)).
+
+**State lock as a test action** ([ld2410s.md §2.4.3](ld2410s.md#243-locked-state-test)):
+
+- **What:** actions `ld2410s.lock_state` (state 0–3) and `ld2410s.unlock_state`, registered as apply actions
+  (`automations` skill); no entity, so users do not see it by default. Each writes only parameter `0x0000`
+  (`0x10` + state, or 0) in its own session; it is refused while a calibration runs.
+- **Risks the docs and a log warning must state:** the lock is not stored and ends with a module restart, but its
+  `0x0070` write saves all settings to flash (do not call it in a loop); End configuration does not return a locked
+  module to state 0, so presence follows the lock, not the room, until unlock; with a farthest gate below 3, states
+  1–3 lower the thresholds of gates 0–5 by 5–6 dB and a low threshold wraps to about 250, which turns the gate off.
+  The presence hold of v3 after a session is not applied to a lock or unlock session (the state change is the point).
+
+**Tests:** frame parsing with a recorded type 2 frame and a cut-off one (unit); switching the output mode and its
+restore after a module restart (integration); the lock and unlock write frames, refusal during calibration, the lock
+ending after a module restart (integration). **Device test:** in engineering mode the hold timer counts down in
+presence and the absence check counter runs in state 3; lock state 1 and watch a movement on a gate with a high
+confirm threshold not reach state 2, then unlock; output mode back to the previous value.
+
+**Docs:** the output mode select (and the switch's deprecation if it applies), the two new sensors, the two actions
+with all risks above.
 
 ## 8. Decisions
 
@@ -701,18 +767,16 @@ D3, D15, D16, D21 → [§6](#6-dev-2), D4 → [§7.3](#73-v5-automatic-calibrati
 D6 → [§7.5](#75-v7-manual-calibration), D8 → [§0](#0-status),
 D12 → [§7.1.7](#717-write-parameters-only-when-they-change-and-merge-quick-changes), D13 →
 [§3.3](#33-code-review-and-tests), D14 → [§4](#4-device-test), D19 →
-[§7.6](#76-v8-absence-check-length-and-optional-improvements), D20 → [§9.1](#91-power-switch-for-a-locked-up-module).
+[§7.6](#76-v8-absence-check-length-serial-number-confirm-and-still-factors), D20 → [§9.1](#91-power-switch-for-a-locked-up-module).
 
 | # | Question | Status |
 | --- | --- | --- |
 | D10 | The old plan's extra-sensors version ("v7" before the renumbering) | decided 6 Dec 2026: dropped; what was kept of it (detection state, target gate) is in v6 |
-| D22 | Range of `number: absence_check_time` (v8) | open: from 1 module unit (4 frames) up to what makes sense next to `no_delay`; the module accepts 1–255; fix it when v8 starts |
-| D23 | Optional further improvements of v8 | open: chosen with the user before v8 starts ([§7.6](#76-v8-absence-check-length-and-optional-improvements)) |
 
 ## 9. For later consideration
 
-Not part of any version yet (user, 6 Dec 2026). Each one becomes a version of its own, or joins one, only after the
-user decides; until then nothing here is implemented. The rules of [§1](#1-goal-and-rules) apply as for any version.
+Not part of any version yet (user, 6 Dec 2026; the engineering report and the state lock moved to v9). It becomes a
+version of its own, or joins one, only after the user decides; until then nothing here is implemented. The rules of [§1](#1-goal-and-rules) apply as for any version.
 
 ### 9.1. Power switch for a locked-up module
 
@@ -734,44 +798,6 @@ user decides; until then nothing here is implemented. The rules of [§1](#1-goal
   a pause, L1) and see it come back without anyone touching it.
 - **Docs:** wiring, that the switch must not be used by anything else, what the log says.
 - Source: improvements R1.
-
-### 9.2. Engineering report
-
-- **Why:** the module's report type 2 shows what the standard report hides: the internal state (presence check and
-  absence check), the hold timer (frames left in presence), the absence check length and counter, the periods the
-  module derived from the settings, and a found-again flag; the best tool to tune `no_delay` and the still thresholds
-  ([ld2410s.md §4.2.5](ld2410s.md#425-engineering-report-type-2)).
-- **What:** the output mode as `select: output_mode` (minimal / standard / engineering) instead of the
-  `standard_output` switch of v6, kept working for existing configurations (deprecation per the `breaking-changes`
-  skill); in engineering mode the v6 sensors (energy, detection state, target gate) work as in standard mode, plus
-  `sensor: hold_remaining` (s, from the hold timer and the distance period) and `sensor: absence_check_progress`
-  (frames or %), both `unknown` outside engineering mode.
-- **Cost:** the frame is 99 B (89 B payload), larger than today's 96 B receive buffer, so the buffer grows to at least
-  100 B on every platform; reports at up to 8 Hz with 16 energies plus the new sensors; check RAM and flash on
-  ESP8266. Field at offset 29 has no known meaning and is not used.
-- **Module rules:** the report type is lost on every module restart like the standard one (v6 sets it again), and
-  the locked states 0x10–0x13 appear in the internal state field too (read as 0–3 since v6,
-  [§7.4](#74-v6-standard-mode)).
-- **Tests:** frame parsing with a recorded type 2 frame (unit), switching modes (integration); on the device: the
-  hold timer counts down in presence and the absence check counter runs in state 3.
-- Source: improvements F5.
-
-### 9.3. State lock as a test action
-
-- **Why:** the module can hold the detection in one state (`0x00` = `0x10` + state), which makes tests of the
-  thresholds of one state possible (for example the confirm thresholds in state 1) without waiting for the state
-  machine ([ld2410s.md §2.4.3](ld2410s.md#243-locked-state-test)).
-- **What:** only as an action for tests, not an entity users see by default: `ld2410s.lock_state` with the state
-  0–3 and `ld2410s.unlock_state`; reports while locked are read as states 0–3 already since v6
-  ([§7.4](#74-v6-standard-mode)).
-- **Cost and risks:** the lock is not stored and ends with a module restart, but its `0x70` write saves all settings
-  to flash; End configuration does not return a locked module to state 0, so presence follows the lock, not the
-  room; with a farthest gate below 3, states 1–3 lower the thresholds of gates 0–5 by 5–6 dB and a low threshold wraps
-  to about 250, which turns the gate off. The docs must say all this, and the action logs a warning.
-- **Tests:** the write frame (unit), that the lock ends on unlock and after a module restart (integration); on the
-  device: lock state 1, watch the confirm thresholds act.
-- Source: [ld2410s.md §2.4.3](ld2410s.md#243-locked-state-test); the analysis advises not to expose it to users, so
-  this is a test aid only.
 
 ## Appendix A. Separating the radar UART from the logger on the ESP32
 

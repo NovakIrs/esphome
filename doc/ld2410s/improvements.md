@@ -44,16 +44,16 @@ notes and in the tracking files.
 
 | Label | Word | Name (ld2410s.md) | In the component (version of the plan) |
 | --- | --- | --- | --- |
-| p0 | 0x00 | state lock | not exposed; locked states in reports are read as 0–3 (v6, D18) |
+| p0 | 0x00 | state lock | test actions `lock_state` / `unlock_state` (v9); locked states in reports are read as 0–3 (v6) |
 | p1 | 0x01 | wake-up range extension | `wake_up_range_extension` (v7) |
 | p2 | 0x02 | status reporting frequency | `status_reporting_frequency` (v2, checks v3) |
 | p3 | 0x03 | trigger calibration factor | `trigger_factor` (through `0x09`, v5) |
-| p4 | 0x04 | confirm calibration factor | — (v8 option) |
+| p4 | 0x04 | confirm calibration factor | `confirm_factor` (v8) |
 | p5 | 0x05 | farthest gate | `max_distance` (v1/v2, order and checks v3) |
 | p6 | 0x06 | no-presence time | `no_delay` (v2, range v3) |
 | p7 | 0x07 | absence check length | `absence_check_time` (v8) |
 | p8 | 0x08 | hold calibration factor | `hold_factor` (through `0x09`, v5) |
-| p9 | 0x09 | still calibration factor | — (v8 option) |
+| p9 | 0x09 | still calibration factor | `still_factor` (v8) |
 | p10 | 0x0A | nearest gate | `min_distance` (v1/v2, order and checks v3) |
 | p11 | 0x0B | response speed | `response_speed` (v2) |
 | p12 | 0x0C | distance reporting frequency | `distance_reporting_frequency` (v2, checks v3) |
@@ -64,7 +64,7 @@ All 13 stored parameters (all but the state lock) are written by the factory res
 ## 1. Where each item went
 
 The details of each item are in the version section of [ld2410s-plan.md](ld2410s-plan.md) (v3 §7.1, v4 §7.2, v5 §7.3,
-v6 §7.4, v7 §7.5, v8 §7.6).
+v6 §7.4, v7 §7.5, v8 §7.6, v9 §7.7).
 
 | Label | Item | Version |
 | --- | --- | --- |
@@ -83,13 +83,13 @@ v6 §7.4, v7 §7.5, v8 §7.6).
 | R5 | longest burst 108 B | v4 (comment on the frame size) |
 | R6 | unexpected module restart | v6 |
 | F1 | confirm and still thresholds | v7 |
-| F2 | confirm and still calibration factors | v8 option (not in v5, D4) |
+| F2 | confirm and still calibration factors | v8 (not in v5) |
 | F3 | absence check length | v8 |
 | F4 | wake-up range extension | v7 |
-| F5 | engineering report (type 2) | plan §9.2 (later) |
+| F5 | engineering report (type 2) | v9 |
 | F6 | target gate from the standard report | v6 (`target_gate`) |
-| F7 | serial number | v8 option |
-| — | state lock as a test action | plan §9.3 (later) |
+| F7 | serial number | v8 |
+| — | state lock as a test action | v9 |
 | F8 | factory reset of all 13 parameters | v4 |
 | §6 (old) | user documentation points | the "Docs" items of v3 (no-presence time, mounting), v5 (calibration), v6 (energy scale, gate stuck at 0), v7 (thresholds, flash wear) |
 | §8 (old) | device checks | the device tests of v3 (range order), v5 (calibration end, OTA during a scan), v6 (energy after a calibration), v7 (thresholds); K3 (distance frequency above status) is no longer needed, since v3 refuses that setting |

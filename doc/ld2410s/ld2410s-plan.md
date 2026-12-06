@@ -58,8 +58,8 @@ keeps the old features. Next rebuilds: after v8 and after v9.
 
 **Next step:** finish the docs branches of v6 and v7; check the earlier PRs ([§3.2](#32-steps) step 1, the open
 review comments on v4, v5 and their docs PRs); after the user's confirmation open the PRs of v6 and v7 as drafts (they go to review only after v5, then v6 is
-merged, [§5.1](#51-opening-the-prs)); v4 and v5 are already open for review although v3 is not merged: the user
-decides whether they go back to draft; the two v7
+merged, [§5.1](#51-opening-the-prs)); v4 and v5 were opened for review before this rule and stay so (user, 6 Dec
+2026; both are under the size limit); the two v7
 device checks that need the user (energy after a calibration with standard output on, the confirm threshold
 check of improvements F1); then v8 and v9, both ready for development ([§7.6](#76-v8-absence-check-length-serial-number-confirm-and-still-factors), [§7.7](#77-v9-engineering-report-and-state-lock)).
 

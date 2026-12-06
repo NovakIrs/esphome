@@ -10,6 +10,7 @@ root.
 Contents:
 
 - [0. Status](#0-status)
+  - [0.1. Review of 6 Dec 2026](#01-review-of-6-dec-2026)
 - [1. Goal and rules](#1-goal-and-rules)
 - [2. Read first](#2-read-first)
 - [3. Workflow of one version](#3-workflow-of-one-version)
@@ -26,32 +27,37 @@ Contents:
   - [7.7. v9: engineering report and state lock](#77-v9-engineering-report-and-state-lock)
 - [8. Decisions](#8-decisions)
 - [9. For later consideration](#9-for-later-consideration)
+  - [9.2. After the chain is merged](#92-after-the-chain-is-merged)
 - [Appendix A. Separating the radar UART from the logger on the ESP32](#appendix-a-separating-the-radar-uart-from-the-logger-on-the-esp32)
 - [Appendix B. One-time setup done on 6 Dec 2026](#appendix-b-one-time-setup-done-on-6-dec-2026)
 
 ## 0. Status
 
 Checked on 6 Dec 2026. v1 and v2 are the component's PRs already merged into `esphome/esphome` `dev`, so the new
-chain starts at v3 and runs to v8 without gaps.
+chain starts at v3 and runs to v9 without gaps. v9 also depends on
+[#23868](https://github.com/esphome/esphome/pull/23868) `[const] Move CONF_OUTPUT_MODE to the shared constants`
+(branch `const-output-mode`, on `upstream/dev` `884448b9ff`, draft), which is shared code and therefore its own PR
+([§8](#8-decisions) D22).
 
 | Version | Branch | Builds on | Content | Code PR | Docs PR | State |
 | --- | --- | --- | --- | --- | --- | --- |
 | v1 | tag `archive/ld2410s_v1` (branch deleted locally) | — | "Add HLK-LD2410S presence radar component" | [esphome/esphome#10452](https://github.com/esphome/esphome/pull/10452) | — | merged 12 Oct 2026 |
 | v2 | `ld2410s` (on `origin`) | v1 | "Add the distance sensor, firmware version and common parameters (Part 2)" | [esphome/esphome#8486](https://github.com/esphome/esphome/pull/8486) | — | merged 13 Oct 2026 |
 | v3 | `ld2410s-v3-general-improvements` | `upstream/dev` (`884448b9ff`) | bug fixes, robustness, firmware check | [#23853](https://github.com/esphome/esphome/pull/23853), head `b99f741496` (with the Copilot review fixes) | [esphome.io#8374](https://github.com/esphome/esphome.io/pull/8374) | open, ready for review |
-| v4 | `ld2410s-v4-factory-reset` | v3 | factory reset of all parameters and all four threshold sets | [#23855](https://github.com/esphome/esphome/pull/23855) | [esphome.io#8376](https://github.com/esphome/esphome.io/pull/8376) | open, ready for review |
-| v5 | `ld2410s-v5-auto-calibration` | v4 | automatic calibration (`0x0009`) and its status report | [#23856](https://github.com/esphome/esphome/pull/23856) | [esphome.io#8377](https://github.com/esphome/esphome.io/pull/8377) | open, ready for review |
-| v6 | `ld2410s-v6-standard-mode` | v5 | standard output: the plain energy of each gate as the module reports it, detection state, target gate | [#23857](https://github.com/esphome/esphome/pull/23857) (draft) | [esphome.io#8378](https://github.com/esphome/esphome.io/pull/8378) (draft) | pushed (`aeabf12b94`) |
-| v7 | `ld2410s-v7-manual-calibration` | v6 | manual calibration: all four threshold sets per gate | [#23858](https://github.com/esphome/esphome/pull/23858) (draft) | [esphome.io#8379](https://github.com/esphome/esphome.io/pull/8379) (draft) | pushed (`bc1debec29`); review fixes in, unit 72, integration 3/3, build 4/4, clang-tidy clean; device test done except the two checks that need the user (§7.5) |
-| v8 | `ld2410s-v8-absence-check` | v7 | absence check length, serial number, confirm and still calibration factors | [#23859](https://github.com/esphome/esphome/pull/23859) (draft, `too-big` until earlier versions merge) | [esphome.io#8380](https://github.com/esphome/esphome.io/pull/8380) (draft) | pushed (`099ee6883f`); unit 84, integration 3/3, build 4/4; device test done except what needs an empty room |
-| v9 | `ld2410s-v9-engineering` | v8 | engineering report (output mode select, hold and absence check sensors), state lock test actions | [#23860](https://github.com/esphome/esphome/pull/23860) (draft, `too-big` until earlier versions merge) | [esphome.io#8381](https://github.com/esphome/esphome.io/pull/8381) (draft) | pushed (`449374cd06`); unit 86, integration 4/4, build 4/4; device test done except what needs an empty room |
+| v4 | `ld2410s-v4-factory-reset` | v3 | factory reset of all parameters and all four threshold sets | [#23855](https://github.com/esphome/esphome/pull/23855) | [esphome.io#8376](https://github.com/esphome/esphome.io/pull/8376) | open, ready for review; head `e7b93de65a` (review fix of 6 Dec 2026, [§0.1](#01-review-of-6-dec-2026)) |
+| v5 | `ld2410s-v5-auto-calibration` | v4 | automatic calibration (`0x0009`) and its status report | [#23856](https://github.com/esphome/esphome/pull/23856) | [esphome.io#8377](https://github.com/esphome/esphome.io/pull/8377) | open, ready for review; head `dc4e41eebe` (v4 fix merged) |
+| v6 | `ld2410s-v6-standard-mode` | v5 | standard output: the plain energy of each gate as the module reports it, detection state, target gate | [#23857](https://github.com/esphome/esphome/pull/23857) (draft) | [esphome.io#8378](https://github.com/esphome/esphome.io/pull/8378) (draft) | pushed, head `6a87658186` (clang-tidy fix, v4 fix merged) |
+| v7 | `ld2410s-v7-manual-calibration` | v6 | manual calibration: all four threshold sets per gate | [#23858](https://github.com/esphome/esphome/pull/23858) (draft) | [esphome.io#8379](https://github.com/esphome/esphome.io/pull/8379) (draft) | pushed, head `a3125772b7` (review fix of 6 Dec 2026); unit 81; device test done except the two checks that need the user (§7.5) |
+| v8 | `ld2410s-v8-absence-check` | v7 | absence check length, serial number, confirm and still calibration factors | [#23859](https://github.com/esphome/esphome/pull/23859) (draft, `too-big` until earlier versions merge) | [esphome.io#8380](https://github.com/esphome/esphome.io/pull/8380) (draft) | pushed, head `03ae13f4ba` (review fix of 6 Dec 2026); unit 86; device test done except what needs an empty room |
+| v9 | `ld2410s-v9-engineering` | v8 | engineering report (output mode select, hold and absence check sensors), state lock test actions | [#23860](https://github.com/esphome/esphome/pull/23860) (draft, `too-big` until earlier versions merge) | [esphome.io#8381](https://github.com/esphome/esphome.io/pull/8381) (draft) | pushed, head `cc782d3f33` (review fixes of 6 Dec 2026, includes [#23868](https://github.com/esphome/esphome/pull/23868)); unit 89, integration 4/4, build 4/4, clang-tidy clean; device test done except what needs an empty room |
 
 The v3 branch was first named `ld2410s-v2-general-improvements` with PRs #23852 and esphome.io#8373; the rename
 (6 Dec 2026) closed both, and they were replaced by #23853 and esphome.io#8374 with the same commits and text (the old
 ones got a comment pointing to the new ones).
 
 **dev-2:** rebuilt on v9 and force-pushed (6 Dec 2026, last rebuild): `449374cd06`, identical to v9; no commit with
-old features is left. Home Assistant's `radar/ld2410s-dev-2.yaml` was replaced by a configuration for v9 (backup
+old features is left. After the review fixes of 6 Dec 2026 it was fast-forwarded (normal push) to v9's head
+`cc782d3f33`. Home Assistant's `radar/ld2410s-dev-2.yaml` was replaced by a configuration for v9 (backup
 `tools/work/ha-backup/20261206-145010-ha-ld2410s-dev-2-yaml`). Tag `ld2410s-dev-2-old` = `259fa7f0bf` keeps the old
 features. From now on `dev-2` follows fixes to the chain (it equals the last version).
 
@@ -61,6 +67,38 @@ check the size and mark it ready; answer new review comments by [§5.2](#52-revi
 Copilot re-reviews cannot be requested from this account (GitHub refuses the request); new Copilot reviews come only
 when GitHub starts them. Open device checks that need the user: v7 (energy after a calibration with standard output
 on, the confirm and still threshold check), v8 and v9 (the parts that need an empty room).
+
+### 0.1. Review of 6 Dec 2026
+
+The esphbot (Kōan) reviews and CI runs of 6 Dec 2026 (15:15–15:28 UTC) were handled by
+[§5.2](#52-review-comments-and-fixes-to-earlier-prs). Every fix has a unit test that fails without it; the branches
+were then merged forward (v4 → v5, v4 → v6 directly, v6 → v7 → v8 → v9), pushed normally, and `dev-2` followed v9.
+One reply per code PR was posted (texts in `tools/work/pr/reply-<PR>.md`, all in
+`tools/work/pr/review-replies-2026-12-06.md`).
+
+| PR | Finding | Result |
+| --- | --- | --- |
+| v4 #23855 | (requested change) after three rejected factory reset attempts the factory values stayed shown and every later change was refused | fixed `e7b93de65a`: the init's read is skipped only before the first attempt |
+| v4 #23855 | a change made after the press is dropped when an attempt is rejected | explained: intended, logged as a warning |
+| v4 #23855 | session state spread over several flags | explained: a state enum would touch every later PR under review |
+| v6–v9 | CI clang-tidy: unused time update in a unit test | fixed `86eff19daf` (v6), `05c361ca37` (v9) |
+| v9 #23860 | CI ci-custom: `CONF_OUTPUT_MODE` defined in three components | fixed by [#23868](https://github.com/esphome/esphome/pull/23868) (`d3e3069069`) merged into v9, and `fb1de5bd36` |
+| v7 #23858 | a refused threshold change did not republish | fixed `a3125772b7`: shows unknown |
+| v8 #23859 | serial number bytes not checked to be printable | fixed `03ae13f4ba`: ends at the first byte outside 0x20..0x7E; same commit: comments on the 1.03 s unit and the read in every init |
+| v9 #23860 | a lock did not end a running presence hold | fixed `cc782d3f33` |
+| v3 #23853 | version read in every init; stale distance after the hold | explained |
+| v5 #23856 | `USE_LD2410S_CALIBRATION` always defined; `has_target` stale during a scan | explained; define removal for later ([§9.2](#92-after-the-chain-is-merged)), docs to say `has_target` keeps its state |
+| v6 #23857 | unlimited re-init on minimal frames; `detection_state` during the hold | explained |
+| v7 #23858 | thresholds not in `dump_config`; two sessions for two kinds of change | explained |
+| v8 #23859 | serial number pulls in the parameter code; read-back values outside the number ranges | explained |
+| v9 #23860 | engineering frames parsed on any firmware | explained; docs to say the layout is checked only on 1.1.1 |
+
+Checks after the fixes: unit tests v4 56, v5 70, v6 75, v7 81, v8 86, v9 89; v9 integration 4/4, builds 4/4,
+clang-tidy (ESP32 IDF, with the test file) clean. Not tested on the device.
+
+Open: the docs PRs must say that `version` and `serial_number` are read each time the module is set up (not "once at
+start", v3 and v8), that `has_target` keeps its last state during a calibration (v5), and that the engineering
+layout was checked only on firmware 1.1.1 (v9); the v9 description lists #23868 under "Depends on" (done).
 
 ## 1. Goal and rules
 
@@ -308,7 +346,9 @@ open:
 5. **bring every later version in line**, in order: merge the fixed branch into it (no rebase, no force push,
    [§1](#1-goal-and-rules) rule 7), tests on the merge, device test where the behaviour changed, a normal push, the
    "Depends on" text and the chain list ([§5.4](#54-chain-of-versions-in-every-open-pr)); from v7 on also `dev-2`,
-   which has no PR and is rebuilt and force-pushed ([§6](#6-dev-2));
+   which has no PR and is rebuilt and force-pushed ([§6](#6-dev-2)), or fast-forwarded with a normal push when it
+   equals the last version. v6 holds its own copies of the v5 commits (it was rebased before its first push), so a fix
+   to v4 is merged into v6 directly; merging v5 into v6 conflicts ([§8](#8-decisions) D23);
 6. update the PR description where the fixes change what it says (counts of tests, behaviour).
 
 Only then go on with the new version. Report to the user what was asked and what was changed.
@@ -357,7 +397,7 @@ Each time a version's PRs are opened, or reopened, or get new commits, give the 
 stays and is rebuilt on the new chain, so that after v9, the last version, it is identical to v9.
 
 - **State:** rebuilt on v9 and force-pushed on 6 Dec 2026 (`449374cd06`, identical to v9; before that on v7,
-  `bc1debec29`). The earlier local
+  `bc1debec29`); after the review fixes of the same day fast-forwarded to `cc782d3f33`, still identical to v9. The earlier local
   rebuild on v3 (`160543f6bb`, never pushed) is dropped.
 - **When:** only after v7, after v8 and after v9, each time once the version passed all checks (review, tests, device
   test) and is committed and pushed, so a fix found on it does not mean rebuilding `dev-2` twice. Not after every
@@ -790,6 +830,8 @@ D12 → [§7.1.7](#717-write-parameters-only-when-they-change-and-merge-quick-ch
 | # | Question | Status |
 | --- | --- | --- |
 | D10 | The old plan's extra-sensors version ("v7" before the renumbering) | decided 6 Dec 2026: dropped; what was kept of it (detection state, target gate) is in v6 |
+| D22 | `CONF_OUTPUT_MODE` defined in a third component fails ci-custom | decided 6 Dec 2026: moved to `esphome/components/const` in its own PR [#23868](https://github.com/esphome/esphome/pull/23868), which v9 merges and depends on; importing it from another component was rejected |
+| D23 | How v6 takes a fix to v4 | decided 6 Dec 2026: merge v4 into v6 directly, since v6 holds copies of the v5 commits; v7–v9 then merge their previous version as usual |
 
 ## 9. For later consideration
 
@@ -816,6 +858,14 @@ version of its own, or joins one, only after the user decides; until then nothin
   a pause, L1) and see it come back without anyone touching it.
 - **Docs:** wiring, that the switch must not be used by anything else, what the log says.
 - Source: improvements R1.
+
+### 9.2. After the chain is merged
+
+Promised in the replies of 6 Dec 2026 ([§0.1](#01-review-of-6-dec-2026)), to be done only once v3–v9 are merged:
+
+- remove `USE_LD2410S_CALIBRATION`, which is always defined since v5, and its `#ifdef` blocks (also in
+  `esphome/core/defines.h` and the test override);
+- consider one pending-session state instead of the separate flags (factory reset, write, calibration, lock).
 
 ## Appendix A. Separating the radar UART from the logger on the ESP32
 

@@ -1,8 +1,9 @@
-# Instructions for Claude sessions — ld2410s (state as of 2 Dec 2026)
+# Instructions for Claude sessions — ld2410s (state as of 6 Dec 2026)
 
-Read this file first, then [ld2410s/README.md](ld2410s/README.md), [ld2410s/plan.md](ld2410s/plan.md) (§0 status),
-[ld2410s/analysis.md](ld2410s/analysis.md) (§8 results from the hardware, §9 open questions) and
-[ld2410s/hardware.md](ld2410s/hardware.md). The older tracking files ([ld2410s/tracking/](ld2410s/tracking/)) describe
+Read this file first, then [ld2410s/README.md](ld2410s/README.md), [ld2410s/ld2410s.md](ld2410s/ld2410s.md) (the
+module reference), [ld2410s/plan.md](ld2410s/plan.md) (§0 status), [ld2410s/improvements.md](ld2410s/improvements.md)
+and [ld2410s/calibration.md](ld2410s/calibration.md) (component bugs and proposals),
+[ld2410s/analysis.md](ld2410s/analysis.md) (§8 results from the hardware) and [ld2410s/hardware.md](ld2410s/hardware.md). The older tracking files ([ld2410s/tracking/](ld2410s/tracking/)) describe
 the state from August 2026, before the merge, and serve only as history.
 
 Contents:
@@ -33,6 +34,16 @@ Contents:
 - Writing to HA (Samba share, API) only on explicit request, with a backup in `tools/work/ha-backup/` and a check
   after the write. The permission mode blocks writes to files the user did not mention and `git push --force`; in that
   case stop and ask.
+- [ld2410s/ld2410s.md](ld2410s/ld2410s.md) holds only static facts about the module that do not change as the
+  component develops, written for a user, as the definitive source. Open questions, future analyses, component
+  proposals and complex internal details go into other documents (firmware analysis, `calibration.md`,
+  `improvements.md`). Facts that move into it are deleted from their source, except the Markdown copies of vendor
+  documents and the decompiled firmware. A parameter is never named only by its label (`p0`): always give its name and
+  meaning.
+- Names used in the documentation: detection states 0 **clear**, 1 **presence check**, 2 **presence**, 3 **absence
+  check** ("countdown" was rejected as a name); threshold arrays **trigger** (`0x72`), **confirm** (`0x74`), **hold**
+  (`0x76`), **still** (`0x78`). YAML keys (decided 6 Dec 2026): `trigger_threshold`, `confirm_threshold`, `hold_threshold`,
+  `still_threshold` ([calibration.md §6.2](ld2410s/calibration.md#62-names-for-0x74-and-0x78)).
 - Before changing entity IDs in HA, search **all** YAML files (`packages/` was missed, see §9).
 - Flash over **OTA**; after USB flashing the radar does not respond until power is switched off.
 - Other Claude sessions sometimes work on `ld2410s-doc` at the same time (2 Dec 2026: `ld2410s`, `firmware-06`).
@@ -47,26 +58,19 @@ Main checkout: `/home/novaki/Dev/git/github/NovakIRs/esphome` (on `ld2410s-doc`)
 | Branch | Local | `origin` | Content |
 | --- | --- | --- | --- |
 | `ld2410s-doc` | — | pushed | documentation, tools (`doc/`) |
-| `ld2410s-v3-fw-check` | `1f77bbaaef` | same | firmware version is always read, warning < 1.1.1, `firmware_supported_()`; min `max_distance` 1 gate, `no_delay` 10 s; VV log of received frames |
-| `ld2410s-v4-factory-reset` | `3aa7802bd7` | same | factory reset button (all four threshold sets) |
-| `ld2410s-v5-auto-calibration` | `acab149f57` | same | automatic calibration |
-| `ld2410s-v6-standard-mode` | `41f5445c06` | same | standard mode, energy sensor for each gate |
-| `ld2410s-v7-manual-calibration` | `964b783a7b` | same | trigger/hold threshold per gate |
-| `ld2410s-v8-limits` | `26ff06e4bd` (on top of v6) | same | energy limits per gate ([ld2410s/min-max.md](ld2410s/min-max.md)) |
-| `ld2410s-dev-2` | `dc9a86271d` | same | v3 + v4 + v6 + v7 + v5 (calibration with re-reading of thresholds) + v8 |
+| `ld2410s-dev-2` | `259fa7f0bf` (tag `ld2410s-dev-2-old`) | `dc9a86271d` (not pushed since) | old features: v3 + v4 + v6 + v7 + v5 + v8, plus all four threshold tables, wake-up range extension, `energy_frame`/`energy_delta`, detection state, target gate |
+| `ld2410s-v2-general-improvements` | `884448b9ff` (upstream `dev`) | — | first version of the new chain ([ld2410s/ld2410s-plan.md](ld2410s/ld2410s-plan.md)) |
 
-2 Dec 2026: firmware dB scale for energy (v6, v8) and factory reset with all four threshold sets (v4); v4, v6, v8 and
-dev-2 force-pushed, v5 and v7 unchanged.
+6 Dec 2026: the new chain v2–v6 of [ld2410s/ld2410s-plan.md](ld2410s/ld2410s-plan.md) replaces the old model
+(feature branches generated from `dev-2` with `split.py`). The old branches `ld2410s-v3-fw-check` …
+`ld2410s-v8-limits` and their worktrees were deleted locally and on `origin`; local `ld2410s_v1` was deleted too
+(`origin/ld2410s_v1`, `origin/ld2410s` and `origin/ld2410s_dev` stay). v3 is in the history of
+`ld2410s-dev-2-old`; v4–v8 and the local `ld2410s_v1` (668 commits not on `origin`) were not, so they are kept as
+local tags `archive/ld2410s-v4-factory-reset` … `archive/ld2410s-v8-limits` and `archive/ld2410s_v1` (not pushed).
 
-v8-limits (1 Dec 2026) is a new branch on top of v6; because of the gate sensor table in `sensor.py`, v6 and dev-2 were
-force-pushed again, v4, v5 and v7 stayed the same. The history of v4–v7 and dev-2 was rebuilt on 1 Dec 2026 on v3
-`1f77bbaaef` and force-pushed (with the user's approval): energy per gate instead of `energy_values`, maximum of the
-last second. Until the PRs exist, a change to a feature goes into its commit (again `split.py` +
-`--force-with-lease`); after the PRs are opened, only new commits.
-
-All are on upstream `dev` `6d7f2ab92c`. PRs to `esphome/esphome` are **not open**. Development venv:
-`../esphome-ld2410s-dev-2/venv` and `../esphome-ld2410s-v3-fw-check/venv` (`pip install -e . -r requirements_test.txt
--r requirements_dev.txt`).
+Docs repository: `/home/novaki/Dev/git/github/NovakIRs/esphome-docs` (`origin` = `NovakIrs/esphome-docs`,
+`upstream` = `esphome/esphome.io`); the component page is `src/content/docs/components/sensor/ld2410s.mdx` on
+`upstream/next`. PRs to `esphome/esphome` are **not open**. Development venv: `../esphome-ld2410s-dev-2/venv`.
 
 ## 3. How branches v4–v7 and dev-2 were built
 
@@ -92,22 +96,29 @@ All are on upstream `dev` `6d7f2ab92c`. PRs to `esphome/esphome` are **not open*
 
 | YAML | Function |
 | --- | --- |
-| `button: factory_reset` | writes factory values in one config session (8.4 m, 0, 40 s, 4/0.5 Hz, Normal; all four threshold sets from the 1.1.1 firmware binary: trigger `0x72` 48 42 36 34 32 31…, hold `0x76` 45 42 36 33 32 28…, undocumented `0x74` ("check" state) 43 40 35 35 33 33 30… and `0x78` ("countdown" state) 42 38 29 28 28 25…) |
+| `button: factory_reset` | writes factory values in one config session (8.4 m, 0, 40 s, 4/0.5 Hz, Normal; all four threshold sets from the 1.1.1 firmware binary: trigger `0x72` 48 42 36 34 32 31…, hold `0x76` 45 42 36 33 32 28…, undocumented confirm `0x74` 43 40 35 35 33 33 30… and still `0x78` 42 38 29 28 28 25…) |
 | `button: auto_calibration` (+ `trigger_factor` 2, `hold_factor` 1, `scan_time` 120s) | calibration `0x0009` |
 | `sensor: calibration_progress`, `binary_sensor: calibration_running` | progress (%) and state |
 | `switch: standard_output` | standard/minimal output (`0x7A`) |
 | `sensor: gate_0 … gate_15: energy` | highest gate energy in the last second, whole dB on the firmware threshold scale (`20·log10(v/100 + 0.001)`, ≤ 0 dB shown as 0; since 2 Dec 2026); `unknown` when standard output is off |
 | `sensor: gate_0 … gate_15: energy_min / energy_max` (v8) | quietest peak and strongest sustained level of 10 valid gate values (raw 0 is skipped), since standard output was switched on ([min-max.md](ld2410s/min-max.md)) |
-| `number: gate_0 … gate_15: trigger_threshold / hold_threshold` | thresholds 10–100 dB, writes the whole table |
+| `number: gate_0 … gate_15: trigger_threshold / confirm_threshold / hold_threshold`, `gate_0 … gate_7: still_threshold` (v7) | thresholds 10–100 dB; an edit writes only the changed gates of the changed arrays (one command, one flash erase) |
+| `number: wake_up_range_extension` (v7) | undocumented parameter `0x01`, 0–16 gates, factory 4 |
+| `sensor: gate_N: energy_frame / energy_delta` (v6) | energy of every new frame and its change from the frame before, whole dB; repeated reports and 0 dB are not shown, a change needs a reading on both sides |
+| `sensor: detection_state`, `text_sensor: detection_state`, `sensor: target_gate` (v6) | state 0–3 and its name; gate of the target from standard frames (0 counts as gate 0 only in states 2 and 3) |
 
 Factory reset, calibration and thresholds work only on firmware ≥ 1.1.1 (`firmware_supported_()`).
 
 ## 5. Protocol and hardware: established facts
 
-- **The module reference is [ld2410s/ld2410s.md](ld2410s/ld2410s.md)** (since 3 Dec 2026): principle of operation,
-  detection states, the four threshold arrays (trigger, confirm, hold, still), configuration parameters with names,
-  calibration, hardware, the whole UART protocol, firmware limitations, factory values. Read it instead of repeating
-  facts here. Firmware internals and open questions: [ld2410s/firmware/](ld2410s/firmware/CLAUDE.md).
+- **The module reference is [ld2410s/ld2410s.md](ld2410s/ld2410s.md)** (since 3 Dec 2026, commit `3b9cec2fba`):
+  principle of operation, detection states, the four threshold arrays, configuration parameters with names,
+  calibration, response times, hardware, the whole UART protocol, firmware limitations, factory values. Read it
+  instead of repeating facts here. The former `firmware/LD2410S-protocol-v1.1.1.md` was merged into it and deleted.
+- Firmware internals (addresses, functions, hardware internals §18) and open questions about the module (§19):
+  [ld2410s/firmware/LD2410S-firmware-analysis.md](ld2410s/firmware/LD2410S-firmware-analysis.md). The ICL1112 radar
+  chip: [ld2410s/hardware/radar/ICL1112-radar.md](ld2410s/hardware/radar/ICL1112-radar.md); vendor documents of both
+  chips: [ld2410s/hardware/](ld2410s/hardware/README.md).
 - Firmware 1.1.1 is the latest (search on 29 Nov 2026). Manufacturer documentation in
   [ld2410s/firmware/doc/md/](ld2410s/firmware/doc/md/), originals in [ld2410s/firmware/doc/raw/](ld2410s/firmware/doc/raw/).
 - Measurement on 2 Dec 2026 (new scale, after OTA of dev-2 `dc9a86271d`, no person in front of the radar): gate 0 is
@@ -169,6 +180,11 @@ Factory reset, calibration and thresholds work only on firmware ≥ 1.1.1 (`firm
   `wifi/wifi-diag.yaml` and `mcu/esp32-debug.yaml`, so the WiFi/`device_info` cards on the "ESP32 829d5c" view work
   too (`829d5c_esp32_*`). "Standard output" is on the "DS ESP32 LD2410S" view right after the firmware. The
   "Baćevac" dashboard and the items of other devices were not touched.
+- 5 Dec 2026: the Gates table was rebuilt with `ha-dashboard-gates.py --apply` (backup
+  `tools/work/ha-backup/20261205-224622-dashboard-gates`): state, target gate and wake-up range extension on top; rows
+  trigger / confirm / hold / still in absolute dB, energy of every frame, change, highest of the last second, max, min.
+  The 60 new entities were renamed to `829d5c_ld2410s_*` (`ha-rename-entities.py --apply`). The `hold_offset`
+  template sensors (HA `packages/sensors/ld2410s_829d5c_gates.yaml`) are no longer used by the table; still in HA.
 - The 66 `unavailable` automations are old registry entries ("restored"), not a result of these changes.
 
 ## 8. Open tasks
@@ -176,12 +192,12 @@ Factory reset, calibration and thresholds work only on firmware ≥ 1.1.1 (`firm
 1. Detection test with a person in front of the radar (§5): confirm the firmware dB scale (the moment presence
    switches on compared with energy and threshold) and why gates 2–15 are now above the factory thresholds with no
    person.
-2. PRs: v3 first; v4, v5, v7 carry v3 until it is merged ("depends on #…"); v6 independent. For each PR an
-   esphome.io docs PR (branch `next`), the PR template, `prek`, `script/clang-tidy` (not run), the hardware test as a
-   comment. After v3–v7 are merged: dev-2 merges `upstream/dev`, and only the re-reading of thresholds after
-   calibration remains.
-3. Possibly a log of thresholds in the v2 format (comma) or text sensors for whole tables (the user's question is still
-   open).
+2. PRs: follow [ld2410s/ld2410s-plan.md](ld2410s/ld2410s-plan.md) (v2–v6, one code PR and one docs PR each,
+   drafts). `gh` is in `~/.local/bin/gh`; the user must run `gh auth login` once before the first PR.
+3. Done 6 Dec 2026: the 5 Dec work plus the fixes of three code reviews committed on `dev-2` (`259fa7f0bf`, tag
+   `ld2410s-dev-2-old`): unit 47, build 4/4, integration 3/3; flashed over OTA and checked on the device (all values
+   read, a two-table gate 15 write in one session and no empty session after it, values restored). `dev-2` is not
+   pushed; it is rebuilt after v2 (plan §3.3).
 4. Cause of the module's occasional silence (§5).
 5. BMP280 NA on the test device (not ld2410s).
 6. Gate 0: until 21:38 UTC on 1 Dec 2026 energy 58–64 dB (old scale, with zeros in between), since then the module
@@ -191,7 +207,11 @@ Factory reset, calibration and thresholds work only on firmware ≥ 1.1.1 (`firm
    front of the radar, switch off power to the radar.
 7. The `energy` sensor keeps the old value when only raw zeros arrive in the window (it is published only when the
    maximum is ≠ 0); proposal: `unknown` for such a window — waiting for the user's decision.
-8. Fixed on 1 Dec 2026 (v6, pushed): `standard_output` was not restored after a restart (`ApplySwitch` has no
+8. Component bugs found by the firmware analysis, not fixed yet: calibration E1–E9
+   ([calibration.md §3.2](ld2410s/calibration.md#32-esphome-component-dev-2-dc9a86271d); E1 = standard output is
+   not restored after calibration, high priority) and K1–K7, robustness R1–R6 and hidden features F1–F8
+   ([improvements.md](ld2410s/improvements.md), suggested order in §7).
+9. Fixed on 1 Dec 2026 (v6, pushed): `standard_output` was not restored after a restart (`ApplySwitch` has no
    `setup()`, and the hub had no pointer to the switch, so nobody called `restore()`). Now `SUB_SWITCH(standard_output)`
    and `restore(false)` before the first init sequence in `loop()`; checked on the device (on → OTA → stayed on).
 
@@ -207,6 +227,7 @@ Factory reset, calibration and thresholds work only on firmware ≥ 1.1.1 (`firm
   PlatformIO build (`~/.platformio` is read-only) and OTA/web server on the LAN; run those commands outside the
   sandbox. Without that, `test-branches.sh` reports an empty "build:", and `regen.sh` "index.lock: Read-only file
   system".
+- `git push` from the sandbox fails (SSH to `github.com:22` is blocked); repeat it with `github.com:22` allowed.
 - Binary files in `firmware/doc/raw/` and `firmware/hlk-tools/` are protected by `.gitattributes` (`-text`); otherwise
   the repo changes CRLF → LF.
 - When renaming IDs in HA, references are also in `packages/`, `core.config_entries` (helpers) and the dashboard.

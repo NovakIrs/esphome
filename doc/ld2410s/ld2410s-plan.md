@@ -155,7 +155,8 @@ test ([§10](#10-device-test-after-every-version)) does not replace the review.
 
 Do these once, in this order.
 
-1. Commit the uncommitted `dev-2` work and tag it ([§3.3](#33-dev-2)).
+1. Commit the uncommitted `dev-2` work and tag it ([§3.3](#33-dev-2)). Done 6 Dec 2026: `259fa7f0bf`, tag
+   `ld2410s-dev-2-old`, checked on the device.
 2. **Delete the old branches v3–v8 locally and on `origin`** (approved by the user on 6 Dec 2026; `dev-2` stays).
    They have no PRs. Their uncommitted worktree changes were generated from `dev-2` and are in it after step 1:
    - worktrees `../esphome-ld2410s-v3-fw-check`, `-v4-factory-reset`, `-v5-auto-calibration`, `-v6-standard-mode`,
@@ -163,7 +164,8 @@ Do these once, in this order.
      each first, uncommitted work there is listed in [../claude.md](../claude.md) §8 point 3 and is lost otherwise);
    - local branches `ld2410s-v3-fw-check` … `ld2410s-v8-limits` and `ld2410s_v1`: `git branch -D`;
    - remote branches on `origin`: `git push origin --delete <branch>`.
-   The commits stay reachable from `dev-2` history and the tag, so their code stays available as a source.
+   Done 6 Dec 2026. Only v3 was in the history of `dev-2` and the tag; v4–v8 and the local `ld2410s_v1` are kept as
+   local tags `archive/<branch>` (not pushed), so their code stays available as a source.
 3. The tools `doc/ld2410s/tools/branch/split.py`, `regen.sh`, `test-branches.sh` and `msg/` belong to the old model
    (branches generated from `dev-2`). Leave them in place; do not use them for the new chain.
 4. **Documentation repository:**
@@ -176,6 +178,7 @@ Do these once, in this order.
    ```bash
    git -C /home/novaki/Dev/git/github/NovakIRs/esphome-docs fetch upstream
    ```
+   Done 6 Dec 2026; the component page is `src/content/docs/components/sensor/ld2410s.mdx`.
    Create the docs branches from `upstream/next`, never from the fork's `current` or `next`. Nothing depends on the
    fork's own `current` and `next` (they are behind upstream and stay as they are); a PR compares the docs branch
    with `esphome/esphome.io` `next`.

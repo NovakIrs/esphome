@@ -82,7 +82,7 @@ Nothing about the ICL1112 itself has been measured on a device yet. Only the UAR
   registers are written again (SA 0x080067B4, INF purpose).
 - The firmware holds **82 register writes** in two table pairs: one for the 1-chirp states (0 and 2), one for the
   4-chirp states (1 and 3). They differ only in registers **0x44, 0x0D and 0x33** (chirp count). Four registers
-  (0x77, 0x70, 0x6D, 0x2F) get other values when the farthest gate p5 < 3. (SA 0x080055E0, tables at 0x0800EDE0,
+  (0x77, 0x70, 0x6D, 0x2F) get other values when the farthest gate (parameter `0x05`) is below 3. (SA 0x080055E0, tables at 0x0800EDE0,
   0x0800EF48, 0x0800F0B0, 0x0800F0D0)
 - The whole table is sent to the chip **after every wake-up**, that is before every measurement, and also on 0xFE
   (End configuration). A register written by the host lasts at most until then. (SA 0x080067B4, 0x08004EC4)
@@ -152,13 +152,13 @@ SA 0x0800C514 (`spi2_master_init`), register setup in `spi_init` 0x08005D18, MSP
 | Data size | 0x700 | 8 bit | SA |
 | CPOL / CPHA | 0 / 0 | SPI mode 0: clock idle low, data sampled on the rising edge | SA |
 | NSS | 0x40000 | hardware NSS output (SSOE) | SA (value), INF (STM32F0-style HAL constant) |
-| Baud prescaler | 0x18 | PCLK / 16 → **about 3 MHz** if PCLK is 48 MHz | SA (value), INF (clock: 48 MHz is consistent with the TIM14 3 s timeout, see [firmware analysis 18.3](../../firmware/LD2410S-firmware-analysis.md#183-mcu-gpio-and-peripherals)) |
+| Baud prescaler | 0x18 | PCLK / 16 → **3 MHz** (PCLK = 48 MHz, [firmware analysis 18.1](../../firmware/LD2410S-firmware-analysis.md#181-chips-and-memory)) | SA, DOC (PY32 RM); HW (TIM14 timeout 3.01 s confirms 48 MHz) |
 | First bit | 0 | MSB first | SA |
 | Transfer | blocking `HAL_SPI_Transmit` / `HAL_SPI_TransmitReceive`, timeout 5000 ms, no DMA | | SA 0x0800ABC0, 0x0800AB64, 0x0800E1B0 |
 | Pins | PB2: AF1, pull-up, very high speed. PA8, PA9, PA10: AF0, pull-up, very high speed | | SA 0x08005E30 |
 
-Which pin is SCK, MOSI, MISO and NSS is not visible in the firmware. By the PY32F030 alternate-function table, PB2 AF1
-is probably SPI2_SCK and PA8/PA9/PA10 AF0 the NSS/MISO/MOSI group; not checked against the datasheet (INF).
+Pin roles from the PY32F030 datasheet alternate-function table (DOC): PB2 AF1 = SPI2_SCK, PA8 = NSS, PA9 = MISO,
+PA10 = MOSI (AF0).
 
 Chip select (INF): with hardware NSS output on this HAL family, NSS goes low when the SPI is enabled and stays low
 until it is disabled; the HAL does not disable SPI2 between transfers. The ICL1112 therefore probably frames the
@@ -176,9 +176,9 @@ SA 0x0800C4A8 (`spi1_slave_init_start_dma`), MSP 0x080093B0. Handle at 0x20000CD
 | Direction, size, CPOL/CPHA | 0, 0x700, 0/0 | full duplex, 8 bit, SPI mode 0 | SA |
 | NSS | 0 | hardware NSS input | SA (value), INF (constant) |
 | Extra CR2 bit | 0x8000 | PY32 "slave fast mode" (SLVFM) | SA (value), INF (name) |
-| Pins | PA5, PA6, PA7, PB0: AF0, pull-down, very high speed | probably SCK, MISO, MOSI, NSS | SA (pins), INF (roles) |
+| Pins | PA5, PA6, PA7, PB0: AF0, pull-down, very high speed | SCK, MISO, MOSI, NSS | SA (pins), DOC (roles: PY32F030 datasheet AF table) |
 | DMA | DMA1 channel 2 (0x4002001C), peripheral → memory, memory increment, byte size, **circular**, priority raised to very high (CCR bits 12–13) | | SA 0x080093B0 |
-| DMA request | `SYSCFG CFGR3 |= 0x200` before the start: maps channel 2 to request 2, probably SPI1_RX | | SA 0x0800C4A8 (value), INF (meaning) |
+| DMA request | `SYSCFG CFGR3 |= 0x200` before the start: DMA2_MAP = 00010 maps channel 2 to SPI1_RX | | SA 0x0800C4A8 (value), DOC (PY32 RM 10.1.3) |
 | Interrupt | IRQ 10 (DMA channel 2/3), priority 0 | | SA 0x080093B0, 0x08005EF4 |
 | Buffer | 0x200014F8, length `2 × frame_len` (ping-pong); half-complete sets flag 0x200015C8, complete sets 0x200015C9 | | SA 0x08009A58, 0x08009A40, 0x0800BBCC |
 | Clock speed | set by the ICL1112; unknown | | – |
@@ -193,8 +193,8 @@ The MCU never sends anything useful on this link. It only receives.
 | PA12 purpose | Very likely the ICL1112 power or enable control, active low (high = radar off). It may drive an LDO or load switch; the schematic is not available. | INF |
 | Data-ready pin | **None found.** The only EXTI interrupt is on PA3 (UART RX wake-up, IRQ6 0x080067A8). "Data ready" is the DMA half or full transfer interrupt. | SA |
 | Reset pin | None besides PA12. | SA (no other GPIO is set up) |
-| LPTIM1 | Sleep timer: LSI clock, prescaler 0xE00 (/128, 1/256 s ticks), ARR = period of the current state (`cfg+2`, 0x200000DA). It sets the measurement rate. | SA 0x080037A0, 0x080037C8; INF (tick) |
-| TIM14 | Config mode timeout (3 s), not related to the radar | SA 0x0800D1B8 |
+| LPTIM1 | Sleep timer: LSI clock (LPTIMSEL = 01), prescaler 0xE00 (/128, 1/256 s ticks), ARR = period of the current state (`cfg+2`, 0x200000DA). It sets the measurement rate; started at sleep entry, so every period is the sleep plus the time awake. LSI is ±3 % at 25 °C. | SA 0x080037A0, 0x080037C8, 0x0800380C; DOC (RM CCIPR, datasheet 6.3.8); HW (tick 3.956 ms on the test module, ≈ 1.3 % slow) |
+| TIM14 | Config mode timeout (3 s), not related to the radar; the first start after a reset fires at once ([firmware analysis 9.5](../../firmware/LD2410S-firmware-analysis.md#95-other-command-defects)) | SA 0x0800D1B8; HW |
 | Radar frame timing | Chirp timing inside a measurement is set by the ICL1112 registers; no MCU timer is involved | INF |
 
 ## 5. SPI transaction format
@@ -275,7 +275,7 @@ SA 0x080067B4, 0x08003A00, 0x0800AE90 (timing values INF):
 
 | Step | What happens | Address |
 |---|---|---|
-| 1 | LPTIM wakes the MCU from STOP mode after the state period (for example 61 ticks ≈ 0.238 s in states 1 and 3) | 0x080037C8 |
+| 1 | LPTIM wakes the MCU from STOP mode after the state period (for example 61 ticks ≈ 0.238 s of sleep in states 1 and 3; ≈ 0.26 s per frame with the work, HW) | 0x080037C8 |
 | 2 | Clock back to PLL, UART on | 0x0800380C |
 | 3 | **PA12 low**, SPI2 init, **1.6 ms delay** (`delay_us(0x640)`) | 0x0800C81E |
 | 4 | **Write all 82 registers** (table built for the current state), about 0.7 ms of SPI traffic at 3 MHz | 0x0800E1B0 |
@@ -284,8 +284,8 @@ SA 0x080067B4, 0x08003A00, 0x0800AE90 (timing values INF):
 | 7 | When chirp N−1 arrives: **PA12 high**, MTI, average, detection, state machine, next table built, report sent | 0x08003A00 |
 | 8 | UART RX pin set up as wake-up source, SPI1 and SPI2 de-initialized, STOP mode | 0x080067B4 |
 
-In state 2 the MCU may wake several times without starting the radar (`p2 / p12` decimation); it only resends the last
-report then ([ld2410s.md §2.7.1](../../ld2410s.md#271-measurement-and-report-rate)).
+In state 2 the MCU may wake several times without starting the radar (decimation by status reporting frequency /
+distance reporting frequency); it only resends the last report then [HW: 16 reports per measurement at 8 Hz / 0.5 Hz] ([ld2410s.md §2.7.1](../../ld2410s.md#271-measurement-and-report-rate)).
 
 Power (INF): the radar is on only for steps 3–7 of each measurement. This matches the low average current of the
 module (45 µA at the lowest rate, DOC: User manual) and the "55 µA at 0.3 % duty" figure for the chip (WEB).
@@ -297,7 +297,7 @@ module (45 µA at the lowest rate, DOC: User manual) and the "55 µA at 0.3 % du
 | Boot | state-0 table | 0x0800DEAC | SA |
 | **Every wake-up before a measurement** | table for the current state (rebuilt after every processed frame) | 0x080067B4, 0x08003A00 | SA |
 | UART wake-up (host sends a byte while the module sleeps) | the wake-up path leaves the sleep loop and also writes the table, before config mode starts | 0x080067B4 | SA, INF (order) |
-| 0xFE End configuration, report type ≠ 3 | state-0 table (`apply_radar_mode_config(state, 1)`; the state goes back to 0 unless locked by p0) | 0x08004EC4, 0x0800BED8 | SA |
+| 0xFE End configuration, report type ≠ 3 | state-0 table (`apply_radar_mode_config(state, 1)`; the state goes back to 0 unless locked by the state lock `0x00`) | 0x08004EC4, 0x0800BED8 | SA |
 | 0xFE with report type 3 (calibration start) | **state-3 table** (4 chirps) | 0x0800BB38 | SA |
 | 0xFF Enable configuration | **no write**; SPI1 stopped, SPI2 re-initialized | 0x08004E48 | SA |
 | Config mode timeout (3 s) | **no write**; only the stream format is read again and SPI1 restarted | 0x0800A7CE | SA |
@@ -320,10 +320,10 @@ if PA12 really cuts the power, that is the next measurement too (INF).
 
 | State (low nibble) | Chirps per frame (0x0800AE90) | Main table | Tail table |
 |---|---|---|---|
-| 0 empty, 2 presence | 1 | 0x0800EDE0 (77 records) | 0x0800F0B0 (5 records) |
-| 1 check, 3 countdown, calibration | 4 (chirp 0 only feeds the MTI background, 0x0800B80C) | 0x0800EF48 (77 records) | 0x0800F0D0 (5 records, same as 0x0800F0B0) |
+| 0 clear, 2 presence | 1 | 0x0800EDE0 (77 records) | 0x0800F0B0 (5 records) |
+| 1 presence check, 3 absence check, calibration | 4 (in states 1 and 3 chirp 0 is not used at all; in calibration it gives `max_A`, 0x0800B80C) | 0x0800EF48 (77 records) | 0x0800F0D0 (5 records, same as 0x0800F0B0) |
 
-- **Short-range rule** (SA 0x080055E0): if the farthest gate **p5 < 3** (0x200014DE ≤ 2), records with index ≥ 11 for
+- **Short-range rule** (SA 0x080055E0): if the farthest gate (`0x05`) is **below 3** (0x200014DE ≤ 2), in every state, locked or not, records with index ≥ 11 for
   registers 0x77, 0x70, 0x6D and 0x2F get other values (last column of [7.2](#72-full-table)). The earlier 0x77 at
   index 8 is not changed. In the 1-chirp branch the code checks 0x2F against the 4-chirp table (0x0800EF48 instead of
   0x0800EDE0); both tables have 0x2F at the same index, so this bug has no effect.
@@ -333,7 +333,7 @@ if PA12 really cuts the power, that is the next measurement too (INF).
 Values are hexadecimal 16-bit. "1-chirp" is 0x0800EDE0 + 0x0800F0B0, "4-chirp" is 0x0800EF48 + 0x0800F0D0. Records are
 written in this order (SA, dumped from the image).
 
-| # | Flash (1-chirp table) | Reg | 1-chirp | 4-chirp | p5 < 3 |
+| # | Flash (1-chirp table) | Reg | 1-chirp | 4-chirp | farthest gate < 3 |
 |---|---|---|---|---|---|
 | 0 | 0x0800EDE0 | `40` | `4207` | `4207` |  |
 | 1 | 0x0800EDE4 | `41` | `0000` | `0000` |  |
@@ -435,7 +435,7 @@ Registers written twice, with the value that stays (SA): 0x40 `4207` → `0207`,
 | 0x05 = `0010` is read back as the bin count | **0x05** = number of range bins per packet (16) | SA (read), INF |
 | 0x04 bits 10–8 = 2 is read for data type 3 | **0x04** bits 10–8 = sample count / FFT size code (2 → 256) | SA (read), INF |
 | 0x09 written as `E901` early and `6901` later | bit 15 of **0x09** is a one-shot trigger (for example calibration or a reset strobe) | INF (low) |
-| Short range (p5 < 3) changes 0x70 `3EA0` → `1AA0`, 0x6D `EEC0` → `E8C0`, 0x77 `060F` → `360F`, 0x2F `4400` → `4300` | Settings that reduce sensitivity close to the sensor, for example RX gain or a high-pass filter; the vendor uses them so that a short range does not see far targets | INF (low) |
+| Short range (farthest gate < 3) changes 0x70 `3EA0` → `1AA0`, 0x6D `EEC0` → `E8C0`, 0x77 `060F` → `360F`, 0x2F `4400` → `4300` | Settings that reduce sensitivity close to the sensor, for example RX gain or a high-pass filter; the vendor uses them so that a short range does not see far targets | INF (low) |
 | Several values are round decimal numbers: 0x43 = 4000, 0x46 = 500, 0x50 = 2000, 0x5D = 1440, 0x6E = 984, 0x72 = 1616 → 720 | Probably timing values (chirp time, idle time, settle time) in clock cycles or µs | INF (low) |
 | 0x61/0x63 = `0108` and 0x62/0x64 = `0088` (pairs) | Two identical settings, for example for two ramp segments or I and Q | INF (low) |
 
@@ -463,6 +463,7 @@ Only the rows below have any support. Everything else in [7.2](#72-full-table) i
 | Raw buffer | **0x2000099C**, 4 rows of 64 bytes (row = chirp index), each row 16 × {I int16, Q int16}, converted from big-endian to the MCU's little-endian (0x0800D230) | SA |
 | Bin to gate | bin *k* = gate *k*, *k* = 0…15; the MCU uses the bins directly as gates | SA 0x080070E4 (`gate × 70 cm`) |
 | Distance per gate | 0.7 m, so 16 gates cover 0–11.2 m | SA 0x080070E4 (`gate × 0x46`, 0x46 = 70 cm), DOC |
+| Bin 0 | energy 0 in every report on the test module; no code treats bin 0 differently, and the MTI filter turns a constant input into exactly 0, so the chip most likely sends a constant bin 0 (zero range or clipped) | HW, SA, INF |
 
 Range resolution (INF): an FMCW radar has a bin spacing of `c / (2 · B)`. With the documented sweep bandwidth of
 0.25 GHz this is 0.6 m, not 0.7 m. A 0.7 m gate fits a used bandwidth of about 214 MHz, or a bin spacing that is
@@ -555,8 +556,8 @@ of the ACK buffer** 0x200010E4 (left over from an earlier ACK), not register val
 | N | Effect (from the stack layout, [analysis 9.2](../../firmware/LD2410S-firmware-analysis.md)) |
 |---|---|
 | 1–2 | Only the stored buffer pointer is overwritten; that slot is not used again. Harmless, but useless. |
-| 3–4 | Other local variables are overwritten. |
-| ≥ 5 | The pointer to the input frame is overwritten: later register numbers are read from a wrong address. |
+| 3–4 | An unused length local is overwritten. Harmless. |
+| ≥ 5 | The pointer to the input frame is overwritten: later register numbers are read through a wrong address; from N ≥ 6 that read can already fault (INF). |
 | ≥ 11 | The return address is overwritten: a HardFault and a lock-up until power-off are expected (INF). |
 
 Conclusion: in V1.1.1 **no command returns an ICL1112 register value**. Use 0x01 as a probe ([9.3](#93-0x0001-register-write-with-verify)) or
@@ -576,9 +577,9 @@ Turned on with 0x7A value 2 ([ld2410s.md §4.3.4](../../ld2410s.md#434-output-mo
 | Field | Radar meaning |
 |---|---|
 | internal state `cfg[0]` | selects the register table: 0/2 → 1-chirp, 1/3 → 4-chirp ([7.1](#71-how-the-tables-are-stored-and-selected)) |
-| periods p11, p12, p2 (ticks of 1/256 s) | time between radar measurements |
+| periods of the response speed, the distance reporting frequency and the status reporting frequency (ticks of 1/256 s) | time between radar measurements |
 | 16 × u32 energies | `E × 100`, where E is the magnitude of the averaged, background-removed bin *k* |
-| p5 | farthest gate; p5 < 3 switches the short-range register values |
+| farthest gate | below 3 it switches the short-range register values |
 
 The report carries **no raw I/Q data** and no register values. There is no report in config mode.
 
@@ -587,7 +588,7 @@ The report carries **no raw I/Q data** and no register values. There is no repor
 | Limit | Value | Certainty |
 |---|---|---|
 | Accepted `len` | ≤ 118 → 0x01: N ≤ 28 records; 0x02: N ≤ 57 | SA 0x08004454 |
-| RX buffer | 128 B, no bounds check; never send more than about 100 B without a pause | SA 0x0800A870, HW (buffer size from the 0xFF ACK) |
+| RX buffer | 128 B, no bounds check; never send more than 108 B (the longest frame a host needs) without an 11 ms pause; the parser accepts up to 128 B, which alone fills the buffer | SA 0x0800A870, HW (buffer size from the 0xFF ACK) |
 | ACK size | at most 58 data words | SA 0x08006AA0 |
 | 0x01 duration | about 10 ms per record plus SPI time; 28 records ≈ 0.3 s | SA (10 ms delay), INF |
 | After each ACK | the module waits 100 ms before it handles the next frame; wait ≥ 110 ms | SA 0x08004240 |
@@ -622,7 +623,7 @@ count) holds 0x0010 in both tables. (Frames built by hand from the format in the
    ← FD FC FB FA 04 00 01 01 00 00 04 03 02 01        status 0 expected if both read back
    ```
 
-4. The 0x02 read of registers 0x01 and 0x05 (N = 2, `len` = 8; do not use N ≥ 3, see [9.4](#94-0x0002-bulk-register-read-broken)).
+4. The 0x02 read of registers 0x01 and 0x05 (N = 2, `len` = 8; do not use N ≥ 5, see [9.4](#94-0x0002-bulk-register-read-broken)).
    The ACK has the right length, but the two words are left-over data, shown here as `xx`:
 
    ```
@@ -705,8 +706,9 @@ never sleeps and sends no reports (INF from 0x080067B4: sleep only after a proce
 | Q6 | Do registers read back as written? Which are read-only? | 0x01 probe with table values ([9.8](#98-worked-example)), one register per frame |
 | Q7 | Does the chip keep non-table registers through a measurement cycle? | Write a non-table register with 0x01, wait for one cycle (timeout path), probe again |
 | Q8 | Meaning of 0x44/0x0D/0x33 (chirp count) | Logic analyser: count SPI1 packets per wake-up in states 0 and 1 |
-| Q9 | Effect of the short-range values (p5 < 3) | Set p5 = 2 and compare type 2 energies on a fixed target |
+| Q9 | Effect of the short-range values (farthest gate < 3) | Set the farthest gate to 2 and compare type 2 energies on a fixed target |
 | Q10 | Is the LD2410S firmware the Iclegend reference firmware? | Compare with Rd-03L_V2 firmware (UART at 256000 baud) if a dump is available |
+| Q11 | What the chip sends in bin 0 | Log the SPI1 packets with a logic analyser |
 
 ## 12. Sources
 

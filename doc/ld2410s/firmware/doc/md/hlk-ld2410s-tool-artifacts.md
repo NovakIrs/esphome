@@ -59,13 +59,20 @@ Example (older firmware):
 ```
 
 `WritePrivConfig`, `WriteAppearThreshold` and `WriteMotionThreshold` are not described in any of the vendor documents.
+They are the last three steps of the tool's "Reset" button: `0x0070` with seven undocumented parameters, `0x0074` and a
+second `0x0076`, with fixed values ([../../../hlk-tool/HLK-LD2410S-tool-analysis.md §6.4](../../../hlk-tool/HLK-LD2410S-tool-analysis.md#64-reset)).
 
 ## 3. Other observations
 
 - The tool logs `protocol version = 3, send_recv buffer size = 128` after entering configuration mode.
 - Entering configuration mode sometimes fails once with `CRadarProtocolDevice::OpenCmdMode: CMDID(0x00FF) failed
   with:A002` and works on the next try.
-- No log contains an automatic threshold generation (command `0x0009`) or an output mode switch (`0x007A`).
+- The tool does not log the commands `0x0009` and `0x007A` by name. Calibrations show up as `process=<n>` lines
+  (the calibration progress the tool reads; 546 in the logs of the 1.3.0.1 copy in `HLK-LD2410S_host_tool/`, none in
+  the v1.2.0.15 copies), and every `Start Realtime data show.` line is a `0x007A` = 1 (standard report)
+  ([../../../hlk-tool/HLK-LD2410S-tool-analysis.md §6.5, §6.6](../../../hlk-tool/HLK-LD2410S-tool-analysis.md#65-gen-threshold-calibration)).
+- "XenD106L" in the log names is Iclegend's ICL1112-based presence detection product; the Hi-Link tool is a rebranded
+  "ICL_XenD106L_Tool" ([iclegend-product-brochure-2026.10.md](../../../hardware/radar/md/iclegend-product-brochure-2026.10.md)).
 
 ## 4. `appConfig.xml`
 

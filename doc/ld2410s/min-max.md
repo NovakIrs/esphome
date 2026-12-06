@@ -133,6 +133,11 @@ In the "Gates" section of the "DS ESP32 LD2410S" view, below the energy row, two
 (standard output on): the upper "Energy max" (`energy_max`, the strongest held level) and the lower "Energy min"
 (`energy_min`, the quietest peak). `ha-dashboard-gates.py` creates them together with the rest of the table.
 
+Since 5 Dec 2026 the table rows are: gate distance; trigger, confirm, hold and still thresholds (absolute dB, +1/−1,
+still only gates 0–7); energy of every frame (`energy_frame`); change from the frame before (`energy_delta`); highest
+of the last second (`energy`); max; min. Above the table: detection state (text), target gate and wake-up range
+extension.
+
 ## 8. Tests
 
 C++ unit test: the first 9 frames give no limits, the 10th does; a one-frame spike does not change `energy_max`; a held higher

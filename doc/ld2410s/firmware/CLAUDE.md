@@ -13,14 +13,23 @@ Where the knowledge is:
 - **ICL1112 radar chip** (SPI links, register tables, measurement cycle): [../hardware/radar/ICL1112-radar.md](../hardware/radar/ICL1112-radar.md).
 - **Chip vendor documents**: [../hardware/](../hardware/README.md).
 
-Everything in the analysis is static analysis unless marked as checked on a device.
+Everything in the analysis is static analysis unless marked [HW] (checked on a device). Revision 6 of the analysis
+(3–4 Dec 2026) re-checked every claim and ran probe checks on the module; its §20 says what is solid, inferred or
+contradicted. Open: the test module's calibration result does not match the published image (analysis §15.4, O15);
+reading the module's flash over SWD would settle it.
+
+Probe firmware for raw UART checks on `esp32-829d5c` (no ld2410s component, `send_hex` API action, every block logged
+with `millis()`): `../tools/work/ha-config/esphome/probe-esp32-829d5c.yaml`, driver and decoders in
+`../tools/work/probe/` (not committed; described in [../hardware.md](../hardware.md), test history 3–4 Dec 2026).
+Rules used there: OTA only, snapshot the module first, no test that can hang the module (nobody can power-cycle it),
+restore and verify by reading, flash the previous ESP build back from `../tools/work/fw-backup-*/`.
 
 ## Folder contents
 ```
 firmware/
 ├── CLAUDE.md                     ← this file
-├── LD2410S-firmware-analysis.md  ← firmware internals, sections 1–19 (12–17: processes, 18: hardware internals,
-│                                   19: open questions); user-level facts are in ../ld2410s.md
+├── LD2410S-firmware-analysis.md  ← firmware internals, sections 1–20 (12–17: processes, 18: hardware internals,
+│                                   19: open questions, 20: consistency); user-level facts in ../ld2410s.md
 ├── HLK-LD2410S(new_1.1.1).bin    ← unmodified firmware image (50,944 B)
 ├── doc/                          ← Hi-Link documents
 │   ├── raw/   unmodified originals, each once: serial protocol V1.00 (en, zh), User manual V1.3 (en, zh)
@@ -52,10 +61,12 @@ The official Windows tool is in `hlk-tools/` (source: Hi-Link’s Drive
 https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg and h.hlktech.com).
 
 ## Key addresses (quick ref)
-`0x200000D8` cfg · `0x200000F0` default thresholds · `0x20000150` cmd table · `0x20000240` IAP table ·
-`0x20000D3C` active thresholds · `0x2000149C/AC/BC/CC` 0x72/74/76/78 arrays · `0x0800F800` config flash · `0x2000099C` raw chirps · `0x200012F0` energies · `0x2000149C` working
-config · `0x200015D0` SPI ctx · `0x20001640` reg r/w callbacks · `0x20001648` RX err flag ·
-`0x20001708` RX buf(128) · `0x20001788` RX idx · `0x0800ED58` flash descriptor · `0x0800B4BC` SYSRESETREQ.
+`0x200000D8` cfg · `0x200000F0` default thresholds · `0x20000150` cmd table (24 entries; IAP entries 20–23 at
+`0x20000240`) · `0x20000D3C` active thresholds · `0x2000149C/AC/BC/CC` trigger/confirm/hold/still arrays (working
+config, saved to `0x0800F800`) · `0x2000099C` raw chirps · `0x200012F0` energies · `0x200010E0` config mode flag ·
+`0x200015D0` SPI ctx · `0x20001640` reg r/w callbacks · `0x20001648` UART wake flag · `0x20001708` RX buf(128) ·
+`0x20001788` RX idx · `0x200011E4` RX work buffer (unbounded copy) · `0x0800ED58` flash descriptor ·
+`0x0800B4BC` SYSRESETREQ (0x64) · `0x0800B4D0` SYSRESETREQ (end of calibration).
 
 ## How to reproduce / extend
 ```bash

@@ -40,20 +40,24 @@ chain starts at v3 and runs to v8 without gaps.
 | v3 | `ld2410s-v3-general-improvements` | `upstream/dev` (`884448b9ff`) | bug fixes, robustness, firmware check | [#23853](https://github.com/esphome/esphome/pull/23853), head `b99f741496` (with the Copilot review fixes) | [esphome.io#8374](https://github.com/esphome/esphome.io/pull/8374) | open, ready for review |
 | v4 | `ld2410s-v4-factory-reset` | v3 | factory reset of all parameters and all four threshold sets | [#23855](https://github.com/esphome/esphome/pull/23855) | [esphome.io#8376](https://github.com/esphome/esphome.io/pull/8376) | open, ready for review |
 | v5 | `ld2410s-v5-auto-calibration` | v4 | automatic calibration (`0x0009`) and its status report | [#23856](https://github.com/esphome/esphome/pull/23856) | [esphome.io#8377](https://github.com/esphome/esphome.io/pull/8377) | open, ready for review |
-| v6 | `ld2410s-v6-standard-mode` | v5 | standard output: the plain energy of each gate as the module reports it, detection state, target gate | not opened yet | not opened yet | committed locally (`aeabf12b94`), not pushed |
-| v7 | `ld2410s-v7-manual-calibration` | v6 | manual calibration: all four threshold sets per gate | not opened yet | not opened yet | in progress locally (`bc1debec29`) |
+| v6 | `ld2410s-v6-standard-mode` | v5 | standard output: the plain energy of each gate as the module reports it, detection state, target gate | not opened yet | not opened yet (docs branch in progress) | pushed (`aeabf12b94`) |
+| v7 | `ld2410s-v7-manual-calibration` | v6 | manual calibration: all four threshold sets per gate | not opened yet | not opened yet (docs branch in progress) | pushed (`bc1debec29`); review fixes in, unit 72, integration 3/3, build 4/4, clang-tidy clean; device test done except the two checks that need the user (§7.5) |
 | v8 | `ld2410s-v8-absence-check` | v7 | absence check length; optional further improvements | not opened yet | not opened yet | not started |
 
 The v3 branch was first named `ld2410s-v2-general-improvements` with PRs #23852 and esphome.io#8373; the rename
 (6 Dec 2026) closed both, and they were replaced by #23853 and esphome.io#8374 with the same commits and text (the old
 ones got a comment pointing to the new ones).
 
-**dev-2:** local `ld2410s-dev-2` is at `160543f6bb` (rebuilt on v3, not pushed; dropped, see [§6](#6-dev-2)),
-`origin` at `dc9a86271d`; tag `ld2410s-dev-2-old` = `259fa7f0bf` is the source of the old features. Next rebuild:
-after v7, then after v8.
+**dev-2:** rebuilt on v7 and force-pushed (6 Dec 2026): `dc9a86271d` → `bc1debec29`, identical to v7 (the commit
+with not yet ported features is empty). Home Assistant's `radar/ld2410s-dev-2.yaml` was replaced by a configuration
+for v7 (backup `tools/work/ha-backup/20261206-131725-ha-ld2410s-dev-2-yaml`), the dashboard was applied (backup
+`20261206-131814-dashboard-gates`); the test device runs a local v7 build. Tag `ld2410s-dev-2-old` = `259fa7f0bf`
+keeps the old features. Next rebuild: after v8.
 
-**Next step:** v6: finish any open check and, after the user's confirmation, push it and open its PRs
-([§3.2](#32-steps) steps 1, 9); continue v7; after v7 is pushed, rebuild `dev-2` ([§6](#6-dev-2)).
+**Next step:** finish the docs branches of v6 and v7; check the earlier PRs ([§3.2](#32-steps) step 1, the open
+review comments on v4, v5 and their docs PRs); after the user's confirmation open the PRs of v6 and v7; the two v7
+device checks that need the user (energy after a calibration with standard output on, the confirm threshold
+check of improvements F1); then v8.
 
 ## 1. Goal and rules
 
@@ -333,8 +337,8 @@ Each time a version's PRs are opened, or reopened, or get new commits, give the 
 `ld2410s-dev-2` is the branch the test device and Home Assistant use (`github://NovakIrs/esphome@ld2410s-dev-2`). It
 stays and is rebuilt on the new chain, so that after v8, the last version, it is identical to v8.
 
-- **State:** `origin` is at `dc9a86271d` with the old features. The local rebuild on v3 (`160543f6bb`, not pushed)
-  was made before the timing below was decided and is dropped; `dev-2` stays as it is until v7.
+- **State:** rebuilt on v7 and force-pushed on 6 Dec 2026 (`bc1debec29`, identical to v7). The earlier local
+  rebuild on v3 (`160543f6bb`, never pushed) is dropped.
 - **When:** only after v7 and again after v8, each time once the version passed all checks (review, tests, device
   test) and is committed and pushed, so a fix found on it does not mean rebuilding `dev-2` twice. Not after every
   version: the old features would otherwise be ported several times (decided 6 Dec 2026).
@@ -587,7 +591,7 @@ was lost is logged at info level, not as stopped at 99 %); E1 belongs to v6, E5 
 
 ### 7.4. v6: standard mode
 
-Status: implemented and committed locally (`aeabf12b94`), not pushed; PRs not opened yet.
+Status: implemented and pushed (`aeabf12b94`); PRs not opened yet, docs branch in progress.
 
 Branch `ld2410s-v6-standard-mode`, on v5. Source: tag `archive/ld2410s-v6-standard-mode` and `ld2410s-dev-2-old`
 (`USE_LD2410S_STANDARD_OUTPUT`), **cut down** to the user's scope: the plain energy of each gate as the module
@@ -627,7 +631,9 @@ reports it, the detection state and the target gate.
 
 ### 7.5. v7: manual calibration
 
-Status: in progress locally (`bc1debec29`).
+Status: implemented and pushed (`bc1debec29`), `dev-2` rebuilt on it; PRs not opened yet, docs branch in progress.
+Device test done except two checks that need the user: the energy after a calibration with standard output on
+(an empty room) and the confirm and still threshold check below (a person).
 
 Branch `ld2410s-v7-manual-calibration`, on v6. Source: tag `archive/ld2410s-v7-manual-calibration` and
 `ld2410s-dev-2-old` (`USE_LD2410S_THRESHOLDS`, `USE_LD2410S_THRESHOLD_NUMBERS`).

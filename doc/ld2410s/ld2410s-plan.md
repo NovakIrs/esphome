@@ -43,25 +43,24 @@ chain starts at v3 and runs to v8 without gaps.
 | v5 | `ld2410s-v5-auto-calibration` | v4 | automatic calibration (`0x0009`) and its status report | [#23856](https://github.com/esphome/esphome/pull/23856) | [esphome.io#8377](https://github.com/esphome/esphome.io/pull/8377) | open, ready for review |
 | v6 | `ld2410s-v6-standard-mode` | v5 | standard output: the plain energy of each gate as the module reports it, detection state, target gate | [#23857](https://github.com/esphome/esphome/pull/23857) (draft) | [esphome.io#8378](https://github.com/esphome/esphome.io/pull/8378) (draft) | pushed (`aeabf12b94`) |
 | v7 | `ld2410s-v7-manual-calibration` | v6 | manual calibration: all four threshold sets per gate | [#23858](https://github.com/esphome/esphome/pull/23858) (draft) | [esphome.io#8379](https://github.com/esphome/esphome.io/pull/8379) (draft) | pushed (`bc1debec29`); review fixes in, unit 72, integration 3/3, build 4/4, clang-tidy clean; device test done except the two checks that need the user (§7.5) |
-| v8 | `ld2410s-v8-absence-check` | v7 | absence check length, serial number, confirm and still calibration factors | not opened yet | not opened yet | ready for development |
-| v9 | `ld2410s-v9-engineering` | v8 | engineering report (output mode select, hold and absence check sensors), state lock test actions | not opened yet | not opened yet | ready for development |
+| v8 | `ld2410s-v8-absence-check` | v7 | absence check length, serial number, confirm and still calibration factors | [#23859](https://github.com/esphome/esphome/pull/23859) (draft, `too-big` until earlier versions merge) | [esphome.io#8380](https://github.com/esphome/esphome.io/pull/8380) (draft) | pushed (`099ee6883f`); unit 84, integration 3/3, build 4/4; device test done except what needs an empty room |
+| v9 | `ld2410s-v9-engineering` | v8 | engineering report (output mode select, hold and absence check sensors), state lock test actions | [#23860](https://github.com/esphome/esphome/pull/23860) (draft, `too-big` until earlier versions merge) | [esphome.io#8381](https://github.com/esphome/esphome.io/pull/8381) (draft) | pushed (`449374cd06`); unit 86, integration 4/4, build 4/4; device test done except what needs an empty room |
 
 The v3 branch was first named `ld2410s-v2-general-improvements` with PRs #23852 and esphome.io#8373; the rename
 (6 Dec 2026) closed both, and they were replaced by #23853 and esphome.io#8374 with the same commits and text (the old
 ones got a comment pointing to the new ones).
 
-**dev-2:** rebuilt on v7 and force-pushed (6 Dec 2026): `dc9a86271d` → `bc1debec29`, identical to v7 (the commit
-with not yet ported features is empty). Home Assistant's `radar/ld2410s-dev-2.yaml` was replaced by a configuration
-for v7 (backup `tools/work/ha-backup/20261206-131725-ha-ld2410s-dev-2-yaml`), the dashboard was applied (backup
-`20261206-131814-dashboard-gates`); the test device runs a local v7 build. Tag `ld2410s-dev-2-old` = `259fa7f0bf`
-keeps the old features. Next rebuilds: after v8 and after v9.
+**dev-2:** rebuilt on v9 and force-pushed (6 Dec 2026, last rebuild): `449374cd06`, identical to v9; no commit with
+old features is left. Home Assistant's `radar/ld2410s-dev-2.yaml` was replaced by a configuration for v9 (backup
+`tools/work/ha-backup/20261206-145010-ha-ld2410s-dev-2-yaml`). Tag `ld2410s-dev-2-old` = `259fa7f0bf` keeps the old
+features. From now on `dev-2` follows fixes to the chain (it equals the last version).
 
-**Next step:** finish the docs branches of v6 and v7; check the earlier PRs ([§3.2](#32-steps) step 1, the open
-review comments on v4, v5 and their docs PRs); after the user's confirmation open the PRs of v6 and v7 as drafts (they go to review only after v5, then v6 is
-merged, [§5.1](#51-opening-the-prs)); v4 and v5 were opened for review before this rule and stay so (user, 6 Dec
-2026; both are under the size limit); the two v7
-device checks that need the user (energy after a calibration with standard output on, the confirm threshold
-check of improvements F1); then v8 and v9, both ready for development ([§7.6](#76-v8-absence-check-length-serial-number-confirm-and-still-factors), [§7.7](#77-v9-engineering-report-and-state-lock)).
+**Next step:** all versions v3–v9 are pushed with their PRs (v3–v5 ready for review, v6–v9 drafts). Review goes
+one version at a time ([§5.1](#51-opening-the-prs)): when a PR is merged, merge `upstream/dev` into the next branch,
+check the size and mark it ready; answer new review comments by [§5.2](#52-review-comments-and-fixes-to-earlier-prs).
+Copilot re-reviews cannot be requested from this account (GitHub refuses the request); new Copilot reviews come only
+when GitHub starts them. Open device checks that need the user: v7 (energy after a calibration with standard output
+on, the confirm and still threshold check), v8 and v9 (the parts that need an empty room).
 
 ## 1. Goal and rules
 
@@ -357,7 +356,8 @@ Each time a version's PRs are opened, or reopened, or get new commits, give the 
 `ld2410s-dev-2` is the branch the test device and Home Assistant use (`github://NovakIrs/esphome@ld2410s-dev-2`). It
 stays and is rebuilt on the new chain, so that after v9, the last version, it is identical to v9.
 
-- **State:** rebuilt on v7 and force-pushed on 6 Dec 2026 (`bc1debec29`, identical to v7). The earlier local
+- **State:** rebuilt on v9 and force-pushed on 6 Dec 2026 (`449374cd06`, identical to v9; before that on v7,
+  `bc1debec29`). The earlier local
   rebuild on v3 (`160543f6bb`, never pushed) is dropped.
 - **When:** only after v7, after v8 and after v9, each time once the version passed all checks (review, tests, device
   test) and is committed and pushed, so a fix found on it does not mean rebuilding `dev-2` twice. Not after every
@@ -690,7 +690,7 @@ Branch `ld2410s-v7-manual-calibration`, on v6. Source: tag `archive/ld2410s-v7-m
 
 ### 7.6. v8: absence check length, serial number, confirm and still factors
 
-Status: ready for development (scope fixed 6 Dec 2026); not started.
+Status: implemented and pushed (`099ee6883f`); PRs [#23859](https://github.com/esphome/esphome/pull/23859) and esphome.io#8380 (drafts).
 
 Branch `ld2410s-v8-absence-check`, on v7 (v7 is already large, so these go into their own version). Three small
 additions, each one or more commits of its own; all only on firmware 1.1.1 (v3 firmware check).
@@ -731,7 +731,7 @@ additions, each one or more commits of its own; all only on firmware 1.1.1 (v3 f
 
 ### 7.7. v9: engineering report and state lock
 
-Status: ready for development (scope fixed 6 Dec 2026); not started.
+Status: implemented and pushed (`449374cd06`); PRs [#23860](https://github.com/esphome/esphome/pull/23860) and esphome.io#8381 (drafts).
 
 Branch `ld2410s-v9-engineering`, on v8. Two parts that belong together: the engineering report shows the internal
 state, and the state lock holds the detection in one state, which makes the thresholds of that state testable. Both

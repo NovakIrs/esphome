@@ -2,11 +2,15 @@
 """Show the per-gate settings of the test device as a table on the "DS ESP32 LD2410S" dashboard view.
 
 Usage: ha-dashboard-gates.py [--apply] [--columns N]
+Puts the detection state (tile colored by state: Clear red, Presence check green, Presence white, Absence check
+blue; hidden while unavailable) and the target gate after the presence tile in the section with factory reset.
+Puts the wake-up range extension after the maximum distance tile, with the same look.
+When number.*_scan_time exists (v5), adds its tile with - / + buttons after the calibration progress.
 Adds a full-width section with one column per gate, N gates per row (default 16), and these rows:
-  distance the gate covers; trigger threshold with +1/-1 buttons; hold threshold shown relative to the trigger
-  threshold (hold - trigger) with +1/-1 buttons; highest energy of the last second, energy max and energy min (v8), only while standard output is on.
-The buttons run script.ld2410s_threshold_step (copy in tools/ha-scripts.yaml); the relative hold values are the
-template sensors of tools/ha-package-ld2410s-gates.yaml. Both have to be in Home Assistant first.
+  distance the gate covers; trigger, confirm, hold and still thresholds (still only gates 0-7) with +1/-1 buttons;
+  energy of every frame, only while standard output is on.
+The buttons run script.ld2410s_threshold_step (copy in tools/ha-scripts.yaml), which has to be in Home Assistant
+first.
 It also removes the v2 threshold cards and the card of the old energy_values text sensor, and makes the
 standard output switch always visible. Running it again replaces the section it added.
 Without --apply only the result is printed. Needs HA_URL and HA_TOKEN in tools/local.env.
@@ -29,12 +33,19 @@ GATES = 16
 GATE_WIDTH_M = 0.7
 PREFIX = "829d5c_ld2410s"
 THRESHOLD = f"number.{PREFIX}_gate_{{gate}}_{{kind}}"
-HOLD_OFFSET = f"sensor.{PREFIX}_gate_{{gate}}_hold_offset"
-ENERGY = f"sensor.{PREFIX}_gate_{{gate}}_energy"
-ENERGY_MAX = f"sensor.{PREFIX}_gate_{{gate}}_energy_max"
-ENERGY_MIN = f"sensor.{PREFIX}_gate_{{gate}}_energy_min"
+# Threshold tables in the order of the detection states that use them, with the number of gates each has
+THRESHOLDS = (("trigger", GATES), ("confirm", GATES), ("hold", GATES), ("still", 8))
+ENERGY_FRAME = f"sensor.{PREFIX}_gate_{{gate}}_energy_frame"
 STANDARD_OUTPUT = f"switch.{PREFIX}_standard_output"
 CALIBRATION_PROGRESS = f"sensor.{PREFIX}_calibration_progress"
+# Calibration scan time number (v5); its tile is added only when the entity exists
+SCAN_TIME = f"number.{PREFIX}_scan_time"
+DETECTION_STATE = f"sensor.{PREFIX}_detection_state_text"
+PRESENCE = f"binary_sensor.{PREFIX}_presence"
+FACTORY_RESET = f"button.{PREFIX}_factory_reset"
+MAX_DISTANCE = f"number.{PREFIX}_max_distance"
+TARGET_GATE = f"sensor.{PREFIX}_target_gate"
+WAKE_UP_RANGE_EXTENSION = f"number.{PREFIX}_wake_up_range_extension"
 # Cards that use any of these IDs are the v2 threshold cards or the old energy text sensor
 OLD_IDS = re.compile(r"esp32_829d5c_(threshold_|trigththresholdresholdger_selected_gate|tthreshold_snr)|"
                      rf"{PREFIX}_energy_values")
@@ -43,6 +54,9 @@ MARKER = f"{PREFIX}_gate_0_trigger"
 # Home Assistant script (scripts.yaml) that adds a step to a number within its min and max
 STEP_SCRIPT = "script.ld2410s_threshold_step"
 FULL_ROW = {"columns": "full", "rows": "auto"}
+# Tile color for each detection state text, the same colors as the living-room RGB LED automation
+DETECTION_STATE_COLORS = (("Clear", "red"), ("Presence check", "green"), ("Presence", "white"),
+                          ("Absence check", "blue"))
 
 
 def step_button(entity: str, step: int) -> dict:
@@ -91,20 +105,19 @@ def gate_rows(gates: range, titles: bool) -> list[dict]:
         text = f"{gate * GATE_WIDTH_M:.1f}–{(gate + 1) * GATE_WIDTH_M:.1f}"
         return {"type": "heading", "heading": text, "heading_style": "subtitle"}
 
-    trigger = [stepped(THRESHOLD.format(gate=g, kind="trigger"), THRESHOLD.format(gate=g, kind="trigger")) for g in gates]
-    hold = [stepped(HOLD_OFFSET.format(gate=g), THRESHOLD.format(gate=g, kind="hold")) for g in gates]
-    energy = [value(ENERGY.format(gate=g)) for g in gates]
-    energy_max = [value(ENERGY_MAX.format(gate=g)) for g in gates]
-    energy_min = [value(ENERGY_MIN.format(gate=g)) for g in gates]
+    def threshold(gate: int, kind: str, count: int) -> dict:
+        if gate >= count:  # the module has no still threshold past gate 7
+            return {"type": "heading", "heading": "–", "heading_style": "subtitle"}
+        entity = THRESHOLD.format(gate=gate, kind=kind)
+        return stepped(entity, entity)
+
     only_standard = [{"condition": "state", "entity": STANDARD_OUTPUT, "state": "on"}]
     return [
         row([distance(g) for g in gates], "Gate distance (m)" if titles else None),
-        row(trigger, "Trigger threshold (dB)" if titles else None),
-        row(hold, "Hold threshold relative to trigger (dB)" if titles else None),
-        row(energy, "Energy, highest of the last second (dB)" if titles else None, visibility=only_standard),
-        row(energy_max, "Energy max: strongest level held for 10 frames (dB)" if titles else None,
+        *(row([threshold(g, kind, count) for g in gates], f"{kind.capitalize()} threshold (dB)" if titles else None)
+          for kind, count in THRESHOLDS),
+        row([value(ENERGY_FRAME.format(gate=g)) for g in gates], "Energy of every frame (dB)" if titles else None,
             visibility=only_standard),
-        row(energy_min, "Energy min: quietest peak of 10 frames (dB)" if titles else None, visibility=only_standard),
     ]
 
 
@@ -115,8 +128,23 @@ def gate_section(columns: int) -> dict:
     return {
         "type": "grid",
         "column_span": 10,
-        "cards": [{"type": "heading", "heading": "Gates", "heading_style": "title", "icon": "mdi:table"}, *rows],
+        "cards": [
+            {"type": "heading", "heading": "Gates", "heading_style": "title", "icon": "mdi:table"},
+            *rows,
+        ],
     }
+
+
+def detection_row() -> dict:
+    """Detection state and target gate, placed after the presence tile in the factory reset section."""
+    # A tile color cannot follow the state, so one tile per state; none is shown while unavailable
+    states = [{"type": "conditional",
+               "conditions": [{"condition": "state", "entity": DETECTION_STATE, "state": text}],
+               "card": {"type": "tile", "entity": DETECTION_STATE, "name": "Detection State", "color": color}}
+              for text, color in DETECTION_STATE_COLORS]
+    return {"type": "horizontal-stack",
+            "cards": [*states, {"type": "tile", "entity": TARGET_GATE, "name": "Target Gate"}],
+            "grid_options": {"columns": 12, "rows": "auto"}}
 
 
 def load_env() -> dict[str, str]:
@@ -151,7 +179,7 @@ def move_after(sections: list[dict], entity: str, anchor: str, changes: list[str
     changes.append(f"move {entity} after {anchor}")
 
 
-def rework(config: dict, columns: int) -> tuple[dict, list[str]]:
+def rework(config: dict, columns: int, scan_time: bool = False) -> tuple[dict, list[str]]:
     config = json.loads(json.dumps(config))
     view = next(v for v in config["views"] if v.get("path") == VIEW_PATH)
     changes = []
@@ -169,7 +197,38 @@ def rework(config: dict, columns: int) -> tuple[dict, list[str]]:
             if card.get("entity") == STANDARD_OUTPUT and card.pop("visibility", None) is not None:
                 changes.append("show the standard output switch always")
         sections.append(section)
-    move_after(sections, STANDARD_OUTPUT, CALIBRATION_PROGRESS, changes)
+    if scan_time and SCAN_TIME not in json.dumps(sections):
+        sections[0].setdefault("cards", []).append(
+            {"type": "tile", "entity": SCAN_TIME, "name": "Calibration Scan Time", "features_position": "bottom",
+             "features": [{"type": "numeric-input", "style": "buttons"}]})
+        changes.append("add the calibration scan time tile with - / + buttons")
+    move_after(sections, SCAN_TIME, CALIBRATION_PROGRESS, changes)
+    move_after(sections, STANDARD_OUTPUT, SCAN_TIME if scan_time else CALIBRATION_PROGRESS, changes)
+    for section in sections:
+        cards = section.get("cards", [])
+        at = next((i for i, card in enumerate(cards) if card.get("entity") == MAX_DISTANCE), None)
+        if at is None:
+            continue
+        # Same look as the maximum distance tile, right after it; drop the tile a previous run added
+        tile = json.loads(json.dumps(cards[at])) | {"entity": WAKE_UP_RANGE_EXTENSION, "name": "Wake-up Range Extension"}
+        cards[:] = [card for card in cards if card.get("entity") != WAKE_UP_RANGE_EXTENSION]
+        cards.insert(cards.index(next(c for c in cards if c.get("entity") == MAX_DISTANCE)) + 1, tile)
+        changes.append("put the wake-up range extension after maximum distance, styled like it")
+        break
+    else:
+        print(f"No {MAX_DISTANCE} tile, wake-up range extension not placed", file=sys.stderr)
+    for section in sections:
+        cards = section.get("cards", [])
+        if FACTORY_RESET not in json.dumps(cards):
+            continue
+        # Drop the row a previous run added, then put it right after the card holding the presence tile
+        cards[:] = [card for card in cards if DETECTION_STATE not in json.dumps(card)]
+        if (at := next((i for i, card in enumerate(cards) if PRESENCE in json.dumps(card)), None)) is None:
+            print(f"No {PRESENCE} card in the factory reset section, detection state not placed", file=sys.stderr)
+            break
+        cards.insert(at + 1, detection_row())
+        changes.append("put the detection state and target gate after presence in the factory reset section")
+        break
     # Before the logbook section, which is the last one
     sections.insert(len(sections) - 1 if sections and sections[-1]["cards"][:1] and
                     sections[-1]["cards"][0].get("type") == "logbook" else len(sections), gate_section(columns))
@@ -205,14 +264,15 @@ async def main() -> int:
                     return reply.get("result")
 
         ids = {e["entity_id"] for e in await call({"type": "config/entity_registry/list"})}
-        needed = [THRESHOLD.format(gate=g, kind=k) for k in ("trigger", "hold") for g in range(GATES)]
-        needed += [f.format(gate=g) for f in (HOLD_OFFSET, ENERGY, ENERGY_MAX, ENERGY_MIN) for g in range(GATES)] + [STEP_SCRIPT, STANDARD_OUTPUT]
+        needed = [THRESHOLD.format(gate=g, kind=k) for k, count in THRESHOLDS for g in range(count)]
+        needed += [ENERGY_FRAME.format(gate=g) for g in range(GATES)]
+        needed += [STEP_SCRIPT, STANDARD_OUTPUT, DETECTION_STATE, TARGET_GATE, WAKE_UP_RANGE_EXTENSION]
         if missing := [e for e in needed if e not in ids]:
             print(f"Entities missing in Home Assistant, stopping: {', '.join(missing)}", file=sys.stderr)
             return 1
         config = await call({"type": "lovelace/config", "url_path": DASHBOARD})
         columns = int(sys.argv[sys.argv.index("--columns") + 1]) if "--columns" in sys.argv else GATES
-        fixed, changes = rework(config, columns)
+        fixed, changes = rework(config, columns, SCAN_TIME in ids)
         print("\n".join(changes))
         if "--apply" not in sys.argv:
             print("Dry run; run with --apply to save")

@@ -2,7 +2,8 @@
 """Build one ld2410s feature branch tree from the ld2410s-dev-2 tree.
 
 Usage: split.py SRC_WORKTREE DST_WORKTREE BASE_REF FEATURES   (FEATURES: v4 or a set like v4,v6,v7)
-FEATURE: v4 (factory reset), v5 (auto calibration), v6 (standard output), v7 (manual calibration)
+FEATURE: v4 (factory reset), v5 (auto calibration), v6 (standard output, per-frame energy, detection state and
+target gate), v7 (manual calibration: all four threshold tables, wake-up range extension), v8 (energy limits)
 
 C++ files go through unifdef with the other features' defines undefined; Python platform files that a
 feature does not touch are taken from BASE_REF (the v3 commit), the shared ones are cut down here.
@@ -22,12 +23,13 @@ ALL = {
     "USE_LD2410S_STANDARD_OUTPUT",
     "USE_LD2410S_THRESHOLD_NUMBERS",
     "USE_LD2410S_THRESHOLDS",
+    "USE_LD2410S_WAKE_UP_EXTENSION",
 }
 KEEP = {
     "v4": {"USE_LD2410S_FACTORY_RESET", "USE_LD2410S_THRESHOLDS"},
     "v5": {"USE_LD2410S_CALIBRATION"},
     "v6": {"USE_LD2410S_STANDARD_OUTPUT"},
-    "v7": {"USE_LD2410S_THRESHOLD_NUMBERS", "USE_LD2410S_THRESHOLDS"},
+    "v7": {"USE_LD2410S_THRESHOLD_NUMBERS", "USE_LD2410S_THRESHOLDS", "USE_LD2410S_WAKE_UP_EXTENSION"},
     "v8": {"USE_LD2410S_ENERGY_LIMITS"},  # needs v6: generate with v6,v8
 }
 COMP = "esphome/components/ld2410s"
@@ -81,9 +83,9 @@ def main() -> None:
     parts = ["version"]
     if features & {"v4", "v7"}:
         parts.append("threshold")
-    parts += [n for f, n in (("v4", "factory reset"), ("v5", "calibration"), ("v6", "standard output"), ("v8", "energy limits")) if f in features]
+    parts += [n for f, n in (("v4", "factory reset"), ("v5", "calibration"), ("v6", "standard output"), ("v8", "energy limits"), ("v7", "wake-up range extension")) if f in features]
     names = "parameter,\n    # " + (", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0])
-    stub = stub.replace("parameter,\n    # version, threshold, factory reset, calibration, standard output and energy limits", names)
+    stub = stub.replace("parameter,\n    # version, threshold, factory reset, calibration, standard output, energy limits and wake-up range extension", names)
     if "v6" not in features:  # only the energy sensors need the sensor platform in the unit test build
         stub = stub.replace('        CORE.testing_ensure_platform_registered("sensor")\n', "")
         stub = stub.replace('["text_sensor", "sensor"]', '["text_sensor"]')
@@ -95,7 +97,7 @@ def main() -> None:
             {
                 "v4": {"button.py"},
                 "v5": {"button.py", "sensor.py", "binary_sensor.py"},
-                "v6": {"switch.py", "sensor.py"},
+                "v6": {"switch.py", "sensor.py", "text_sensor.py"},
                 "v7": {"number.py", "__init__.py"},
                 "v8": {"sensor.py"},
             }[f]
@@ -118,6 +120,12 @@ def main() -> None:
                 if "CONF_ENERGY_MIN" not in line and "CONF_ENERGY_MAX" not in line and "# Lowest peak" not in line
             )
         if "v6" not in features:
+            text = cut(text, "    # 0 clear, 1 presence check", "    cv.Optional(CONF_CALIBRATION_PROGRESS)", keep_end=True)
+            text = cut(text, "    if CONF_DETECTION_STATE in config", "hub.set_target_gate_sensor)\n")
+            text = "".join(
+                line for line in text.splitlines(keepends=True)
+                if not line.startswith(("CONF_DETECTION_STATE =", "CONF_TARGET_GATE =", "CONF_ENERGY_FRAME =", "CONF_ENERGY_DELTA ="))
+            )
             text = cut(text, "\nGATE_COUNT = 16\n", ")\n")
             text = cut(text, "    **{\n", "    },\n")
             text = cut(text, "    for gate in range(GATE_COUNT):\n", "await sensor.new_sensor(conf)))\n")
@@ -149,10 +157,17 @@ def main() -> None:
         "v8": ["      energy_min:\n        name: Gate 0 Energy Min\n      energy_max:\n        name: Gate 0 Energy Max\n"],
         "v5": ["    calibration_running:\n      name: Calibration Running\n",
                "    calibration_progress:\n      name: Calibration Progress\n"],
-        "v6": ["    gate_0:\n      energy:\n        name: Gate 0 Energy\n",
-               "    gate_15:\n      energy:\n        name: Gate 15 Energy\n"],
-        "v7": ["    gate_0:\n      trigger_threshold:\n        name: Gate 0 Trigger Threshold\n"
+        "v6": ["    gate_0:\n      energy_frame:\n        name: Gate 0 Energy Frame\n"
+               "      energy_delta:\n        name: Gate 0 Energy Delta\n"
+               "      energy:\n        name: Gate 0 Energy\n",
+               "    gate_15:\n      energy:\n        name: Gate 15 Energy\n",
+               "    detection_state:\n      name: Detection State\n    target_gate:\n      name: Target Gate\n",
+               "    detection_state:\n      name: Detection State Text\n"],
+        "v7": ["    wake_up_range_extension:\n      name: Wake-up Range Extension\n",
+               "    gate_0:\n      trigger_threshold:\n        name: Gate 0 Trigger Threshold\n"
+               "      confirm_threshold:\n        name: Gate 0 Confirm Threshold\n"
                "      hold_threshold:\n        name: Gate 0 Hold Threshold\n"
+               "      still_threshold:\n        name: Gate 0 Still Threshold\n"
                "    gate_15:\n      trigger_threshold:\n        name: Gate 15 Trigger Threshold\n"],
     }
     for other, texts in blocks.items():

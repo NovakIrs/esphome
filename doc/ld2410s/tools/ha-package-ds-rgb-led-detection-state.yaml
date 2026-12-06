@@ -1,0 +1,56 @@
+# Home Assistant automation: the living-room RGB LED shows the LD2410S detection state while standard output is on.
+# 0 empty = red, 1 checking = green, 2 presence = white, 3 checking absence = blue, all at 30 %.
+# Turning standard output on shows the current state; turning it off sets warm white (script.ds_rgb_led_on_white).
+# The color is set instantly as a flash; ds_rgb_led_auto_brightnes then sets the brightness (even off), as intended.
+
+automation:
+  - id: ds_rgb_led_ld2410s_detection_state
+    alias: DnevnaSoba RGB LED LD2410S Detection State
+    description: "RGB LED color from the LD2410S detection state while standard output is on; warm white when it is turned off"
+    mode: restart
+    triggers:
+      - trigger: state
+        id: detection_state
+        entity_id: sensor.829d5c_ld2410s_detection_state
+        not_to:
+          - unavailable
+          - unknown
+      - trigger: state
+        id: standard_on
+        entity_id: switch.829d5c_ld2410s_standard_output
+        from: "off"
+        to: "on"
+      - trigger: state
+        id: standard_off
+        entity_id: switch.829d5c_ld2410s_standard_output
+        from: "on"
+        to: "off"
+    variables:
+      # Index = detection state.
+      colors:
+        - [255, 0, 0]
+        - [0, 255, 0]
+        - [255, 255, 255]
+        - [0, 0, 255]
+      state: "{{ states('sensor.829d5c_ld2410s_detection_state') | int(-1) }}"
+    actions:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: standard_off
+            sequence:
+              - action: script.ds_rgb_led_on_white
+        default:
+          - condition: state
+            entity_id: switch.829d5c_ld2410s_standard_output
+            state: "on"
+          - condition: template
+            value_template: "{{ 0 <= state < colors | count }}"
+          - action: light.turn_on
+            target:
+              entity_id: light.ds_rgb_led
+            data:
+              rgb_color: "{{ colors[state] }}"
+              brightness_pct: 30
+              # Instant, so the color flashes before ds_rgb_led_auto_brightnes fades it to its own level.
+              transition: 0

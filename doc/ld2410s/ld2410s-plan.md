@@ -57,7 +57,9 @@ for v7 (backup `tools/work/ha-backup/20261206-131725-ha-ld2410s-dev-2-yaml`), th
 keeps the old features. Next rebuilds: after v8 and after v9.
 
 **Next step:** finish the docs branches of v6 and v7; check the earlier PRs ([§3.2](#32-steps) step 1, the open
-review comments on v4, v5 and their docs PRs); after the user's confirmation open the PRs of v6 and v7; the two v7
+review comments on v4, v5 and their docs PRs); after the user's confirmation open the PRs of v6 and v7 as drafts (they go to review only after v5, then v6 is
+merged, [§5.1](#51-opening-the-prs)); v4 and v5 are already open for review although v3 is not merged: the user
+decides whether they go back to draft; the two v7
 device checks that need the user (energy after a calibration with standard output on, the confirm threshold
 check of improvements F1); then v8 and v9, both ready for development ([§7.6](#76-v8-absence-check-length-serial-number-confirm-and-still-factors), [§7.7](#77-v9-engineering-report-and-state-lock)).
 
@@ -259,7 +261,14 @@ them. Report the results to the user and wait for the confirmation before the pu
   (`https://github.com/NovakIrs/esphome-docs/blob/<branch>/<path>`); keep the list current when later commits change
   other files.
 - Open both **as drafts** (`~/.local/bin/gh pr create --draft`); the user switches each PR to ready for review by
-  hand. Without a working `gh`, give the user the compare links and the prepared title and body (in a file under the
+  hand.
+- **Review one version at a time** (user, 6 Dec 2026): a PR goes to ready for review only after the PR of the version
+  before it is merged into upstream `dev`. Reason: a PR shows the whole branch against `dev`, so a later version
+  carries every earlier one and from v6 on goes over the 1000-line limit of the `too-big` label (6 Dec 2026, code
+  without tests, net against `dev`: v3 185, v4 368, v5 702, v6 1029, v7 1346). Until then the PR stays a draft, with
+  "Depends on #…; only the last N commits are new" at the top. Once the earlier PR is merged, rebase or merge the
+  branch on `dev` (the earlier commits drop out of the diff), check the size again, update the description, and tell
+  the user it can go to review. Without a working `gh`, give the user the compare links and the prepared title and body (in a file under the
   scratchpad or `tools/work/`), e.g.
   `https://github.com/esphome/esphome/compare/dev...NovakIrs:esphome:ld2410s-v4-factory-reset?expand=1`.
 - Titles, descriptions and comments are shown to the user before they are posted ([§1](#1-goal-and-rules) rule 9)

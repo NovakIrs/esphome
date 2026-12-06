@@ -38,17 +38,19 @@ Rules (from the user, 5 Dec 2026):
 
 1. **Each version builds on the previous one** and its change is **minimal** compared with that version: only what
    the version needs, no unrelated clean-ups. Shared code a later version needs is added in that later version.
-2. **One commit per logical unit** of change (a bug fix, a robustness change, a test, a documentation part). The code
-   must build and pass its tests after every commit.
-   **Before every commit run a code review with every available mechanism** ([§3.5](#35-code-review-before-every-commit))
-   and fix what it finds; a finding left unfixed is listed in the report to the user with the reason.
+2. **One commit per logical unit** of change (a bug fix, a robustness change, a test, a documentation part).
+   **The code review with every available mechanism and all tests run once, after all changes of the version and
+   before its PR** ([§3.5](#35-code-review-and-tests-before-the-pr); user, 6 Dec 2026). Their fixes go into the commit
+   they belong to while the branch is not pushed, or into a new commit; a finding left unfixed is listed in the report
+   to the user with the reason. Each commit must still build and pass the tests at that point.
 3. **Commit messages** (English, project rule): title `[ld2410s] <what was done>` up to 72 characters, a blank line,
    then why and the details. **Never** mention Claude, AI, assistants or `Co-Authored-By`, and **never** internal
    labels (K2, L1, R6, F1, E1, D3, O4, p5 …): describe the behaviour instead ("write the nearest gate before the
    farthest gate"). The same applies to PR texts and code comments.
 4. **Every finished version is tested in detail on the device** ([§10](#10-device-test-after-every-version)) before
    its push and PR.
-5. **Every implemented version is included in `ld2410s-dev-2`** ([§3.3](#33-dev-2)).
+5. **Every implemented version is included in `ld2410s-dev-2`** ([§3.3](#33-dev-2)), only after the version passed
+   all checks and is committed and pushed (D16).
 6. After the user confirms the version works and the branch is pushed, the development session **opens the PR as a
    draft**; the user marks it ready for review by hand ([§11](#11-pull-requests)).
 7. Commit and push only as this plan says or when the user asks; a force push only with the user's approval.
@@ -86,16 +88,18 @@ tracking, not checked out, not pushed). The other branches are created when thei
    (`python3 -m venv venv && venv/bin/pip install -e . -r requirements_test.txt -r requirements_dev.txt`), as for
    the old branches.
 3. Implement commit by commit ([§1](#1-goal-and-rules) rules 1–3).
-4. After each commit: `script/cpp_unit_test.py ld2410s`, `pytest tests/integration/test_uart_mock_ld2410s.py`,
-   `script/test_build_components -e compile -c ld2410s`, `prek run --files <changed files>`. Before the last commit
-   also `script/clang-tidy` on the component files (it was never run on the old branches).
+4. When all changes of the version are committed: the code review and the tests of
+   [§3.5](#35-code-review-and-tests-before-the-pr), then the fixes, then the tests again on every commit
+   (`git rebase -x '<tests>' upstream/dev` or the previous version), so each commit builds and passes.
 5. Keep the PR size in mind: the old branches kept the code change (without tests) under ~1000 lines; a version that
    grows past that is split, after asking the user.
-6. Include the version in `dev-2` ([§3.3](#33-dev-2)), flash and run the device test ([§10](#10-device-test-after-every-version)).
+6. Flash the version branch and run the device test ([§10](#10-device-test-after-every-version)); a fix found there
+   is a new commit, followed again by the tests of step 4 and the device test.
 7. The documentation change in `esphome-docs` ([§3.4](#34-documentation)).
 8. Report to the user with the test results; after the user's confirmation push the branch and the docs branch
    (`git push -u origin <branch>`, outside the sandbox) and open both PRs as drafts ([§11](#11-pull-requests)).
-9. Update [§0 status of plan.md](plan.md), [../claude.md](../claude.md) §2 (branch table) and this file's
+9. Only now include the version in `dev-2` ([§3.3](#33-dev-2)): rebuild, tests, flash, device test, force push (D16).
+10. Update [§0 status of plan.md](plan.md), [../claude.md](../claude.md) §2 (branch table) and this file's
    [§13](#13-open-decisions); commit on `ld2410s-doc` with `docs(ld2410s): …` (Serbian description), only own files.
 
 After a PR is open, changes go in **new commits** only (no rewriting of pushed history). A later branch that depends
@@ -110,14 +114,19 @@ on an open earlier one is rebased onto it when the earlier one changes; that for
 - **Once, before v2:** the `dev-2` worktree (`../esphome-ld2410s-dev-2`) has uncommitted work from 5 Dec 2026 that was
   tested on the device ([../claude.md](../claude.md) §8 point 3). Commit it on `dev-2` (title `[ld2410s] …`, ask the
   user first) and tag the result locally as `ld2410s-dev-2-old`. That tag is the source of the old features from now on.
-- **After every version vN:** reset `dev-2` to vN, then add **one** commit `[ld2410s] Add the features not yet in the
+- **After every version vN, once vN passed all checks (review, tests, device test) and is committed and pushed**
+  (user, 6 Dec 2026, D16; not before, so a fix found on vN does not mean rebuilding `dev-2` twice): reset `dev-2` to vN, then add **one** commit `[ld2410s] Add the features not yet in the
   version branches` that ports onto vN the old features the new chain does not have yet (taken from
   `ld2410s-dev-2-old`, adapted to vN's code). Each version shrinks that commit; after v6 it should be empty
   (`git diff ld2410s-v6-manual-calibration ld2410s-dev-2`). The old sensors that are dropped (energy of the last
   second, `energy_min`, `energy_max`, `energy_delta`) are not ported; they disappear from `dev-2` at its first
-  rebuild. The Home Assistant "Gates" table uses them (rows highest of the last second, change, max, min): tell the
-  user when that happens and change the table only on request ([../claude.md](../claude.md) §7,
-  `ha-dashboard-gates.py`).
+  rebuild. The Home Assistant "Gates" table uses them (rows highest of the last second, change, max, min): at that
+  rebuild remove those rows with `ha-dashboard-gates.py`, with a backup, and tell the user (user, 6 Dec 2026;
+  [../claude.md](../claude.md) §7).
+- 6 Dec 2026, before D16: `dev-2` was rebuilt locally on v2 (`160543f6bb`, not pushed; HA "Gates" table already
+  updated). A presence hold bug found in that device test was fixed on v2 (`4445b1a944`), so `dev-2` is rebuilt again
+  once v2 is pushed. HA's own `/config/esphome/…/ld2410s-dev-2.yaml` still lists the dropped sensors and must lose
+  them before HA builds the rebuilt `dev-2`.
 - Run the unit, integration and build tests on `dev-2`, flash it and run the device test
   ([§10](#10-device-test-after-every-version)).
 - Rebuilding needs a force push of `dev-2` (`git push --force-with-lease origin ld2410s-dev-2`). The user approved
@@ -134,9 +143,12 @@ on an open earlier one is rebased onto it when the earlier one changes; that for
 - Commits as in [§1](#1-goal-and-rules) rule 3, title `[ld2410s] …`.
 - Build or at least lint the docs as the repository's README describes before the push.
 
-### 3.5. Code review before every commit
+### 3.5. Code review and tests before the PR
 
-Review the staged change (`git diff --cached`) before each commit, with all of these:
+After all changes of the version are committed, review the whole version (`git diff <base>..<branch>`) with all of
+these, then run the tests (`script/cpp_unit_test.py ld2410s`, `pytest tests/integration/test_uart_mock_ld2410s.py`,
+`script/test_build_components -e compile -c ld2410s`, `prek run --files <changed files>`, `script/clang-tidy` on the
+component files):
 
 | Mechanism | How | Looks for |
 | --- | --- | --- |
@@ -144,11 +156,11 @@ Review the staged change (`git diff --cached`) before each commit, with all of t
 | `silent-failure-review` skill (repository) | Skill tool | early returns, swallowed errors, ignored results, unsafe assumptions |
 | `pr-review-toolkit:review-pr` | Skill tool | project rules, silent failures, test coverage, comments, type design (several agents) |
 | `ponytail:ponytail-review` | Skill tool | correctness and safety, load, risky code without a test, lines that are not needed |
-| `/code-review` (built in) | only the user can start it: ask the user to type it, or skip it when the user says so | correctness bugs |
+| `/code-review` (built in) | only the user can start it: skipped unless the user types it | correctness bugs |
 | static checks | `prek run --files …`, `script/clang-tidy` on the component files | format, lint, clang-tidy |
 
-Fix the real findings in the same commit (or in a separate commit if it is a separate logical unit), run the tests
-again, then commit. Report the findings and what was done with them to the user in the version's report. The device
+Fix the real findings in the commit they belong to (or in a separate commit if it is a separate logical unit) and run
+the tests again. Report the findings and what was done with them to the user in the version's report. The device
 test ([§10](#10-device-test-after-every-version)) does not replace the review.
 
 ## 4. Before the first version
@@ -263,6 +275,10 @@ whether it needs a note in the PR description; a value outside the new range rea
 - `set_parameter()`: if the value equals the stored one, do nothing.
 - Start the write about 1 s after the last change (one `set_timeout` with a `static constexpr uint32_t` id that a new
   change replaces), so dragging a slider or several changes in a row give one write.
+- The checks of [§5.2](#52-refuse-a-distance-range-whose-nearest-gate-is-not-below-the-farthest-gate) and
+  [§5.4](#54-check-the-ratio-of-the-two-reporting-frequencies) run at once on every change, against the values stored
+  so far (D12); the warning says which value must change first (e.g. lower the distance frequency before the status
+  frequency).
 
 ### 5.8. Report a module that does not come back
 
@@ -271,8 +287,11 @@ whether it needs a note in the PR description; a value outside the new range rea
 - After a few failed inits in a row (e.g. 4, ≈ 1 min), log one `ESP_LOGE` that the module does not answer and its
   power must be switched off, and set `status_set_error()`; clear it at the next successful init. Keep trying.
 - Text the module prints on its UART when it stops (`========= Error State =========`, `PY32_SPI_…`, `Error: …`)
-  arrives outside any frame. If the frame reader makes it possible without much code, recognise it and log it as an
-  error; otherwise leave it for a later version and say so in the PR.
+  arrives outside any frame. Recognise it and log one `ESP_LOGE` naming the text, so the user sees why the module went
+  quiet instead of only dropped frames (user, 6 Dec 2026: this belongs in v2). Keep it small: match the start of the
+  text among the bytes the frame reader throws away, log once per stop, and let the restart logic above handle the
+  rest. Integration test: the mock sends the error text, the log shows the error once. Only if the frame reader
+  really cannot do it without much code, leave it for a later version and say so in the PR.
 - No power-switch option in this version (it would be a new feature with new hardware).
 
 ### 5.9. Firmware check
@@ -297,6 +316,9 @@ On the component page:
 - the rule for the two reporting frequencies ([§5.4](#54-check-the-ratio-of-the-two-reporting-frequencies)) and what
   each one does (how often a report arrives, how often a real measurement is made in presence);
 - that settings are stored in the module's flash, so they should not be changed from an automation in a loop;
+- that "no presence" comes `no_delay` plus about 6 s after the last movement: when the hold time ends, the module first
+  runs its own absence check (factory length about 6 s) before it reports that nobody is there
+  ([ld2410s.md §2.4](ld2410s.md#24-detection-states));
 - that firmware other than 1.1.1 gives presence and distance only;
 - **mandatory, as a warning box:** the radar must not share the UART pins of the logger or of the USB bridge. On the
   ESP32 the logger uses UART0 (GPIO1/GPIO3) at 115 200 baud, the radar's own speed; the boot messages after every
@@ -319,6 +341,17 @@ On the component page:
 - Test: integration test with the uart mock (presence on, parameter write, state 0 frames, then state 2) and on the
   device (person in front of the radar, change a number, `has_target` must not drop).
 - The docs then say only that a settings change restarts the module's detection, without the drop.
+
+### 5.12. Keep the pause before leaving configuration mode after a rejected write
+
+- When the module rejects the parameter write (`handle_command_ack_`, `ld2410s.cpp:312–318`), the component sends
+  `0xFE` at once, inside the 100 ms after an acknowledgement in which the module handles no bytes
+  ([ld2410s.md §4.1.3](ld2410s.md#413-timing)), so the `0xFE` is probably lost. The init 300 ms later still starts
+  with `0xFF` and ends with its own `0xFE`, so nothing breaks, but leaving configuration mode depends on chance.
+- Send that `0xFE` only after `COMMAND_GAP_MS` (for example a short sequence `0xFE` followed by the init sequence, or
+  the init started with the gap and its last `0xFE` doing the job; pick the smaller change). The path after two missed
+  acknowledgements already waits at least 300 ms and stays as it is.
+- Test: unit test that no frame is written within `COMMAND_GAP_MS` of the rejecting acknowledgement (user, 6 Dec 2026).
 
 ## 6. Version v3: factory reset
 
@@ -400,7 +433,7 @@ Device `esp32-829d5c` ([../claude.md](../claude.md) §6), local configuration in
 VERY_VERBOSE for `ld2410s` during the test, then back.
 
 Test the **version branch** first (configuration with `github://`-free local source of that worktree), then `dev-2`
-after the merge. For each, record in the report to the user:
+after its rebuild, which comes only after the version branch is pushed (D16). For each, record in the report to the user:
 
 1. OTA succeeds; boot log: `Setup done`, firmware version, parameters read (`Parameters: gates …`).
 2. Settings: every number and select read back equals the module's value (compare with a `0x71` read in the VV log);
@@ -417,7 +450,9 @@ after the merge. For each, record in the report to the user:
    standard output after a radar restart, thresholds written and read back, energy statistics).
 7. Use the `hardware-test` skill's report format; the results go into the PR as a comment, not into the description.
 
-Report the results to the user and wait for the confirmation before the push.
+Test everything that needs no hands on the hardware (user, 6 Dec 2026); the steps that need the user (radar power off
+and on, ESP and radar powered together, TX/RX disconnected) are listed in the report as not checked unless the user
+offers to do them. Report the results to the user and wait for the confirmation before the push.
 
 ## 11. Pull requests
 
@@ -477,3 +512,8 @@ The ESP32 has three UARTs; give the radar its own:
 | D10 | v7 | decided 6 Dec 2026: no v7; its content moved to v5, v6 is the last version |
 | D11 | v5 energy key | decided 6 Dec 2026: `energy` |
 | D8 | Version numbering | decided: v2–v6 without gaps |
+| D12 | When the range and frequency checks run, with writes merged over ~1 s | decided 6 Dec 2026: at once on every change, against the stored values; the log says which value to change first |
+| D13 | Code review and tests | decided 6 Dec 2026: once per version, after all its changes and before the PR ([§3.5](#35-code-review-and-tests-before-the-pr)) |
+| D14 | Device test steps that need the user | decided 6 Dec 2026: everything else is tested; those steps are reported as not checked |
+| D15 | HA "Gates" table at the first `dev-2` rebuild | decided 6 Dec 2026: remove the dropped rows with a backup |
+| D16 | When `dev-2` is rebuilt on vN | decided 6 Dec 2026: only after vN passed all checks and is committed and pushed ([§3.3](#33-dev-2)) |

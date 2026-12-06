@@ -233,3 +233,6 @@ Factory reset, calibration and thresholds work only on firmware ≥ 1.1.1 (`firm
 - When renaming IDs in HA, references are also in `packages/`, `core.config_entries` (helpers) and the dashboard.
 - In the component code: the "5 s after calibration" check, counted from `last_progress_at_ = 0`, blocked work after
   boot and after the counter wrapped past zero — do not tie time checks to an uninitialized "last time".
+- The local device configurations (`ds-esp32-829d5c-*-local.yaml`) share one device name and so one build folder
+  (`.esphome/build/esp32-829d5c`): `esphome upload` of one configuration after compiling another flashes the other's
+  firmware. Always `compile` the configuration right before its `upload` (6 Dec 2026, v2 was flashed instead of dev-2).

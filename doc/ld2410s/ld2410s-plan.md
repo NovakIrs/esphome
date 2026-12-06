@@ -89,6 +89,14 @@ Rules (from the user, 5–6 Dec 2026):
    ([§5.1](#51-opening-the-prs)).
 7. Commit and push only as this plan says or when the user asks. **A force push only with the user's approval**; the
    user has approved the force push of every `dev-2` rebuild ([§6](#6-dev-2)).
+   **Pushing to an open PR follows ESPHome's rules** (user, 6 Dec 2026): once a PR is open, and above all once its
+   review has started (any review or review comment, also from Copilot or a bot), its branch only gets **new
+   commits**: no rebase, amend, squash, fixup or force push, so reviewers see what changed since their review and
+   their comments stay on the right lines. A later branch takes the changes of an earlier one by a **merge**, not a
+   rebase: `git merge --no-commit <earlier branch>`, then `git checkout <tested commit> -- .` so the tree equals the
+   tested one, then commit. A branch is brought up to date with `dev` the same way, by merging `upstream/dev`.
+   ESPHome squash-merges every PR, so the extra commits and merge commits never reach `dev`. A force push is left only
+   for branches without an open PR (`dev-2`, a branch before its first push), with the user's approval.
 8. **Each version also takes the improvements planned after the firmware analysis that concern its own features**:
    the proposals in [improvements.md](improvements.md), the host rules and recommended host behaviour in
    [ld2410s.md §4.4](ld2410s.md#44-firmware-limitations-the-host-must-respect), the calibration recommendations in
@@ -144,7 +152,8 @@ generated from `dev-2`). Leave them in place; do not use them for the new chain.
 4. Implement commit by commit ([§1](#1-goal-and-rules) rules 1–3).
 5. When all changes of the version are committed: the code review and the tests of
    [§3.3](#33-code-review-and-tests), then the fixes, then the tests again on every commit
-   (`git rebase -x '<tests>' <previous version>`), so each commit builds and passes.
+   (`git rebase -x '<tests>' <previous version>`), so each commit builds and passes; only before the branch's first
+   push, never once its PR is open ([§1](#1-goal-and-rules) rule 7).
 6. Keep the PR size in mind: the code change outside `tests/` stays under ~1000 lines (the bots label a larger PR
    `too-big` and it is not reviewed); a version that grows past that is split, after asking the user.
 7. Flash the version branch and run the device test ([§4](#4-device-test)); a fix found there is a new commit,
@@ -157,8 +166,8 @@ generated from `dev-2`). Leave them in place; do not use them for the new chain.
     [§8](#8-decisions); commit on `ld2410s-doc` with `docs(ld2410s): …` (Serbian description), only own files.
 
 After a PR is open, changes go in **new commits** only (no rewriting of pushed history). A later branch that depends
-on an open earlier one is rebased onto it when the earlier one changes ([§5.2](#52-review-comments-and-fixes-to-earlier-prs);
-force push per [§1](#1-goal-and-rules) rule 7).
+on an open earlier one takes the earlier one's changes by a merge, not a rebase
+([§1](#1-goal-and-rules) rule 7, [§5.2](#52-review-comments-and-fixes-to-earlier-prs)).
 
 ### 3.3. Code review and tests
 
@@ -266,9 +275,9 @@ them. Report the results to the user and wait for the confirmation before the pu
   before it is merged into upstream `dev`. Reason: a PR shows the whole branch against `dev`, so a later version
   carries every earlier one and from v6 on goes over the 1000-line limit of the `too-big` label (6 Dec 2026, code
   without tests, net against `dev`: v3 185, v4 368, v5 702, v6 1029, v7 1346). Until then the PR stays a draft, with
-  "Depends on #…; only the last N commits are new" at the top. Once the earlier PR is merged, rebase or merge the
-  branch on `dev` (the earlier commits drop out of the diff), check the size again, update the description, and tell
-  the user it can go to review. Without a working `gh`, give the user the compare links and the prepared title and body (in a file under the
+  "Depends on #…; only the last N commits are new" at the top. Once the earlier PR is merged, merge `upstream/dev`
+  into the branch, no rebase ([§1](#1-goal-and-rules) rule 7; the earlier commits drop out of the diff), check the
+  size again, update the description, and tell the user it can go to review. Without a working `gh`, give the user the compare links and the prepared title and body (in a file under the
   scratchpad or `tools/work/`), e.g.
   `https://github.com/esphome/esphome/compare/dev...NovakIrs:esphome:ld2410s-v4-factory-reset?expand=1`.
 - Titles, descriptions and comments are shown to the user before they are posted ([§1](#1-goal-and-rules) rule 9)
@@ -276,9 +285,8 @@ them. Report the results to the user and wait for the confirmation before the pu
 - The device test results go on the code PR as a comment ([§4](#4-device-test) item 7).
 - Labels the bots set: `too-big` when the change outside `tests/` is over 1000 lines ([§3.2](#32-steps) step 6);
   `needs-docs` without a linked esphome.io PR; `needs-tests` without changes in `tests/`.
-- ESPHome asks not to force-push a PR once its review has started. When an earlier PR of the chain changes while a
-  later one is under review, ask the user whether to merge the earlier branch into the later one (no rewrite) instead
-  of the rebase of [§5.2](#52-review-comments-and-fixes-to-earlier-prs).
+- ESPHome asks not to force-push a PR once its review has started. A change to an earlier PR of the chain reaches the
+  later open ones by a merge of the earlier branch, never a rebase ([§1](#1-goal-and-rules) rule 7).
 
 ### 5.2. Review comments and fixes to earlier PRs
 
@@ -298,9 +306,10 @@ open:
    the code, the firmware analysis or a device test), in a reply to the comment;
 4. show the user the exact text of every reply before it is posted ([§1](#1-goal-and-rules) rule 9); resolve a
    thread only after its reply is posted;
-5. **bring every later version in line**, in order: rebase onto the fixed branch, tests on every commit, device test
-   where the behaviour changed, force push ([§1](#1-goal-and-rules) rule 7), the "Depends on" text and the chain list
-   ([§5.4](#54-chain-of-versions-in-every-open-pr)); from v7 on also `dev-2` ([§6](#6-dev-2));
+5. **bring every later version in line**, in order: merge the fixed branch into it (no rebase, no force push,
+   [§1](#1-goal-and-rules) rule 7), tests on the merge, device test where the behaviour changed, a normal push, the
+   "Depends on" text and the chain list ([§5.4](#54-chain-of-versions-in-every-open-pr)); from v7 on also `dev-2`,
+   which has no PR and is rebuilt and force-pushed ([§6](#6-dev-2));
 6. update the PR description where the fixes change what it says (counts of tests, behaviour).
 
 Only then go on with the new version. Report to the user what was asked and what was changed.

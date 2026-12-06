@@ -199,7 +199,7 @@ Factory reset, calibration and thresholds work only on firmware ≥ 1.1.1 (`firm
 3. Done 6 Dec 2026: the 5 Dec work plus the fixes of three code reviews committed on `dev-2` (`259fa7f0bf`, tag
    `ld2410s-dev-2-old`): unit 47, build 4/4, integration 3/3; flashed over OTA and checked on the device (all values
    read, a two-table gate 15 write in one session and no empty session after it, values restored). `dev-2` is not
-   pushed; it is rebuilt after v3 is pushed (plan §3.3, D16).
+   pushed; it is rebuilt after v7 is pushed, then after v8 (plan §3.3, D16, D21).
 4. Cause of the module's occasional silence (§5).
 5. BMP280 NA on the test device (not ld2410s).
 6. Gate 0: until 21:38 UTC on 1 Dec 2026 energy 58–64 dB (old scale, with zeros in between), since then the module

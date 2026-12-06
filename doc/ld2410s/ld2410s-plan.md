@@ -66,8 +66,8 @@ Rules (from the user, 5 Dec 2026):
    farthest gate"). The same applies to PR texts and code comments.
 4. **Every finished version is tested in detail on the device** ([§11](#11-device-test-after-every-version)) before
    its push and PR.
-5. **Every implemented version is included in `ld2410s-dev-2`** ([§3.3](#33-dev-2)), only after the version passed
-   all checks and is committed and pushed (D16).
+5. **The finished versions are included in `ld2410s-dev-2`** ([§3.3](#33-dev-2)): the next rebuild comes after v7, then
+   after v8 (D21); only versions that passed all checks and are committed and pushed (D16).
 6. After the user confirms the version works and the branch is pushed, the development session **opens the PR as a
    draft**; the user marks it ready for review by hand ([§12](#12-pull-requests)).
 7. Commit and push only as this plan says or when the user asks; a force push only with the user's approval.
@@ -132,7 +132,8 @@ starts.
    ([§3.3](#33-dev-2)); only then go on with the new version. Report to the user what was asked and what was changed.
 9. Report to the user with the test results; after the user's confirmation push the branch and the docs branch
    (`git push -u origin <branch>`, outside the sandbox) and open both PRs as drafts ([§12](#12-pull-requests)).
-10. Only now include the version in `dev-2` ([§3.3](#33-dev-2)): rebuild, tests, flash, device test, force push (D16).
+10. After v7 and after v8 only: include the versions in `dev-2` ([§3.3](#33-dev-2)): rebuild, tests, flash, device
+   test, force push (D16, D21).
 11. Update [../claude.md](../claude.md) §2 (branch table) and this file's
    [§14](#14-open-decisions); commit on `ld2410s-doc` with `docs(ld2410s): …` (Serbian description), only own files.
 
@@ -143,13 +144,16 @@ on an open earlier one is rebased onto it when the earlier one changes; that for
 
 `ld2410s-dev-2` is the branch the test device and Home Assistant use
 (`github://NovakIrs/esphome@ld2410s-dev-2`). It stays and today holds the old v3–v8 features. The user decided
-(6 Dec 2026) that **`dev-2` is rebuilt** after every version, so that after v8, the last version, it is practically the same as v8.
+(6 Dec 2026) that **`dev-2` is rebuilt** on the new chain, so that after v8, the last version, it is practically the same as v8.
+Since 6 Dec 2026 (D21) it is rebuilt only after v7 and after v8, not after every version: the old features would
+otherwise be ported three times.
 
 - **Once, before v3:** the `dev-2` worktree (`../esphome-ld2410s-dev-2`) has uncommitted work from 5 Dec 2026 that was
   tested on the device ([../claude.md](../claude.md) §8 point 3). Commit it on `dev-2` (title `[ld2410s] …`, ask the
   user first) and tag the result locally as `ld2410s-dev-2-old`. That tag is the source of the old features from now on.
-- **After every version vN, once vN passed all checks (review, tests, device test) and is committed and pushed**
-  (user, 6 Dec 2026, D16; not before, so a fix found on vN does not mean rebuilding `dev-2` twice): reset `dev-2` to vN, then add **one** commit `[ld2410s] Add the features not yet in the
+- **After v7, and again after v8, once the version passed all checks (review, tests, device test) and is committed
+  and pushed** (user, 6 Dec 2026, D16 and D21; not before, so a fix found on it does not mean rebuilding `dev-2`
+  twice): reset `dev-2` to vN, then add **one** commit `[ld2410s] Add the features not yet in the
   version branches` that ports onto vN the old features the new chain does not have yet (taken from
   `ld2410s-dev-2-old`, adapted to vN's code). Each version shrinks that commit; after v8 it should be empty
   (`git diff ld2410s-v8-absence-check ld2410s-dev-2`). The old sensors that are dropped (energy of the last
@@ -692,7 +696,7 @@ The ESP32 has three UARTs; give the radar its own:
 | --- | --- | --- |
 | D1 | Firmware check | decided 5 Dec 2026: everything except exactly 1.1.1 gets reports only |
 | D2 | Short "no presence" after each configuration session | decided 6 Dec 2026: masked in v3 ([§5.11](#511-keep-presence-through-a-configuration-session)) |
-| D3 | How versions get into `dev-2` | decided 6 Dec 2026: rebuilt after every version, equal to v8 at the end ([§3.3](#33-dev-2)) |
+| D3 | How versions get into `dev-2` | decided 6 Dec 2026: rebuilt on the new chain, equal to v8 at the end ([§3.3](#33-dev-2)); when: D21 |
 | D4 | Confirm and still calibration factors in v5 | decided 6 Dec 2026: not exposed, not written |
 | D5 | v6 energy | decided 6 Dec 2026: `energy_frame`, each new frame, repeats and 0 dB skipped |
 | D6 | v7 keys | decided 6 Dec 2026: `trigger_threshold`, `confirm_threshold`, `hold_threshold`, `still_threshold`, plus `wake_up_range_extension` in v7 |
@@ -709,6 +713,7 @@ The ESP32 has three UARTs; give the radar its own:
 | D18 | Locked states `0x10`–`0x13` in reports | decided 6 Dec 2026: read as states 0–3, in v6 |
 | D19 | Absence check length | decided 6 Dec 2026: not in v7 (already large), in a new v8 with optional further improvements |
 | D20 | Power switch for a locked-up module (improvements R1) | decided 6 Dec 2026: not in v8; later, after the radar is rewired; with the engineering report and the state lock in [§15](#15-for-later-consideration) |
+| D21 | How often `dev-2` is rebuilt | decided 6 Dec 2026: only after v7 and after v8, not after every version ([§3.3](#33-dev-2)) |
 | D16 | When `dev-2` is rebuilt on vN | decided 6 Dec 2026: only after vN passed all checks and is committed and pushed ([§3.3](#33-dev-2)) |
 
 ## 15. For later consideration

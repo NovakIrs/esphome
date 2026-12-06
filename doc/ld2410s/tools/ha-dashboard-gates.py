@@ -8,11 +8,11 @@ Puts the wake-up range extension after the maximum distance tile, with the same 
 When number.*_scan_time exists (v5), adds its tile with - / + buttons after the calibration progress.
 Adds a full-width section with one column per gate, N gates per row (default 16), and these rows:
   distance the gate covers; trigger, confirm, hold and still thresholds (still only gates 0-7) with +1/-1 buttons;
-  energy of every frame, only while standard output is on.
+  energy of every frame, only while the output mode is not Minimal.
 The buttons run script.ld2410s_threshold_step (copy in tools/ha-scripts.yaml), which has to be in Home Assistant
 first.
 It also removes the v2 threshold cards and the card of the old energy_values text sensor, and makes the
-standard output switch always visible. Running it again replaces the section it added.
+output mode select always visible (it replaces the standard output switch of v6 to v8). Running it again replaces the section it added.
 Without --apply only the result is printed. Needs HA_URL and HA_TOKEN in tools/local.env.
 """
 
@@ -36,7 +36,9 @@ THRESHOLD = f"number.{PREFIX}_gate_{{gate}}_{{kind}}"
 # Threshold tables in the order of the detection states that use them, with the number of gates each has
 THRESHOLDS = (("trigger", GATES), ("confirm", GATES), ("hold", GATES), ("still", 8))
 ENERGY_FRAME = f"sensor.{PREFIX}_gate_{{gate}}_energy_frame"
-STANDARD_OUTPUT = f"switch.{PREFIX}_standard_output"
+# Output mode select (v9); it replaced the standard output switch of v6 to v8
+OUTPUT_MODE = f"select.{PREFIX}_output_mode"
+OLD_STANDARD_OUTPUT = f"switch.{PREFIX}_standard_output"
 CALIBRATION_PROGRESS = f"sensor.{PREFIX}_calibration_progress"
 # Calibration scan time number (v5); its tile is added only when the entity exists
 SCAN_TIME = f"number.{PREFIX}_scan_time"
@@ -111,7 +113,7 @@ def gate_rows(gates: range, titles: bool) -> list[dict]:
         entity = THRESHOLD.format(gate=gate, kind=kind)
         return stepped(entity, entity)
 
-    only_standard = [{"condition": "state", "entity": STANDARD_OUTPUT, "state": "on"}]
+    only_standard = [{"condition": "state", "entity": OUTPUT_MODE, "state_not": "Minimal"}]
     return [
         row([distance(g) for g in gates], "Gate distance (m)" if titles else None),
         *(row([threshold(g, kind, count) for g in gates], f"{kind.capitalize()} threshold (dB)" if titles else None)
@@ -179,6 +181,16 @@ def move_after(sections: list[dict], entity: str, anchor: str, changes: list[str
     changes.append(f"move {entity} after {anchor}")
 
 
+def replace_standard_output(cards: list[dict], changes: list[str]) -> None:
+    """Replace the standard output switch tile, also inside grids and stacks, with the output mode select."""
+    for i, card in enumerate(cards):
+        if card.get("entity") == OLD_STANDARD_OUTPUT:
+            cards[i] = {"type": "tile", "entity": OUTPUT_MODE, "name": "Output mode", "features_position": "bottom",
+                        "features": [{"type": "select-options"}]}
+            changes.append("replace the standard output switch with the output mode select")
+        replace_standard_output(card.get("cards", []), changes)
+
+
 def rework(config: dict, columns: int, scan_time: bool = False) -> tuple[dict, list[str]]:
     config = json.loads(json.dumps(config))
     view = next(v for v in config["views"] if v.get("path") == VIEW_PATH)
@@ -192,10 +204,11 @@ def rework(config: dict, columns: int, scan_time: bool = False) -> tuple[dict, l
         if len(kept) != len(section.get("cards", [])):
             changes.append(f"remove {len(section['cards']) - len(kept)} v2 threshold or energy_values cards")
             section["cards"] = kept
+        replace_standard_output(kept, changes)
         for card in kept:
-            # The energy moved to the table, so the switch no longer takes turns with the old energy card
-            if card.get("entity") == STANDARD_OUTPUT and card.pop("visibility", None) is not None:
-                changes.append("show the standard output switch always")
+            # The energy moved to the table, so the mode no longer takes turns with the old energy card
+            if card.get("entity") == OUTPUT_MODE and card.pop("visibility", None) is not None:
+                changes.append("show the output mode select always")
         sections.append(section)
     if scan_time and SCAN_TIME not in json.dumps(sections):
         sections[0].setdefault("cards", []).append(
@@ -203,7 +216,7 @@ def rework(config: dict, columns: int, scan_time: bool = False) -> tuple[dict, l
              "features": [{"type": "numeric-input", "style": "buttons"}]})
         changes.append("add the calibration scan time tile with - / + buttons")
     move_after(sections, SCAN_TIME, CALIBRATION_PROGRESS, changes)
-    move_after(sections, STANDARD_OUTPUT, SCAN_TIME if scan_time else CALIBRATION_PROGRESS, changes)
+    move_after(sections, OUTPUT_MODE, SCAN_TIME if scan_time else CALIBRATION_PROGRESS, changes)
     for section in sections:
         cards = section.get("cards", [])
         at = next((i for i, card in enumerate(cards) if card.get("entity") == MAX_DISTANCE), None)
@@ -266,7 +279,7 @@ async def main() -> int:
         ids = {e["entity_id"] for e in await call({"type": "config/entity_registry/list"})}
         needed = [THRESHOLD.format(gate=g, kind=k) for k, count in THRESHOLDS for g in range(count)]
         needed += [ENERGY_FRAME.format(gate=g) for g in range(GATES)]
-        needed += [STEP_SCRIPT, STANDARD_OUTPUT, DETECTION_STATE, TARGET_GATE, WAKE_UP_RANGE_EXTENSION]
+        needed += [STEP_SCRIPT, OUTPUT_MODE, DETECTION_STATE, TARGET_GATE, WAKE_UP_RANGE_EXTENSION]
         if missing := [e for e in needed if e not in ids]:
             print(f"Entities missing in Home Assistant, stopping: {', '.join(missing)}", file=sys.stderr)
             return 1

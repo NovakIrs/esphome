@@ -1,12 +1,13 @@
-# Home Assistant automation: the living-room RGB LED shows the LD2410S detection state while standard output is on.
+# Home Assistant automation: the living-room RGB LED shows the LD2410S detection state while the output mode is not
+# Minimal (Standard or Engineering; Engineering also shows the absence check as 3).
 # 0 empty = red, 1 checking = green, 2 presence = white, 3 checking absence = blue, all at 30 %.
-# Turning standard output on shows the current state; turning it off sets warm white (script.ds_rgb_led_on_white).
+# Leaving Minimal shows the current state; going back to Minimal sets warm white (script.ds_rgb_led_on_white).
 # The color is set instantly as a flash; ds_rgb_led_auto_brightnes then sets the brightness (even off), as intended.
 
 automation:
   - id: ds_rgb_led_ld2410s_detection_state
     alias: DnevnaSoba RGB LED LD2410S Detection State
-    description: "RGB LED color from the LD2410S detection state while standard output is on; warm white when it is turned off"
+    description: "RGB LED color from the LD2410S detection state while the output mode is not Minimal; warm white when it goes back to Minimal"
     mode: restart
     triggers:
       - trigger: state
@@ -17,14 +18,18 @@ automation:
           - unknown
       - trigger: state
         id: standard_on
-        entity_id: switch.829d5c_ld2410s_standard_output
-        from: "off"
-        to: "on"
+        entity_id: select.829d5c_ld2410s_output_mode
+        from: Minimal
+        to:
+          - Standard
+          - Engineering
       - trigger: state
         id: standard_off
-        entity_id: switch.829d5c_ld2410s_standard_output
-        from: "on"
-        to: "off"
+        entity_id: select.829d5c_ld2410s_output_mode
+        from:
+          - Standard
+          - Engineering
+        to: Minimal
     variables:
       # Index = detection state.
       colors:
@@ -42,8 +47,10 @@ automation:
               - action: script.ds_rgb_led_on_white
         default:
           - condition: state
-            entity_id: switch.829d5c_ld2410s_standard_output
-            state: "on"
+            entity_id: select.829d5c_ld2410s_output_mode
+            state:
+              - Standard
+              - Engineering
           - condition: template
             value_template: "{{ 0 <= state < colors | count }}"
           - action: light.turn_on

@@ -33,11 +33,17 @@ Contents:
 
 ## 0. Status
 
-Checked on 6 Dec 2026. v1 and v2 are the component's PRs already merged into `esphome/esphome` `dev`, so the new
+Checked on 7 Dec 2026. v1 and v2 are the component's PRs already merged into `esphome/esphome` `dev`, so the new
 chain starts at v3 and runs to v9 without gaps. v9 also depends on
 [#23868](https://github.com/esphome/esphome/pull/23868) `[const] Move CONF_OUTPUT_MODE to the shared constants`
 (branch `const-output-mode`, on `upstream/dev` `884448b9ff`, draft), which is shared code and therefore its own PR
-([§8](#8-decisions) D22).
+([§8](#8-decisions) D22); it has its own row before v9 in the table below and in the version table of every PR
+description.
+
+On 7 Dec 2026 upstream [#23915](https://github.com/esphome/esphome/pull/23915) (`4306ed5f55`, derived sub entity
+setters) changed the component's `sensor.py`, `text_sensor.py` and `select.py`: v5–v9 got merge conflicts and the
+`esphome` bot turned v5 back into a draft (v6–v9 were drafts already). ld2410s Dev merges `upstream/dev` up the chain
+and moves the new entities to the derived setters; v3 and v4 merge without conflicts.
 
 | Version | Branch | Builds on | Content | Code PR | Docs PR | State |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -45,11 +51,12 @@ chain starts at v3 and runs to v9 without gaps. v9 also depends on
 | v2 | `ld2410s` (on `origin`) | v1 | "Add the distance sensor, firmware version and common parameters (Part 2)" | [esphome/esphome#8486](https://github.com/esphome/esphome/pull/8486) | — | merged 13 Oct 2026 |
 | v3 | `ld2410s-v3-general-improvements` | `upstream/dev` (`884448b9ff`) | bug fixes, robustness, firmware check | [#23853](https://github.com/esphome/esphome/pull/23853), head `b99f741496` (with the Copilot review fixes) | [esphome.io#8374](https://github.com/esphome/esphome.io/pull/8374) | open, ready for review |
 | v4 | `ld2410s-v4-factory-reset` | v3 | factory reset of all parameters and all four threshold sets | [#23855](https://github.com/esphome/esphome/pull/23855) | [esphome.io#8376](https://github.com/esphome/esphome.io/pull/8376) | open, ready for review; head `e7b93de65a` (review fix of 6 Dec 2026, [§0.1](#01-review-of-6-dec-2026)) |
-| v5 | `ld2410s-v5-auto-calibration` | v4 | automatic calibration (`0x0009`) and its status report | [#23856](https://github.com/esphome/esphome/pull/23856) | [esphome.io#8377](https://github.com/esphome/esphome.io/pull/8377) | open, ready for review; head `dc4e41eebe` (v4 fix merged) |
+| v5 | `ld2410s-v5-auto-calibration` | v4 | automatic calibration (`0x0009`) and its status report | [#23856](https://github.com/esphome/esphome/pull/23856) | [esphome.io#8377](https://github.com/esphome/esphome.io/pull/8377) | open, draft again since 7 Dec 2026 (merge conflict with `upstream/dev`, see above); head `dc4e41eebe` (v4 fix merged) |
 | v6 | `ld2410s-v6-standard-mode` | v5 | standard output: the plain energy of each gate as the module reports it, detection state, target gate | [#23857](https://github.com/esphome/esphome/pull/23857) (draft) | [esphome.io#8378](https://github.com/esphome/esphome.io/pull/8378) (draft) | pushed, head `6a87658186` (clang-tidy fix, v4 fix merged) |
 | v7 | `ld2410s-v7-manual-calibration` | v6 | manual calibration: all four threshold sets per gate | [#23858](https://github.com/esphome/esphome/pull/23858) (draft) | [esphome.io#8379](https://github.com/esphome/esphome.io/pull/8379) (draft) | pushed, head `a3125772b7` (review fix of 6 Dec 2026); unit 81; device test done except the two checks that need the user (§7.5) |
 | v8 | `ld2410s-v8-absence-check` | v7 | absence check length, serial number, confirm and still calibration factors | [#23859](https://github.com/esphome/esphome/pull/23859) (draft, `too-big` until earlier versions merge) | [esphome.io#8380](https://github.com/esphome/esphome.io/pull/8380) (draft) | pushed, head `03ae13f4ba` (review fix of 6 Dec 2026); unit 86; device test done except what needs an empty room |
-| v9 | `ld2410s-v9-engineering` | v8 | engineering report (output mode select, hold and absence check sensors), state lock test actions | [#23860](https://github.com/esphome/esphome/pull/23860) (draft, `too-big` until earlier versions merge) | [esphome.io#8381](https://github.com/esphome/esphome.io/pull/8381) (draft) | pushed, head `cc782d3f33` (review fixes of 6 Dec 2026, includes [#23868](https://github.com/esphome/esphome/pull/23868)); unit 89, integration 4/4, build 4/4, clang-tidy clean; device test done except what needs an empty room |
+| v9 const | `const-output-mode` | `upstream/dev` (`884448b9ff`), not the chain | `CONF_OUTPUT_MODE` moved to `esphome/components/const` (shared code, D22), needed by v9 | [#23868](https://github.com/esphome/esphome/pull/23868) (draft) | — (not needed) | pushed, head `d3e3069069`; no conflicts, CI green; can be marked ready on its own, before v9 |
+| v9 | `ld2410s-v9-engineering` | v8 + v9 const | engineering report (output mode select, hold and absence check sensors), state lock test actions | [#23860](https://github.com/esphome/esphome/pull/23860) (draft, `too-big` until earlier versions merge) | [esphome.io#8381](https://github.com/esphome/esphome.io/pull/8381) (draft) | pushed, head `cc782d3f33` (review fixes of 6 Dec 2026, includes [#23868](https://github.com/esphome/esphome/pull/23868)); unit 89, integration 4/4, build 4/4, clang-tidy clean; device test done except what needs an empty room |
 
 The v3 branch was first named `ld2410s-v2-general-improvements` with PRs #23852 and esphome.io#8373; the rename
 (6 Dec 2026) closed both, and they were replaced by #23853 and esphome.io#8374 with the same commits and text (the old
@@ -61,7 +68,8 @@ old features is left. After the review fixes of 6 Dec 2026 it was fast-forwarded
 `tools/work/ha-backup/20261206-145010-ha-ld2410s-dev-2-yaml`). Tag `ld2410s-dev-2-old` = `259fa7f0bf` keeps the old
 features. From now on `dev-2` follows fixes to the chain (it equals the last version).
 
-**Next step:** all versions v3–v9 are pushed with their PRs (v3–v5 ready for review, v6–v9 drafts). Review goes
+**Next step:** all versions v3–v9 and v9 const are pushed with their PRs (v3–v4 ready for review, v5–v9 and v9 const drafts;
+v5–v9 wait for the merge of `upstream/dev`). Review goes
 one version at a time ([§5.1](#51-opening-the-prs)): when a PR is merged, merge `upstream/dev` into the next branch,
 check the size and mark it ready; answer new review comments by [§5.2](#52-review-comments-and-fixes-to-earlier-prs).
 Copilot re-reviews cannot be requested from this account (GitHub refuses the request); new Copilot reviews come only

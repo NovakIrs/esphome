@@ -27,7 +27,9 @@ Contents:
   - [7.7. v9: engineering report and state lock](#77-v9-engineering-report-and-state-lock)
 - [8. Decisions](#8-decisions)
 - [9. For later consideration](#9-for-later-consideration)
+  - [9.1. Power switch for a locked-up module](#91-power-switch-for-a-locked-up-module)
   - [9.2. After the chain is merged](#92-after-the-chain-is-merged)
+  - [9.3. Legacy firmware 1.0.1 and 1.1.0](#93-legacy-firmware-101-and-110)
 - [Appendix A. Separating the radar UART from the logger on the ESP32](#appendix-a-separating-the-radar-uart-from-the-logger-on-the-esp32)
 - [Appendix B. One-time setup done on 6 Dec 2026](#appendix-b-one-time-setup-done-on-6-dec-2026)
 
@@ -43,20 +45,23 @@ description.
 On 7 Dec 2026 upstream [#23915](https://github.com/esphome/esphome/pull/23915) (`4306ed5f55`, derived sub entity
 setters) changed the component's `sensor.py`, `text_sensor.py` and `select.py`: v5–v9 got merge conflicts and the
 `esphome` bot turned v5 back into a draft (v6–v9 were drafts already). ld2410s Dev merges `upstream/dev` up the chain
-and moves the new entities to the derived setters; v3 and v4 merge without conflicts.
+and moves the new entities to the derived setters; v3 and v4 merge without conflicts. Done 7 Dec 2026 (also upstream
+[#23931](https://github.com/esphome/esphome/pull/23931), which renamed `target_binary_sensor_` to
+`has_target_binary_sensor_`), and on 8 Dec 2026 the firmware rule of [§7.1.9](#719-firmware-check) (Copilot review
+of v3) was merged up the chain; all heads below pushed, all checks pass locally on every branch.
 
 | Version | Branch | Builds on | Content | Code PR | Docs PR | State |
 | --- | --- | --- | --- | --- | --- | --- |
 | v1 | tag `archive/ld2410s_v1` (branch deleted locally) | — | "Add HLK-LD2410S presence radar component" | [esphome/esphome#10452](https://github.com/esphome/esphome/pull/10452) | — | merged 12 Oct 2026 |
 | v2 | `ld2410s` (on `origin`) | v1 | "Add the distance sensor, firmware version and common parameters (Part 2)" | [esphome/esphome#8486](https://github.com/esphome/esphome/pull/8486) | — | merged 13 Oct 2026 |
-| v3 | `ld2410s-v3-general-improvements` | `upstream/dev` (`884448b9ff`) | bug fixes, robustness, firmware check | [#23853](https://github.com/esphome/esphome/pull/23853), head `b99f741496` (with the Copilot review fixes) | [esphome.io#8374](https://github.com/esphome/esphome.io/pull/8374) | open, ready for review |
-| v4 | `ld2410s-v4-factory-reset` | v3 | factory reset of all parameters and all four threshold sets | [#23855](https://github.com/esphome/esphome/pull/23855) | [esphome.io#8376](https://github.com/esphome/esphome.io/pull/8376) | open, ready for review; head `e7b93de65a` (review fix of 6 Dec 2026, [§0.1](#01-review-of-6-dec-2026)) |
-| v5 | `ld2410s-v5-auto-calibration` | v4 | automatic calibration (`0x0009`) and its status report | [#23856](https://github.com/esphome/esphome/pull/23856) | [esphome.io#8377](https://github.com/esphome/esphome.io/pull/8377) | open, draft again since 7 Dec 2026 (merge conflict with `upstream/dev`, see above); head `dc4e41eebe` (v4 fix merged) |
-| v6 | `ld2410s-v6-standard-mode` | v5 | standard output: the plain energy of each gate as the module reports it, detection state, target gate | [#23857](https://github.com/esphome/esphome/pull/23857) (draft) | [esphome.io#8378](https://github.com/esphome/esphome.io/pull/8378) (draft) | pushed, head `6a87658186` (clang-tidy fix, v4 fix merged) |
-| v7 | `ld2410s-v7-manual-calibration` | v6 | manual calibration: all four threshold sets per gate | [#23858](https://github.com/esphome/esphome/pull/23858) (draft) | [esphome.io#8379](https://github.com/esphome/esphome.io/pull/8379) (draft) | pushed, head `a3125772b7` (review fix of 6 Dec 2026); unit 81; device test done except the two checks that need the user (§7.5) |
-| v8 | `ld2410s-v8-absence-check` | v7 | absence check length, serial number, confirm and still calibration factors | [#23859](https://github.com/esphome/esphome/pull/23859) (draft, `too-big` until earlier versions merge) | [esphome.io#8380](https://github.com/esphome/esphome.io/pull/8380) (draft) | pushed, head `03ae13f4ba` (review fix of 6 Dec 2026); unit 86; device test done except what needs an empty room |
-| v9 const | `const-output-mode` | `upstream/dev` (`884448b9ff`), not the chain | `CONF_OUTPUT_MODE` moved to `esphome/components/const` (shared code, D22), needed by v9 | [#23868](https://github.com/esphome/esphome/pull/23868) (draft) | — (not needed) | pushed, head `d3e3069069`; no conflicts, CI green; can be marked ready on its own, before v9 |
-| v9 | `ld2410s-v9-engineering` | v8 + v9 const | engineering report (output mode select, hold and absence check sensors), state lock test actions | [#23860](https://github.com/esphome/esphome/pull/23860) (draft, `too-big` until earlier versions merge) | [esphome.io#8381](https://github.com/esphome/esphome.io/pull/8381) (draft) | pushed, head `cc782d3f33` (review fixes of 6 Dec 2026, includes [#23868](https://github.com/esphome/esphome/pull/23868)); unit 89, integration 4/4, build 4/4, clang-tidy clean; device test done except what needs an empty room |
+| v3 | `ld2410s-v3-general-improvements` | `upstream/dev` (`884448b9ff`) | bug fixes, robustness, firmware check | [#23853](https://github.com/esphome/esphome/pull/23853), head `82decb0f4b` (Copilot review of 7 Dec 2026 answered: firmware rule, [§7.1.9](#719-firmware-check)) | [esphome.io#8374](https://github.com/esphome/esphome.io/pull/8374) | open, ready for review |
+| v4 | `ld2410s-v4-factory-reset` | v3 | factory reset of all parameters and all four threshold sets | [#23855](https://github.com/esphome/esphome/pull/23855) | [esphome.io#8376](https://github.com/esphome/esphome.io/pull/8376) | open, ready for review; head `cdbb10dd44` |
+| v5 | `ld2410s-v5-auto-calibration` | v4 | automatic calibration (`0x0009`) and its status report | [#23856](https://github.com/esphome/esphome/pull/23856) | [esphome.io#8377](https://github.com/esphome/esphome.io/pull/8377) | open, draft (the user marks it ready once CI passes); head `e226be7511`, no conflicts |
+| v6 | `ld2410s-v6-standard-mode` | v5 | standard output: the plain energy of each gate as the module reports it, detection state, target gate | [#23857](https://github.com/esphome/esphome/pull/23857) (draft) | [esphome.io#8378](https://github.com/esphome/esphome.io/pull/8378) (draft) | pushed, head `665b3d9f28` (no output mode to other firmware); unit 76 |
+| v7 | `ld2410s-v7-manual-calibration` | v6 | manual calibration: all four threshold sets per gate | [#23858](https://github.com/esphome/esphome/pull/23858) (draft) | [esphome.io#8379](https://github.com/esphome/esphome.io/pull/8379) (draft) | pushed, head `35171984bc`; unit 82; device test done except the two checks that need the user (§7.5) |
+| v8 | `ld2410s-v8-absence-check` | v7 | absence check length, serial number, confirm and still calibration factors | [#23859](https://github.com/esphome/esphome/pull/23859) (draft, `too-big` until earlier versions merge) | [esphome.io#8380](https://github.com/esphome/esphome.io/pull/8380) (draft) | pushed, head `f49b77eb7f`; unit 87; device test done except what needs an empty room |
+| v9 const | `const-output-mode` | `upstream/dev` (`884448b9ff`), not the chain | `CONF_OUTPUT_MODE` moved to `esphome/components/const` (shared code, D22), needed by v9 | [#23868](https://github.com/esphome/esphome/pull/23868) | — (not needed) | ready for review and approved (8 Dec 2026), head `d3e3069069`; CI green |
+| v9 | `ld2410s-v9-engineering` | v8 + v9 const | engineering report (output mode select, hold and absence check sensors), state lock test actions | [#23860](https://github.com/esphome/esphome/pull/23860) (draft, `too-big` until earlier versions merge) | [esphome.io#8381](https://github.com/esphome/esphome.io/pull/8381) (draft) | pushed, head `1c7d858dd5` (includes [#23868](https://github.com/esphome/esphome/pull/23868)); unit 90, integration 4/4, build 4/4, clang-tidy clean; device test done except what needs an empty room |
 
 The v3 branch was first named `ld2410s-v2-general-improvements` with PRs #23852 and esphome.io#8373; the rename
 (6 Dec 2026) closed both, and they were replaced by #23853 and esphome.io#8374 with the same commits and text (the old
@@ -64,7 +69,9 @@ ones got a comment pointing to the new ones).
 
 **dev-2:** rebuilt on v9 and force-pushed (6 Dec 2026, last rebuild): `449374cd06`, identical to v9; no commit with
 old features is left. After the review fixes of 6 Dec 2026 it was fast-forwarded (normal push) to v9's head
-`cc782d3f33`. Home Assistant's `radar/ld2410s-dev-2.yaml` was replaced by a configuration for v9 (backup
+`cc782d3f33`. Since 7 Dec 2026 it has one commit of its own, `c5002e0e7d`: the select falls back to a local
+`CONF_OUTPUT_MODE` on ESPHome without [#23868](https://github.com/esphome/esphome/pull/23868), so Home Assistant's
+build works until that PR is released; v9 is merged into it, not fast-forwarded (head `4cddb800d2`). Home Assistant's `radar/ld2410s-dev-2.yaml` was replaced by a configuration for v9 (backup
 `tools/work/ha-backup/20261206-145010-ha-ld2410s-dev-2-yaml`). Tag `ld2410s-dev-2-old` = `259fa7f0bf` keeps the old
 features. From now on `dev-2` follows fixes to the chain (it equals the last version).
 
@@ -535,12 +542,21 @@ rule from the user (5 Dec 2026): **on firmware other than 1.1.1 the component on
 the firmware version and nothing else, and writes nothing.
 
 - The init sequence always reads the version (also without the version text sensor), as in the old v3.
-- When the version is not 1.1.1: skip the parameter read, refuse every parameter write (`set_parameter()` returns
-  false with a warning), leave the numbers and the select without a value, log one warning with the version found.
-  The init still ends with the output mode command and `0xFE`.
+- When the version is not 1.1.1: after the version read send nothing but `0xFE` (leaving configuration mode), not
+  even the output mode; refuse every parameter write (`set_parameter()` returns false with a warning), leave the
+  numbers and the select without a value, log one warning with the version found. Older and newer firmware differ
+  from 1.1.1 ([§9.3](#93-legacy-firmware-101-and-110)), so any other command can do harm (user, 7 Dec 2026, in reply
+  to a Copilot review asking to read the version only with the version sensor; commit `82decb0f4b`).
+- Every init clears the firmware check first, so a new init reads the version again before any other command. A
+  version that cannot be read counts as not 1.1.1.
+- Later versions keep the rule: v6 sends no output mode to other firmware, neither from the switch (select in v9)
+  nor again when such a module keeps sending minimal frames (`665b3d9f28`); factory reset, calibration, thresholds,
+  serial number and state lock are refused.
 - "Not 1.1.1" means **any version other than exactly 1.1.1**, older or newer. 1.1.1 is the latest firmware known
   (29 Nov 2026); a newer one must be analysed before the component trusts it.
-- Tests: integration test with a mock that reports another version (no `0x71` sent, no write accepted).
+- Tests: integration test with a mock that reports another version (no `0x71` sent, no write accepted); unit test
+  `OtherFirmwareOnlyPassesReports` (only `0xFF`, `0x00`, `0xFE` sent), and in v6 and v9
+  `OtherFirmwareGetsNoOutputMode`.
 
 #### 7.1.10. Keep presence through a configuration session
 
@@ -874,6 +890,40 @@ Promised in the replies of 6 Dec 2026 ([§0.1](#01-review-of-6-dec-2026)), to be
 - remove `USE_LD2410S_CALIBRATION`, which is always defined since v5, and its `#ifdef` blocks (also in
   `esphome/core/defines.h` and the test override);
 - consider one pending-session state instead of the separate flags (factory reset, write, calibration, lock).
+
+### 9.3. Legacy firmware 1.0.1 and 1.1.0
+
+Decided 7 Dec 2026: not a version of the chain now, and v3–v9 are not prepared for it; until then the component
+sends nothing to these firmware versions but the version read and leaving configuration mode
+([§7.1.9](#719-firmware-check)).
+
+- **Sources:** user manual V1.2 (2023-10-31; the English file named V1.3,
+  [hlk-ld2410s-user-manual-v1.3.md](firmware/doc/md/hlk-ld2410s-user-manual-v1.3.md) section 7) describes the
+  protocol of firmware 1.1.0; the Operation Guide 3.1 pairs firmware 1.0.1 and 1.1.0 with Hi-Link's tool V1.2.0.15,
+  which we have ([firmware/hlk-tools/](firmware/hlk-tools/)); its logs hold no raw frames. No image of the old
+  firmware and no module with it. No firmware newer than 1.1.1 found (online search 29 Nov and 7 Dec 2026).
+- **Make the component open for more firmware first:** replace the yes/no firmware check with a PROGMEM table of
+  known versions, each with a mask of capabilities (parameters, output mode, factory reset, calibration, thresholds,
+  serial number, extended parameters, state lock, engineering report), and a table of command to capability that
+  `run_sequence_()` checks. The functions ask for the capability, not for the version. A check by command word alone
+  is not enough: `0x0070` carries the six basic parameters, the absence check and factors (v8) and the state lock
+  (v9), and the old firmware knows only the six. A new firmware is then one row in the table.
+- **Commands that match 1.1.1** (same command word, same layout and meaning in manual V1.2): `0xFF` and `0xFE`
+  configuration mode, `0x00` version read (status, 4 bytes type, three words; the manual's field names are unclear),
+  `0x71` read of the six parameters (same words `0A 05 06 02 0C 0B`), `0x11` serial number read (length plus 8
+  bytes; our reader must accept length 8). Only these would be allowed at first.
+- **Commands that differ:** to be supported later, each with its own capability:
+  - `0x70` write of the six parameters: same words, other ranges (no-one delay 10–120 s, gates up to 16);
+  - `0x72`/`0x73`: trigger and hold thresholds of gates 0–7, not the 16-gate tables of 1.1.1;
+  - `0x74`/`0x75`: trigger and hold "signal-to-noise" thresholds of gates 8–15;
+  - not described for the old firmware, so never sent to it: `0x7A` output mode, `0x09` calibration, factory reset,
+    the extended parameters, the state lock, the engineering report.
+- **Reports, to settle first:** manual V1.2 describes the report as an `F4F3F2F1` frame with the state as its first
+  byte, no type byte, and 34 reserved bytes. The current reader takes the first byte of such a frame as the type: a
+  state of 1 would be read as a standard frame, the other states skipped, so presence may not work at all on the old
+  firmware. Needs raw frames from a module with the old firmware, or an analysis of the old tool.
+- **Tests:** unit tests with a fixture that reports 1.0.1 and 1.1.0 (only the allowed commands sent); a device test
+  needs a module with the old firmware (a module cannot be taken back from 1.1.1 without the old image).
 
 ## Appendix A. Separating the radar UART from the logger on the ESP32
 

@@ -12,6 +12,7 @@ Contents:
 - [0. Status](#0-status)
   - [0.1. Review of 6 Dec 2026](#01-review-of-6-dec-2026)
   - [0.2. Copilot review of 8 Dec 2026](#02-copilot-review-of-8-dec-2026)
+  - [0.3. Copilot review of the docs PRs, 8 Dec 2026](#03-copilot-review-of-the-docs-prs-8-dec-2026)
 - [1. Goal and rules](#1-goal-and-rules)
 - [2. Read first](#2-read-first)
 - [3. Workflow of one version](#3-workflow-of-one-version)
@@ -116,9 +117,9 @@ One reply per code PR was posted (texts in `tools/work/pr/reply-<PR>.md`, all in
 Checks after the fixes: unit tests v4 56, v5 70, v6 75, v7 81, v8 86, v9 89; v9 integration 4/4, builds 4/4,
 clang-tidy (ESP32 IDF, with the test file) clean. Not tested on the device.
 
-Open: the docs PRs must say that `version` and `serial_number` are read each time the module is set up (not "once at
-start", v3 and v8), that `has_target` keeps its last state during a calibration (v5), and that the engineering
-layout was checked only on firmware 1.1.1 (v9); the v9 description lists #23868 under "Depends on" (done).
+Done 8 Dec 2026: the docs PRs say that `version` and `serial_number` are read each time the module is set up (v3 and
+v8), that `has_target` keeps its last state during a calibration (v5), and that the engineering layout was checked
+only on firmware 1.1.1 (v9); the v9 description lists #23868 under "Depends on".
 
 ### 0.2. Copilot review of 8 Dec 2026
 
@@ -142,6 +143,19 @@ v4–v9 fails only on the upstream test `SdSpi.WarningFromAnotherTaskIsSetByLoop
 | v9 | energy RAM in a timer-only config; unlock during a lock | answered, kept |
 
 The v5 fix reached v6 by cherry-pick (`ec123d71bc`), since v6 holds copies of the v5 commits (D23).
+
+### 0.3. Copilot review of the docs PRs, 8 Dec 2026
+
+Copilot reviewed the docs PRs esphome.io#8374–#8381; 11 threads, all fixed, answered and resolved on 8 Dec 2026
+(commits of 14:41 UTC on every docs branch):
+
+- the `uart:` example block removed on v3–v9; the pages link the UART component instead;
+- the factory reset text names every parameter it restores and says one press writes the flash five times;
+- behaviour on firmware other than 1.1.1; `serial_number` needs firmware 1.1.1;
+- the output mode at start follows the switch or select; state 2 during the absence check; `lock_state`.
+
+Docs heads after the fixes: #8374 `53b47ffc0`, #8376 `a5f23c339`, #8377 `382a69dd1`, #8378 `69f299c1d`,
+#8379 `2f572d691`, #8380 `4ad5d4eeb`, #8381 `9351677e6`; CI green on all of them (8 Dec 2026, 15:56), no open threads.
 
 ## 1. Goal and rules
 
